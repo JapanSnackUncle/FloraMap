@@ -5,6 +5,10 @@
   --mute: #78716c;
   --line: #e7e5e4;
   --bg: #fafaf9;
+  /* Panels and cards: top bar, chips, list, place page, phone sheet, legend card, notices.
+     Other whites (name halos, photo credits, badge borders, pin ring track) stay #fff: they're
+     white against the map or a photo, not the panel colour. */
+  --surface: #fff;
   --hover: #f5f5f4; /* hover fill for rows and buttons */
   --accent: #b0245c; /* links and icon buttons; the 見頃 ring colour */
   --accent-tint: #fbeaf1; /* selected chip */
@@ -133,7 +137,7 @@ body,
   gap: 0.4rem;
   padding: 0 1rem;
   overflow-x: auto;
-  background: #fff;
+  background: var(--surface);
   /* A shadow over the panel and map instead of a line (the bar sits above them). */
   position: relative;
   z-index: 2;
@@ -149,7 +153,7 @@ body,
   padding: 0 0.8rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -198,7 +202,7 @@ body,
   gap: 0.5rem;
   white-space: nowrap;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-float);
   font-size: 0.85rem;
 }
@@ -303,7 +307,7 @@ body,
   position: relative; /* above the map, so its shadow falls on it */
   z-index: 1;
   box-shadow: var(--shadow-edge);
-  background: #fff;
+  background: var(--surface);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -321,7 +325,7 @@ body,
   margin: 0;
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
   color: var(--mute);
   font-size: 13px;
 }
@@ -466,7 +470,7 @@ body,
   position: relative;
   z-index: 1;
   box-shadow: var(--shadow-edge);
-  background: #fff;
+  background: var(--surface);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -835,7 +839,7 @@ body,
   display: flex;
   flex-direction: column;
   border-radius: 16px 16px 0 0;
-  background: #fff;
+  background: var(--surface);
   box-shadow:
     0 -1px 2px rgba(0, 0, 0, 0.06),
     0 -4px 16px rgba(0, 0, 0, 0.12);
@@ -999,7 +1003,7 @@ body,
   position: relative;
   z-index: 1;
   box-shadow: var(--shadow-edge);
-  background: #fff;
+  background: var(--surface);
   font-size: 0.8rem;
 }
 
@@ -1101,7 +1105,7 @@ body,
   /* Out by the padding around the button, so the button stays where it was. */
   left: calc(var(--legend-gap) - var(--legend-pad));
   bottom: calc(var(--legend-gap) - var(--legend-pad));
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--shadow-float);
   transform-origin: 0 100%;
   animation: legend-open 0.15s ease-out;
