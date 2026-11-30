@@ -264,7 +264,18 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 
 ### Phase 3 – Polish and field test 
 
-- [ ] Front page and update feed
+- [ ] Front page and update feed. Grilled 2026-12-01; rules in CLAUDE.md ("App name, logo and news entry"). Why:
+  - **A news page, because the audience isn't on social media.** Many likely users are 50+ and not on X or Instagram (according to R's wife). The site is the master copy; social posts mirror it. 
+  - **The map stays the home page.** A front page would add a tap on every visit, and it's where an installed app or a bookmark would open. Not a sheet tab: the sheet's tabs follow the map (visible area, filters), news doesn't, and older readers are least likely to find a third tab. 「地図に戻る」 currently goes to the map's opening view. It should go back to where the reader was when they came from the map.
+  - **Entry point:** a labelled お知らせ button on desktop (a bell alone is ambiguous); on phones a logo button at chip height, since a labelled chip would push the chip row into sideways scrolling once the × buttons show. The unread dot is what gets it tapped. If the logo proves too subtle in testing: widen it to "● お知らせ" while unread (fits only with the filters at their defaults).
+  - **Red dot:** the usual "new" colour; blue already means festival on, pink is a stage ring.
+  - **Layout like R's SOLA site:** newest post in full, headline list below, so titles are required. Per-post addresses so a social post can link to one. Photos uncropped (full-length is fine on a news page).
+  - **Hand-written only:** statuses already show on the map; auto-posts would bury the real news in peak season.
+  - **Future-dated posts wait for their date**, so R can queue posts in a quiet week without a redeploy.
+  - Renamed 2026-12-01 to 季節どき / Season Doki (no "Ibaraki", in case other prefectures come).
+  - To do: tab title with a descriptor for search (季節どき｜茨城の花・紅葉・イルミネーション); without one a search result gives no hint what the site is.
+  - Parked: a map banner for important posts (place pages already show 中止 and 本日休園); automatic posts for new places and statuses; a PWA icon from the logo; renaming the repo and the `/FloraMap/` test-site path.
+  - Built so far: map-page entry (name, logo, お知らせ button, dot style) and a placeholder `/news/` page. Still to build: `data/announcements/` schema and build, the news page, the unread logic.
 - [ ] **By early January 2027** (about a month of slack before plum season): set up production hosting. Tabled until then on 2026-11-29; the GitHub Pages test site covers testing meanwhile.
     - New Cloudflare account for this project (not the one hosting R's wife's site): separate billing, free-tier limits and API tokens, and the project can be handed on alone.
     - Buy a domain in that account (Cloudflare Registrar, at cost; no `.jp` there). Before launch, because installed PWAs and shared `?place=` links are tied to the address. No "ibaraki" in the name if other prefectures may come.

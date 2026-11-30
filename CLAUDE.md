@@ -178,6 +178,15 @@ GLOSSARY.md                   # project terms
 - **Desktop:** the legend grows out of the button: one rounded card over the map, the rows on top and the アイコン説明 button (where it sat while closed) on its bottom edge; the list stays. **Open when the page loads.** It stays open while you click pins, pan or change filters, and updates as rows come and go. No ×: the button or Esc close it (Esc closes the card before clearing a selection). No history entry, no address.
 - No popup on first visit.
 
+**App name, logo and news entry:**
+
+- **Name:** 季節どき / Season Doki, in Zen Maru Gothic Bold (700) with 0.06em letter spacing; the font is self-hosted and cut down to the name's letters. The tab title is the name alone.
+- **Logo:** the ensō, one source file (`src/assets/logo.svg`), with rasterised copies in `public/`.
+- **Desktop bar:** logo and name at the left (not a link); an お知らせ / News button left of the language button.
+- **Phones:** no name. A round logo button at chip height at the left of the chip row, spoken label お知らせ; hidden with the chips while a place page is open.
+- **Unread dot:** red, on the お知らせ button or the phone logo button, when the newest post is newer than the last time this browser opened the news page. On a first visit, only if a post is under 30 days old.
+- **News page** (`/news/`, its own page; one post per `?post=<id>`): the newest post in full (date, required title, text, uncropped photos with credit, 地図で見る links to `?place=<id>`), then a date + title list; `important: true` turns a headline red. Hand-written posts only, one file per post in `data/announcements/`. A post shows from its date (Japan time; the debug date applies). English falls back to Japanese. Layout details still to design.
+
 **Phone layout** (viewport under 768 px wide, `PHONE_MAX_WIDTH` in `src/config.ts`):
 
 - Map pins are 46 px (`PHONE_PIN`; desktop `PIN`, 56; both ring included), and grouping uses `PHONE_GROUP_RADIUS_PX` (37, the same share of the pin as desktop's 45 of 56). Badges and names keep their desktop size; list rows keep the desktop pin.
