@@ -296,6 +296,18 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
   }
 
   const level = usualLevel(window, today, startingDays);
+  // Past the window's 見頃過ぎ days but still in its season's tail: the same シーズン外 as
+  // outside the season, pointing at the next window (次回 text, page order).
+  if (level === OUT_OF_SEASON) {
+    return {
+      ...base,
+      level,
+      confirmed: false,
+      basis: 'off-season',
+      window: next,
+      why: `usual window ${window.start} to ${window.end} is over; next starts ${next?.start ?? 'never'}`,
+    };
+  }
   return {
     ...base,
     level,

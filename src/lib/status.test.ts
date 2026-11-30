@@ -175,6 +175,22 @@ describe('season rollover', () => {
     expect(state(p, '2027-10-25').level).toBe(2);
   });
 
+  it('on 2026-11-30 at ひたち海浜公園, the autumn rose is シーズン外 pointing at spring', () => {
+    // Past the autumn window's 見頃過ぎ (to 11/20) but still in its season's tail (to 12/10).
+    const p = planting({
+      windows: [
+        { start: '05-2', end: '06-1' },
+        { start: '10-3', end: '11-1' },
+      ],
+    });
+    expect(state(p, '2026-11-30')).toMatchObject({
+      level: 4,
+      basis: 'off-season',
+      window: { start: '2027-05-11', end: '2027-06-10' },
+      nextWindow: { start: '2027-05-11', end: '2027-06-10' },
+    });
+  });
+
   it("doesn't carry last season's reports into this season", () => {
     const p = planting({ statuses: [{ date: '2026-03-01', level: 2 }] });
     expect(state(p, '2027-02-10')).toMatchObject({ level: 0, basis: 'usual-window' });
