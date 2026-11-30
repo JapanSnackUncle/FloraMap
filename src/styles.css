@@ -82,7 +82,7 @@ body,
   flex: 1;
   min-width: 0;
   /* Its own layer: pins' z-indexes (ranking, hover, selected) stay inside the map, under what
-     sits over it (the 凡例 button and card, notices). */
+     sits over it (the アイコン説明 button and card, notices). */
   isolation: isolate;
 }
 
@@ -1066,7 +1066,7 @@ body,
 
 /* ---------- legend (CLAUDE.md, "Legend") */
 
-/* The 凡例 button sits in the map's lower-left corner with the margin MapLibre gives its corner
+/* The アイコン説明 button sits in the map's lower-left corner with the margin MapLibre gives its corner
    controls (the OSM credit opposite). */
 .map-area {
   --legend-gap: 10px;
@@ -1128,7 +1128,7 @@ body,
   margin: var(--legend-pad);
 }
 
-/* Phones: the sheet's tab row (一覧（Nか所） | 凡例, then × at the right end). The open tab, the
+/* Phones: the sheet's tab row (一覧（Nか所） | アイコン説明, then × at the right end). The open tab, the
    last one used, is underlined on the row's divider, even at peek. */
 .sheet-tabs {
   gap: 20px;

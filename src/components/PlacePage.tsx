@@ -20,7 +20,7 @@ interface Props {
   lang: Lang;
   /** Phones: ← in the name row (一覧に戻る), when there's a list to go back to. */
   onBack?: () => void;
-  /** ←'s spoken label (phones: 一覧に戻る or 凡例に戻る). */
+  /** ←'s spoken label (phones: 一覧に戻る or アイコン説明に戻る). */
   backLabel?: string;
   /** Phones: × in the name row (閉じる: back to the map). */
   onClose?: () => void;

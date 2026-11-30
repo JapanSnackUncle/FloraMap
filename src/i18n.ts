@@ -21,8 +21,8 @@ export const strings = {
   },
   closedToday: { ja: '本日休園', en: 'Closed today' },
   back: { ja: '一覧に戻る', en: 'Back to list' },
-  /** Phones: a place page's ← when it was opened from the 凡例 tab. */
-  backToLegend: { ja: '凡例に戻る', en: 'Back to legend' },
+  /** Phones: a place page's ← when it was opened from the アイコン説明 tab. */
+  backToLegend: { ja: 'アイコン説明に戻る', en: 'Back to legend' },
   /** Phones: closes a place page, or lowers the full list, back to the map (list at peek). */
   close: { ja: '閉じる', en: 'Close' },
   /** Phones: the sheet's grab bar (screen readers; tapping it changes the sheet's height). */
@@ -54,7 +54,7 @@ export const strings = {
   nightEvents: { ja: '夜の催し', en: 'Evening events' },
   outOfSeason: { ja: 'シーズン外', en: 'Out of season' },
   /** The map legend (CLAUDE.md, "Legend"): its button, and its festival dot label. */
-  legend: { ja: '凡例', en: 'Legend' },
+  legend: { ja: 'アイコン説明', en: 'Legend' },
   legendFestival: { ja: 'イベント開催中', en: 'Festival on' },
   /** Hover text on a group pin: the best place's name and how many more. */
   groupMore: { ja: '{name} +{n}', en: '{name} +{n}' },

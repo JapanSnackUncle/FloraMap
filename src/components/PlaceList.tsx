@@ -19,7 +19,7 @@ interface Props {
   lang: Lang;
   /** Row tapped (step 5.7: select the place). The list never moves the map. */
   onSelect?: (placeId: string) => void;
-  /** Phones: the sheet's tab row (一覧 | 凡例, ×) in place of the plain count line. */
+  /** Phones: the sheet's tab row (一覧 | アイコン説明, ×) in place of the plain count line. */
   head?: ReactNode;
 }
 

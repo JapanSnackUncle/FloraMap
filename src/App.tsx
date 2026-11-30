@@ -41,7 +41,7 @@ export default function App() {
   const { selected, open, close } = useSelectedPlace();
   const phone = useIsPhone();
   // The legend (CLAUDE.md, "Legend"). Desktop: a card over the map, open when the page loads.
-  // Phones: the 凡例 tab in the sheet; `tab` is the last tab opened (underlined even at peek).
+  // Phones: the アイコン説明 tab in the sheet; `tab` is the last tab opened (underlined even at peek).
   const [cardOpen, setCardOpen] = useState(true);
   const [tab, setTab] = useState<Tab>('list');
 
@@ -112,7 +112,7 @@ export default function App() {
     return out;
   }, [data]);
 
-  // No rows (nothing passes the filter): no 凡例 button or tab. A legend tab that loses its rows
+  // No rows (nothing passes the filter): no アイコン説明 button or tab. A legend tab that loses its rows
   // while open gives way to the list at peek.
   const hasLegend = legendRowSet.size > 0;
   if (tab === 'legend' && !hasLegend && statuses.length) {
@@ -133,7 +133,7 @@ export default function App() {
   }, [selected, close, cardShown]);
 
   // Phones: tapping a tab. The underlined tab above peek lowers the sheet to peek. Otherwise
-  // 一覧 opens the list at full, and 凡例 the legend at its own height (full when the list was).
+  // 一覧 opens the list at full, and アイコン説明 the legend at its own height (full when the list was).
   const tapTab = (to: Tab) => {
     if (to === tab && snap !== 'peek') return setSnap('peek');
     setTab(to);
@@ -290,7 +290,7 @@ export default function App() {
               phone={phone}
             />
           )}
-          {/* Desktop: the 凡例 button with the legend card growing out of it (phones: a tab). */}
+          {/* Desktop: the アイコン説明 button with the legend card growing out of it (phones: a tab). */}
           {data && hasLegend && !phone && (
             <LegendDock
               rows={legendRowSet}

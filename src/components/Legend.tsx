@@ -15,7 +15,7 @@ interface RowsProps {
 const STAGE_ROWS: readonly LegendRow[] = ['bloom', 'foliage', 'illumination'];
 
 /**
- * Phones (CLAUDE.md, "Legend"): the 凡例 tab's content in the sheet, under the tab row.
+ * Phones (CLAUDE.md, "Legend"): the アイコン説明 tab's content in the sheet, under the tab row.
  * data-fit on the rows: the sheet's own-height rest ends there.
  */
 export default function LegendTab(props: RowsProps & { head: ReactNode }) {
@@ -28,7 +28,7 @@ export default function LegendTab(props: RowsProps & { head: ReactNode }) {
 }
 
 /**
- * Desktop: the 凡例 button in the map's lower-left corner. Open, the legend grows out of it: one
+ * Desktop: the アイコン説明 button in the map's lower-left corner. Open, the legend grows out of it: one
  * rounded card with the rows on top and the button on its bottom edge. No ×: the button closes
  * it again.
  */

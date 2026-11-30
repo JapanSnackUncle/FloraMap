@@ -123,7 +123,7 @@ The numbered items are CLAUDE.md's "Phase 1: first tasks".
   - [x] 6.2 Map icon legend (pin borders, coming soon, event happening, etc)
     - 28 Nov: pin look settled first, in the photo tool's Pins tab: まもなく keeps its photo in colour (grey read as finished), 咲き始め a deeper pink #E0457B (the pale pink arc was hard to see), 4 px ring that grows the pin, lit gold #E6B333 with a glow, blue festival dot (orange vanished against autumn rings), paler leaf 見頃過ぎ, clock badge not drawn for now.
     - 28 Nov, legend grilled; rules in CLAUDE.md ("Legend"). Why:
-      - 凡例 is the standard word on Japanese maps (地理院地図, hazard maps). Bottom-left because bottom-right has MapLibre's ⓘ credit, and that corner already rides above the phone sheet.
+      - 凡例 is the standard word on Japanese maps (地理院地図, hazard maps). (Replaced by アイコン説明 on 30 Nov, see 7.3.) Bottom-left because bottom-right has MapLibre's ⓘ credit, and that corner already rides above the phone sheet.
       - Rows show only when in use: the leaves row would be useless ~10 months a year, and in April there's no gold or festival to explain. Judged on the filter, not the screen, so it doesn't change while panning. Whole sequences, because the order is what explains the colours.
       - Labels only: R's call, smallest; the place page carries the detail.
       - Phones: fit to content up to half, so the map stays visible beside the key.
