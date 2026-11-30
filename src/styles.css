@@ -253,24 +253,62 @@ body,
   }
 }
 
-/* The open menu: fixed, because the bar scrolls sideways and would clip it (FilterBar places
-   it under its chip and sets --menu-top). It stops MENU_GAP_PX (4 px) above the phone sheet's
-   peek line (--sheet-peek, set by Sheet; 0 on desktop), scrolling beyond that. */
+/* The open menu: fixed, and drawn outside the bar (in the bar's parent), because the bar
+   scrolls sideways and would clip it (FilterBar places it under its chip and sets --menu-top).
+   z-index 10 keeps it over the phone sheet (4), even when the sheet is above peek. A frame
+   (.filter-menu: place, shape, shadow, fades) around the scrolling list (.filter-menu-list). */
 .filter-menu {
   position: fixed;
   z-index: 10;
-  margin: 0;
-  padding: 0.3rem 0;
-  list-style: none;
   min-width: 10rem;
-  max-height: calc(100dvh - var(--menu-top, 0px) - var(--sheet-peek, 0px) - 4px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
   background: var(--surface);
   border-radius: 12px;
   box-shadow: var(--shadow-float);
   font-size: 0.9rem;
   font-weight: 400;
+  /* The fades' height. A cut last row (MENU_CUT_ROW in FilterBar) shows enough of itself for
+     its label to stay visible through the fade. */
+  --menu-fade: 28px;
+}
+
+/* It stops MENU_GAP_PX (4 px) above the phone sheet's peek line (--sheet-peek, set by Sheet; 0
+   on desktop), scrolling beyond that; a list too long for that ends partway through a row
+   (MENU_CUT_ROW in FilterBar). */
+.filter-menu-list {
+  margin: 0;
+  padding: 0.3rem 0;
+  list-style: none;
+  max-height: calc(100dvh - var(--menu-top, 0px) - var(--sheet-peek, 0px) - 4px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The fades, laid over the list's top and bottom edges, never catching taps. FilterBar sets
+   data-more-above and data-more-below on the frame while there's more to scroll that way. */
+.menu-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--menu-fade);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.menu-fade.top {
+  top: 0;
+  background: linear-gradient(to bottom, var(--surface), transparent);
+}
+
+.menu-fade.bottom {
+  bottom: 0;
+  background: linear-gradient(to top, var(--surface), transparent);
+}
+
+.filter-menu[data-more-above] .menu-fade.top,
+.filter-menu[data-more-below] .menu-fade.bottom {
+  opacity: 1;
 }
 
 .filter-menu button {
@@ -924,11 +962,6 @@ body,
 .phone .filter-bar .filter-chip {
   box-shadow: var(--shadow-float);
   border-color: transparent;
-}
-
-/* An open menu drops over the sheet even when it's above peek (the sheet is z-index 4). */
-.phone .filter-bar.menu-open {
-  z-index: 5;
 }
 
 .phone .map-notice {

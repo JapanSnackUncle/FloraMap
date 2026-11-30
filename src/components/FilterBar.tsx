@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { t, type Lang, type StringKey } from '../i18n';
 import {
   DEFAULT_FILTERS,
@@ -19,6 +20,10 @@ const STAGE_LABELS: Record<StageFilter, StringKey> = {
 /** Space between a chip and its menu, and kept free under the menu. */
 const MENU_GAP_PX = 4;
 
+/** How much of its last row a menu too long for the space shows: ¾ keeps the label visible
+    through the bottom fade (--menu-fade in styles.css), so it reads as "more below". */
+const MENU_CUT_ROW = 0.75;
+
 interface Props {
   filters: Filters;
   setFilters: (f: Filters) => void;
@@ -38,6 +43,14 @@ interface Props {
 
 type Which = 'stage' | 'feature';
 
+/** Marks on the menu's frame whether its list has more above and below (styles.css draws the
+    fades). */
+function showFades(frame: HTMLElement, list: HTMLElement) {
+  const below = list.scrollHeight - list.clientHeight - list.scrollTop;
+  frame.toggleAttribute('data-more-above', list.scrollTop > 1);
+  frame.toggleAttribute('data-more-below', below > 1);
+}
+
 /**
  * The two filter chips (CLAUDE.md, "Filters"): stage and feature, each a single-choice menu. A
  * chip shows its value; away from its default it has a × of its own that resets that chip.
@@ -45,15 +58,28 @@ type Which = 'stage' | 'feature';
 export default function FilterBar(props: Props) {
   const { filters, setFilters, menus, speciesName, lang, openPlace, extra, title } = props;
   const [open, setOpen] = useState<Which | null>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const menu = useRef<HTMLUListElement>(null);
+  const bar = useRef<HTMLDivElement | null>(null);
+  // The open menu is drawn into the bar's parent, not the bar: the bar scrolls sideways when the
+  // chips don't fit, and iOS clips a fixed element inside a scroller to the scroller's box (the
+  // menu showed as nothing). The parent also carries --sheet-peek on phones (set by Sheet).
+  const [menuHost, setMenuHost] = useState<HTMLElement | null>(null);
+  const barRef = useCallback((el: HTMLDivElement | null) => {
+    bar.current = el;
+    setMenuHost(el?.parentElement ?? null);
+  }, []);
+  // The menu is a frame (placed, rounded, holding the fades) around a scrolling list. The fades
+  // are the frame's own children laid over the list: sticky ones inside the list didn't draw on
+  // iOS.
+  const menu = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const triggers = useRef<Record<Which, HTMLButtonElement | null>>({ stage: null, feature: null });
   // Place the menu under its chip, before it's painted. It's position: fixed, because the bar
   // scrolls sideways and would clip it; kept inside the window on the right.
   useLayoutEffect(() => {
     const chip = open && triggers.current[open]?.parentElement;
     const el = menu.current;
-    if (!chip || !el) return;
+    const ul = list.current;
+    if (!chip || !el || !ul) return;
     const r = chip.getBoundingClientRect();
     const left = Math.max(
       MENU_GAP_PX,
@@ -63,6 +89,26 @@ export default function FilterBar(props: Props) {
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
     el.style.setProperty('--menu-top', `${top}px`);
+    // A menu too long for the space ends partway through a row (MENU_CUT_ROW), so it reads as
+    // "more below" (CSS max-height gives the space; this only ever shortens it).
+    ul.style.maxHeight = ''; // switching chips reuses the element: measure from the CSS limit
+    if (ul.scrollHeight > ul.clientHeight) {
+      const row = ul.querySelector('li')?.offsetHeight ?? 0;
+      const padTop = parseFloat(getComputedStyle(ul).paddingTop);
+      const rows = Math.floor((ul.clientHeight - padTop) / row - MENU_CUT_ROW);
+      if (row > 0 && rows >= 1) ul.style.maxHeight = `${padTop + (rows + MENU_CUT_ROW) * row}px`;
+    }
+    showFades(el, ul);
+  }, [open]);
+
+  // The fades at the menu's top and bottom edges show while there's more to scroll that way.
+  useEffect(() => {
+    const el = menu.current;
+    const ul = list.current;
+    if (!open || !el || !ul) return;
+    const onScroll = () => showFades(el, ul);
+    ul.addEventListener('scroll', onScroll, { passive: true });
+    return () => ul.removeEventListener('scroll', onScroll);
   }, [open]);
 
   // Closing: a tap outside the menu and its chip, Esc (before the legend card and the
@@ -169,36 +215,43 @@ export default function FilterBar(props: Props) {
         : [];
 
   return (
-    <div className={`filter-bar${open ? ' menu-open' : ''}`} ref={bar}>
+    <div className="filter-bar" ref={barRef}>
       {title}
       <div className="chips" role="group" aria-label={t('filtersLabel', lang)}>
         {chip('stage')}
         {chip('feature')}
       </div>
       {extra}
-      {open && (
-        <ul
-          ref={menu}
-          className="filter-menu"
-          role="listbox"
-          aria-label={t(open === 'stage' ? 'stageFilter' : 'featureFilter', lang)}
-        >
-          {options.map((o) => {
-            const selected = filters[open] === o.id;
-            return (
-              <li key={o.id} role="option" aria-selected={selected} aria-disabled={!o.enabled}>
-                <button
-                  type="button"
-                  disabled={!o.enabled}
-                  onClick={() => choose({ ...filters, [open]: o.id })}
-                >
-                  {o.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {open &&
+        menuHost &&
+        createPortal(
+          <div ref={menu} className="filter-menu">
+            <ul
+              ref={list}
+              className="filter-menu-list"
+              role="listbox"
+              aria-label={t(open === 'stage' ? 'stageFilter' : 'featureFilter', lang)}
+            >
+              {options.map((o) => {
+                const selected = filters[open] === o.id;
+                return (
+                  <li key={o.id} role="option" aria-selected={selected} aria-disabled={!o.enabled}>
+                    <button
+                      type="button"
+                      disabled={!o.enabled}
+                      onClick={() => choose({ ...filters, [open]: o.id })}
+                    >
+                      {o.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="menu-fade top" aria-hidden="true" />
+            <div className="menu-fade bottom" aria-hidden="true" />
+          </div>,
+          menuHost,
+        )}
     </div>
   );
 }
