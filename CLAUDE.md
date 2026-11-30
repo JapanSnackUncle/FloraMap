@@ -2,23 +2,22 @@
 
 A map of photogenic seasonal places in Ibaraki Prefecture (flowers, autumn leaves, illuminations) showing **how far along each one is right now**. It's a web app (installable PWA) in Japanese and English. Owner: R, building this alongside a day job. Target: soft launch for the 2027 plum season (late Jan–Feb), with spring (cherry, nemophila, azalea) as the real test.
 
-The edge over existing listing sites is the live status and user-friendly map, not necessarily the listings. Keep that in mind when trading things off.
+Edges over existing listing sites:
+1. User friendliness. Smooth, easy-to-navigate map; easy to identify pins, necessary info on details pane in a readable format.
+2. Timely, accurate reporting. Official reports, projections, (future) social media and/or user reports
+3. Discovery. Find places you didn't know about. This will likely involve putting places without official reports, as those are generally the most well-known.
 
-**This file is the source of truth for rules.** Where `reference/plan.md` or `reference/staging/prototype.html` disagree with it, this file wins.
+**This file is the source of truth for rules.** Where `reference/plan.md` disagrees with it, this file wins.
 
 **Glossary:** `GLOSSARY.md` defines project terms (place, planting, edition, estimate, season…). Read it when a term is unclear, and add to it when a term gets a project-specific meaning.
 
-**Terminology:** the word is **place** everywhere (code, IDs, folders, UI, docs). `reference/plan.md`, the prototype and the sheet's tab names still say "spot"; read it as place.
+**Terminology:** the word is **place** everywhere (code, IDs, folders, UI, docs). `reference/plan.md` or other docs may say **spot**, read it as place.
 
 ## Reference material (in `reference/`, exported from claude.ai)
 
-
-| File                        | What it is                                                                                                   | How to treat it                                                                                                                                                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `reference/plan.md`         | "Ibaraki Flora Map — Long-term plan": goals, roadmap, reasoning behind the rules, operations, parked ideas    | **Planning document.** Holds no rules. When a decision becomes a rule, it goes here in CLAUDE.md and plan.md keeps only the why.                                                                                                     |
-| `reference/staging/draft-list-clean.xlsx` | "Ibaraki flower spots — draft list", cleaned: 79 place × flower rows, 25 places with details, Status sources, Festivals 2027 | Retired 2026-11-25: imported into `data/`, archive only. Never edit, re-import or read at runtime. (The original export, `draft-list.xlsx`, was deleted 2026-11-28; git history keeps it.) |
-| `reference/staging/prototype.html`  | Single-file prototype with a debug date bar                                                                  | **Reference for behaviour and look** (stage logic, pin rings, filters, illuminations). Its labels are older (まだ/終了, 点灯前/本日休み). Its bloom windows, statuses and photos are **made up**. Never copy its data into `data/`. |
-
+| File                                      | What it is                                                                                                                   | How to treat it                                                                                                                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reference/plan.md`                       | "Ibaraki Flora Map — Long-term plan": goals, roadmap, reasoning behind the rules, operations, parked ideas                   | **Planning document.** Holds no rules. When a decision becomes a rule, it goes here in CLAUDE.md and plan.md keeps only the why.                                                                                         |
 If a file is missing, ask R to export it rather than guessing at its contents.
 
 ## Stack (R trusts this choice; flag anything that turns out wrong)
@@ -27,7 +26,7 @@ If a file is missing, ask R to export it rather than guessing at its contents.
 - **Basemap:** Protomaps (light style). One PMTiles file, `tiles/ibaraki.pmtiles` (Ibaraki bbox, zoom 0–13, ~35 MB; zoom 15 was >100 MB), committed to git so the GitHub Pages test site can serve it (GitHub's limit is 100 MB per file, hence zoom 13). It's over Cloudflare Pages' 25 MiB file limit, so production will load it from Cloudflare R2 (`VITE_TILES_URL`). Replace the file only when needed: git keeps every version (recipe in `README.md`). MapTiler Streets is the fallback only if labels or polish fall short (ask first; it's paid).
 - **Data:** YAML and CSV in this repo, built into static JSON at build time. No database, no server.
 - **Hosting:** Cloudflare Pages.
-- **Watcher (Phase 2):** Python on a GitHub Actions cron. It fetches the sources, reads pages whose content changed with an LLM (behind one interface, so the provider can change; any paid key is a GitHub secret with a spending cap), and proposes status rows and festival/illumination date changes in **one rolling pull request**. R merges, edits or rejects it; nothing is published without that merge. Each run appends one line per source to a log in `watcher/` (fetched, unchanged, changed, failed, proposed).
+- **Watcher (Phase 2):** Python on a GitHub Actions cron. It fetches the sources, reads pages whose content changed with an LLM (behind one interface, so the provider can change; any paid key is a GitHub secret with a spending cap), and proposes status rows and festival/illumination date changes in **one rolling pull request**. R merges, edits or rejects it; nothing is published without that merge. Each run appends one line per source to a log in `watcher/` (fetched, unchanged, changed, failed, proposed), committed to the PR's branch, so a PR is always open. **The PR's description is the morning digest** (no email or LINE): proposed rows and flagged places, rewritten each run, ending with the last run's time and counts (checked / changed / failed), so a quiet day still shows the watcher ran. R approves by merging; bigger edits and new rows go through a Statuses tab in the photo tool (dev-only, on the watcher branch; Phase 2; the tool gets a broader name once the tab exists).
 - **PWA:** manifest + service worker (offline shell; data cached with a short TTL).
 
 ## Repo layout (target)
@@ -52,7 +51,9 @@ scripts/
 watcher/                      # Phase 2
 tools/
   photo-tool/                 # dev-only page (npm run photo-tool): edits a place's `photos` list
-                              # (order, credit, license, focus_y); writes only that YAML block
+                              # (order, credit, license, focus_y); writes only that YAML block.
+                              # Phase 2: a Statuses tab (approve, edit or add status rows on the
+                              # watcher branch, schema-checked before writing), then a broader name
 src/
   lib/schema.ts               # zod schema for data/ + types for the app (one definition)
   lib/status.ts               # pure stage/visibility logic (tested)
