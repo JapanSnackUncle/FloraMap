@@ -2,8 +2,17 @@
 export type Lang = 'ja' | 'en';
 
 export const strings = {
-  appTitle: { ja: '茨城フローラマップ', en: 'Ibaraki Flora Map' },
+  appTitle: { ja: '季節どき', en: 'Season Doki' },
+  /** The news page (CLAUDE.md, "App name, logo and news entry"): its button and title. */
+  news: { ja: 'お知らせ', en: 'News' },
+  /** Screen readers: the unread dot on the news button. */
+  newsUnread: { ja: '新着あり', en: 'new posts' },
+  backToMap: { ja: '地図に戻る', en: 'Back to map' },
+  newsComingSoon: { ja: 'お知らせは準備中です。', en: 'News is coming soon.' },
   switchLang: { ja: 'English', en: '日本語' },
+  /** Phones: the language button's text, short so the chip row fits 375 px (its spoken label
+      stays switchLang). */
+  switchLangShort: { ja: 'EN', en: '日本語' },
   filterInSeason: { ja: 'シーズン中', en: 'In season' },
   filterPeak: { ja: '見頃のみ', en: 'Peak only' },
   filterFestivals: { ja: '開催中のイベント', en: 'Events on' },

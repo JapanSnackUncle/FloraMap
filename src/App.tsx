@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AppName, LogoButton, NewsLink } from './components/Brand';
 import DebugBar from './components/DebugBar';
 import DebugPanel from './components/DebugPanel';
 import FilterBar from './components/FilterBar';
@@ -27,6 +28,9 @@ import { pinStyle } from './pins';
 import { OPENED_WITH_PLACE, useSelectedPlace } from './selectedPlace';
 import { useIsPhone } from './usePhone';
 import { useLang } from './useLang';
+
+/** The news page's unread dot: off until there are posts to compare (CLAUDE.md, "Unread dot"). */
+const NEWS_UNREAD = false;
 
 /** Sheet heights: a place page uses peek, half and full; the list skips half (it's for
  *  browsing); the legend rests at its own height (fit, up to half) instead of half. */
@@ -250,8 +254,9 @@ export default function App() {
       type="button"
       className="chip lang-toggle"
       onClick={() => setLang(lang === 'ja' ? 'en' : 'ja')}
+      aria-label={phone ? t('switchLang', lang) : undefined}
     >
-      {t('switchLang', lang)}
+      {t(phone ? 'switchLangShort' : 'switchLang', lang)}
     </button>
   );
 
@@ -261,8 +266,8 @@ export default function App() {
       lang={lang}
       style={pinStyle(phone ? PHONE_PIN : PIN)}
     >
-      {/* No title bar: on desktop the filter row (with the app's name and the language button)
-          is the only bar. */}
+      {/* No title bar: on desktop the filter row (with the app's name, お知らせ and the language
+          button) is the only bar; phones have the logo button at the left of the chips. */}
       {DEBUG && (
         <DebugBar
           date={date}
@@ -282,8 +287,13 @@ export default function App() {
           speciesName={speciesName}
           lang={lang}
           openPlace={selectedStatus ? { onBack: close } : null}
-          extra={langToggle}
-          title={<h1 className="app-name">{t('appTitle', lang)}</h1>}
+          extra={
+            <>
+              <NewsLink lang={lang} unread={NEWS_UNREAD} />
+              {langToggle}
+            </>
+          }
+          title={<AppName lang={lang} />}
         />
       )}
       <div className="main">
@@ -340,6 +350,7 @@ export default function App() {
             speciesName={speciesName}
             lang={lang}
             extra={langToggle}
+            title={<LogoButton lang={lang} unread={NEWS_UNREAD} />}
           />
         )}
         {phone && panel && (

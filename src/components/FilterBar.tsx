@@ -37,7 +37,7 @@ interface Props {
   /** After the chips, and after the back button while a page is open: the language button
       (desktop: at the row's right end). */
   extra?: ReactNode;
-  /** Desktop: the app's name at the row's left end (phones have no title). */
+  /** At the row's left end: the app's name and logo (desktop), the logo button (phones). */
   title?: ReactNode;
 }
 

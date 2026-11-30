@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build-rail": "node scripts/build-rail.ts"
+    "build-rail": "node scripts/build-rail.ts",
+    "logo": "node scripts/logo.ts"
   },
   "dependencies": {
     "@protomaps/basemaps": "^5.7.2",

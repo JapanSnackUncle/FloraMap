@@ -12,6 +12,7 @@
   --hover: #f5f5f4; /* hover fill for rows and buttons */
   --accent: #b0245c; /* links and icon buttons; the 見頃 ring colour */
   --accent-tint: #fbeaf1; /* selected chip */
+  --unread: #dc2626; /* the news buttons' unread dot (blue is the festival dot) */
   /* Shadows, Google/Apple Maps style: a tight dark one for the edge plus a wide faint one.
      - edge: a bar or panel that meets the map (top bar, side panel, phone sheet);
      - float: anything that floats over the map (zoom buttons, notices, phone chips). */
@@ -166,12 +167,84 @@ body,
   display: contents;
 }
 
-/* Desktop: the app's name at the bar's left end. */
+/* ---------- app name, logo, news entry (CLAUDE.md, "App name, logo and news entry") */
+
+/* Cut down to the name's letters (季節どきSeasonDoki): add a letter to the name, re-cut the font. */
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/zen-maru-gothic-700-name.woff2') format('woff2');
+}
+
+/* Desktop: logo and name at the bar's left end. */
 .app-name {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0.6rem 0 0;
-  font-size: 16px;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.app-logo {
+  width: 28px;
+  height: 28px;
+}
+
+/* Desktop: お知らせ, a chip-styled link left of the language button. */
+.news-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--unread);
+}
+
+/* Phones: the round logo button at the left of the chip row, as tall as the chips (2rem). */
+.logo-button {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.logo-button img {
+  width: 75%;
+  height: 75%;
+}
+
+/* On the logo's rim, top right, ringed in white so it stands off the logo's own colours. */
+.logo-button .unread-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -919,8 +992,8 @@ body,
   background: none;
 }
 
-/* Desktop: the language button sits at the right end of the filter row. */
-.app:not(.phone) .filter-bar .lang-toggle {
+/* Desktop: お知らせ and the language button sit at the right end of the filter row. */
+.app:not(.phone) .filter-bar .news-link {
   margin-left: auto;
 }
 
@@ -1350,4 +1423,28 @@ body,
 
 .legend .pin-label {
   display: none !important;
+}
+
+/* ---------- news page (placeholder: layout still to design) */
+
+.news-bar .lang-toggle {
+  margin-left: auto;
+}
+
+.news-main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.news-back {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.news-back:hover {
+  text-decoration: underline;
 }

@@ -53,6 +53,7 @@ function preloadHints(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
+        if (ctx.path !== '/index.html') return []; // the map's page only (not news/)
         const worker = Object.keys(ctx.bundle ?? {}).find((f) =>
           /maplibre-gl-worker-[\w-]+\.mjs$/.test(f),
         );
@@ -113,6 +114,12 @@ function serveLocalTiles(): Plugin {
 
 export default defineConfig({
   plugins: [react(), rebuildDataOnChange(), serveLocalTiles(), photoTool(), preloadHints()],
+  // Two pages: the map (index.html) and the news page (news/index.html, served at /news/).
+  build: {
+    rollupOptions: {
+      input: { main: 'index.html', news: 'news/index.html' },
+    },
+  },
   test: {
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'tools/**/*.test.ts'],
   },

@@ -45,6 +45,11 @@ npm run photo-tool   #
 
 The tool never moves, renames or deletes image files. It only runs under the dev server: `tools/` isn't part of `npm run build`, and the save handler (`tools/photo-tool/server.ts`) exists only in `npm run dev`.
 
+## Logo and name font
+
+- Logo: `src/assets/logo.svg`. After changing it, run `npm run logo` to remake the small copies in `public/logo/` (bar, phone button, favicon, iOS icon) and commit them.
+- Name font: Zen Maru Gothic Bold (SIL Open Font License 1.1, free to self-host), cut down to the name's letters (季節どきSeasonDoki) in `src/assets/fonts/`. If the name changes, fetch a new cut from `https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&text=<letters>` and save the WOFF2 file it points to.
+
 ## Basemap tiles
 
 The map's background (roads, coastline, names) is a Protomaps vector-tile file, `tiles/ibaraki.pmtiles` (about 35 MB, zoom 0–13; zooming in further enlarges the zoom-13 detail). It's committed to git, and git keeps every old version, so only replace it when needed. For the live site it will go on Cloudflare R2 (it's over Cloudflare Pages' 25 MiB per-file limit).

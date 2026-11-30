@@ -22,6 +22,10 @@ export const TILES_URL: string =
  */
 export const RAIL_URL = `${import.meta.env.BASE_URL}rail.geojson`;
 
+/** The news page (news/index.html, its own page). The map's page is BASE_URL itself. */
+export const NEWS_URL = `${import.meta.env.BASE_URL}news/`;
+export const MAP_URL: string = import.meta.env.BASE_URL;
+
 /**
  * Label fonts (non-Japanese glyphs) and map icons for the Protomaps style, served from our own
  * site: copies of protomaps/basemaps-assets in public/basemap/ (source and licenses in
