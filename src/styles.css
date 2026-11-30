@@ -792,6 +792,13 @@ body,
   box-shadow: none;
 }
 
+/* Inside the phone sheet the panels' desktop shadow showed as a faint band under the grab bar;
+   the sheet has its own. */
+.sheet .place-list,
+.sheet .place-page {
+  box-shadow: none;
+}
+
 .phone .filter-bar .chip {
   box-shadow: var(--shadow-float);
   border-color: transparent;
