@@ -816,9 +816,7 @@ body,
   /* The first row under the grab bar, a place page's name row or the list's count line, starts
      --sheet-row-top below the grab bar and is --sheet-row-h tall (the name's line height), so
      their × buttons sit at the same place. Both end --sheet-row-bottom below that, so the list
-     and a place page have the same peek height. 0: the grab area (.sheet-grab, 16 px with a 4 px
-     bar at its top) already leaves 12 px under the bar, the same as under a place's name row
-     (--sheet-row-bottom + .page-photo's top margin). */
+     and a place page have the same peek height. */
   --sheet-row-top: 0px;
   --sheet-row-h: 28px;
   --sheet-row-bottom: 4px;
@@ -863,7 +861,9 @@ body,
   height: 16px;
   width: 100%;
   border: 0;
-  padding: 0;
+  /* A button centres its content: this puts the 4 px bar 4 px from the sheet's edge and 8 px
+     above the first row, so it reads as part of the edge, not crowding the name. */
+  padding: 0 0 4px;
   background: none;
   cursor: grab;
 }
@@ -923,6 +923,13 @@ body,
 
 .sheet .page-title {
   min-height: var(--sheet-row-h);
+}
+
+/* The × and ← sit 2 px above the row's middle: the grab bar above the row made them look low
+   (24 px from the sheet's edge, 20 px above a place's photo; now 22 and 22). The tab row's ×
+   moves with them, so it stays in the same spot. */
+.sheet .icon-btn {
+  translate: 0 -2px;
 }
 
 /* ---------- debug mode (dev builds only) */
