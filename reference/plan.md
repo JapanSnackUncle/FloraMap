@@ -264,6 +264,7 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 
 ### Phase 3 – Polish and field test 
 
+- [ ] Front page and update feed
 - [ ] **By early January 2027** (about a month of slack before plum season): set up production hosting. Tabled until then on 2026-11-29; the GitHub Pages test site covers testing meanwhile.
     - New Cloudflare account for this project (not the one hosting R's wife's site): separate billing, free-tier limits and API tokens, and the project can be handed on alone.
     - Buy a domain in that account (Cloudflare Registrar, at cost; no `.jp` there). Before launch, because installed PWAs and shared `?place=` links are tied to the address. No "ibaraki" in the name if other prefectures may come.
