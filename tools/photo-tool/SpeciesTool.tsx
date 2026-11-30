@@ -495,6 +495,7 @@ function PinPreview(props: {
     const pin: PlantingState = {
       type: 'planting',
       id: 'preview',
+      species: 'preview',
       kind,
       level,
       confirmed: true,

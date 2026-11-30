@@ -239,6 +239,18 @@ describe('the build fails on', () => {
     );
   });
 
+  it('a festival with no planting_ids (開催中のイベント goes by them)', () => {
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'planting_ids: [test-park-ume]\n',
+          '',
+        ),
+      },
+      'planting_ids',
+    );
+  });
+
   it('announced dates with no dates', () => {
     fails(
       {

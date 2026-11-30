@@ -9,8 +9,11 @@ import {
   festivalsOn,
   illuminationState,
   pageOrder,
-  passesFilter,
-  pinForFilter,
+  filterMenus,
+  passesFilters,
+  pinForFilters,
+  speciesOrder,
+  type Filters,
   placeStatus,
   plantingState,
   type FeatureState,
@@ -524,6 +527,7 @@ describe('pin choice', () => {
   const ps = (over: Partial<PlantingState>): PlantingState => ({
     type: 'planting',
     id: 'x',
+    species: 'ume',
     kind: 'bloom',
     level: 2,
     confirmed: false,
@@ -645,11 +649,17 @@ describe('pin choice', () => {
 
 // ---------- festivals, filters, page order
 
+const F = (stage: Filters['stage'], feature: Filters['feature'] = 'all'): Filters => ({
+  stage,
+  feature,
+});
+
 describe('festivals and filters', () => {
   const fest = {
     id: 'f',
     name_ja: '梅まつり',
     place_ids: ['p'],
+    planting_ids: ['p-ume'],
     editions: [
       { id: 'f-2027', from: '2027-02-11', to: '2027-03-22', dates_announced: true },
       { id: 'f-2028', dates_announced: false },
@@ -663,48 +673,137 @@ describe('festivals and filters', () => {
     expect(festivalsOn([fest], 'other', '2027-02-11')).toEqual([]);
   });
 
-  it('シーズン中 hides シーズン外 places; すべて表示 shows them', () => {
+  it('シーズン中 hides シーズン外 places; すべての時期 shows them', () => {
     const off = placeStatus(p, [fest], '2027-06-01');
-    expect(passesFilter(off, 'in-season')).toBe(false);
-    expect(passesFilter(off, 'all')).toBe(true);
+    expect(passesFilters(off, F('in-season'))).toBe(false);
+    expect(passesFilters(off, F('all'))).toBe(true);
   });
 
-  it('見頃のみ, 開催中のイベント and イルミネーション filters', () => {
+  it('見頃のみ, 開催中のイベント and イルミネーション', () => {
     const peak = placeStatus(p, [fest], '2027-02-25');
-    expect(passesFilter(peak, 'peak')).toBe(true);
-    expect(passesFilter(peak, 'festivals')).toBe(true);
-    expect(passesFilter(peak, 'illuminations')).toBe(false);
-    expect(passesFilter(placeStatus(p, [fest], '2027-02-15'), 'peak')).toBe(false);
+    expect(passesFilters(peak, F('peak'))).toBe(true);
+    expect(passesFilters(peak, F('festivals'))).toBe(true);
+    expect(passesFilters(peak, F('in-season', 'illumination'))).toBe(false);
+    expect(passesFilters(placeStatus(p, [fest], '2027-02-15'), F('peak'))).toBe(false);
+  });
+
+  it("開催中のイベント goes by the festival's planting_ids", () => {
+    const sakuraFest = { ...fest, planting_ids: ['p-sakura'] } as PublicFestival;
+    const ps = placeStatus(p, [sakuraFest], '2027-02-25');
+    expect(ps.festivals).toEqual([sakuraFest]); // the dot still shows: it's the place's
+    expect(passesFilters(ps, F('festivals'))).toBe(false);
+  });
+
+  it('both filters must match the same feature', () => {
+    // Like ひたち海浜公園 in early April: スイセン at 見頃, ネモフィラ not yet in its lead window.
+    const two = place({
+      plantings: [
+        planting({ id: 'narc', species: 'narcissus', windows: [{ start: '04-1', end: '04-2' }] }),
+        planting({ id: 'nemo', species: 'nemophila', windows: [{ start: '05-1', end: '05-2' }] }),
+      ],
+    });
+    const ps = placeStatus(two, [], '2027-04-05');
+    expect(passesFilters(ps, F('peak', 'narcissus'))).toBe(true);
+    expect(passesFilters(ps, F('peak', 'nemophila'))).toBe(false);
+    expect(passesFilters(ps, F('in-season', 'nemophila'))).toBe(false);
+    expect(passesFilters(ps, F('all', 'nemophila'))).toBe(true);
+    expect(pinForFilters(ps, F('all', 'nemophila'))?.id).toBe('nemo');
+    expect(passesFilters(ps, F('all', 'ume'))).toBe(false);
   });
 });
 
-describe('pin under a filter', () => {
+describe('pin under the filters', () => {
   const lit = illumination([
     { season: '2026-27', from: '2027-04-01', to: '2027-04-30', dates_announced: true },
   ]);
   const p = place({
-    plantings: [planting({ id: 'sakura', windows: [{ start: '04-1', end: '04-2' }] })],
+    plantings: [
+      planting({ id: 'sakura', species: 'sakura', windows: [{ start: '04-1', end: '04-2' }] }),
+    ],
     illuminations: [lit],
   });
   const ps = placeStatus(p, [], '2027-04-05');
 
-  it('normally fronts the lit illumination', () => {
+  it('at the defaults, the normal pin (the lit illumination)', () => {
     expect(ps.pin?.id).toBe('p-lights');
-    expect(pinForFilter(ps, 'in-season')?.id).toBe('p-lights');
+    expect(pinForFilters(ps, F('in-season'))?.id).toBe('p-lights');
   });
 
   it('見頃のみ fronts the 見頃 planting instead', () => {
-    expect(pinForFilter(ps, 'peak')?.id).toBe('sakura');
+    expect(pinForFilters(ps, F('peak'))?.id).toBe('sakura');
   });
 
-  it('イルミネーション fronts the illumination even over a flower at 見頃', () => {
-    const noLights = placeStatus(
-      place({ plantings: [planting({ id: 'sakura', windows: [{ start: '04-1', end: '04-2' }] })] }),
-      [],
-      '2027-04-05',
-    );
-    expect(pinForFilter(noLights, 'illuminations')?.id).toBe('sakura'); // nothing to switch to
-    expect(pinForFilter(ps, 'illuminations')?.id).toBe('p-lights');
+  it('a species fronts its planting; イルミネーション the illumination', () => {
+    expect(pinForFilters(ps, F('in-season', 'sakura'))?.id).toBe('sakura');
+    expect(pinForFilters(ps, F('in-season', 'illumination'))?.id).toBe('p-lights');
+  });
+
+  it('with nothing matching (the open place), the normal pin', () => {
+    expect(pinForFilters(ps, F('in-season', 'ume'))?.id).toBe('p-lights');
+  });
+});
+
+describe('filter menus', () => {
+  const ume = place({
+    id: 'a',
+    plantings: [
+      planting({ id: 'a-ume', species: 'ume', windows: [{ start: '02-3', end: '03-1' }] }),
+    ],
+  });
+  const garden = place({
+    id: 'b',
+    plantings: [
+      planting({ id: 'b-sakura', species: 'sakura', windows: [{ start: '04-1', end: '04-2' }] }),
+      planting({
+        id: 'b-momiji',
+        species: 'momiji',
+        kind: 'foliage',
+        windows: [{ start: '11-2', end: '11-3' }],
+      }),
+    ],
+    illuminations: [
+      illumination([
+        { season: '2026-27', from: '2026-11-01', to: '2027-01-31', dates_announced: true },
+      ]),
+    ],
+  });
+  const at = (d: string) => [ume, garden].map((x) => placeStatus(x, [], d));
+
+  it('species in rolling-year order: in season first, then upcoming by next start', () => {
+    expect(speciesOrder(at('2027-02-25'))).toEqual(['ume', 'sakura', 'momiji']);
+    expect(speciesOrder(at('2027-04-05'))).toEqual(['sakura', 'momiji', 'ume']);
+    expect(speciesOrder(at('2026-11-15'))).toEqual(['momiji', 'ume', 'sakura']);
+  });
+
+  it('hides feature options that would show nothing; イルミネーション last', () => {
+    expect(filterMenus(at('2026-11-15'), F('in-season')).feature).toEqual([
+      'all',
+      'momiji',
+      'illumination',
+    ]);
+    expect(filterMenus(at('2026-11-15'), F('all')).feature).toEqual([
+      'all',
+      'momiji',
+      'ume',
+      'sakura',
+      'illumination',
+    ]);
+  });
+
+  it('greys stage options that would show nothing, and × when its default would', () => {
+    const m = filterMenus(at('2026-12-15'), F('all', 'ume'));
+    expect(m.stage).toEqual([
+      { id: 'in-season', enabled: false },
+      { id: 'peak', enabled: false },
+      { id: 'festivals', enabled: false },
+      { id: 'all', enabled: true },
+    ]);
+    expect(m.stageResetEnabled).toBe(false);
+    expect(m.featureResetEnabled).toBe(true);
+  });
+
+  it('keeps the chosen option listed even when it shows nothing', () => {
+    expect(filterMenus(at('2026-12-15'), F('in-season', 'ume')).feature).toContain('ume');
   });
 });
 

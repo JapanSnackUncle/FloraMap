@@ -8,6 +8,7 @@ function planting(over: Partial<PlantingState>): PlantingState {
   return {
     type: 'planting',
     id: 'p',
+    species: 'ume',
     kind: 'bloom',
     level: 2,
     confirmed: false,

@@ -93,7 +93,9 @@ What words mean **in this project**. Definitions only: the rules that use them a
 | **uncovered area**        | Phones: the part of the map above the sheet. "Centre" and the open-place pan use it.                                                   |
 | **place page**            | The detail view for one place: all its features in rolling-year order, sources, ages, dates.                                           |
 | **rolling year**          | Ordering from today forward: in season first, then upcoming, then finished.                                                            |
-| **filters**               | シーズン中, 見頃のみ, 開催中のイベント, イルミネーション, すべて表示.                                                                                                |
+| **filters**               | The two chips over the map, each a single-choice menu: the stage filter and the feature filter. A place passes when one feature matches both. |
+| **stage filter**          | The chip for how far along: シーズン中 (default), 見頃のみ, 開催中のイベント, すべての時期. 開催中のイベント isn't a stage but sits here because it's about now. |
+| **feature filter**        | The chip for what kind of thing: すべての種類 (default), a species, or イルミネーション.                                                     |
 | **debug mode**            | Dev-only date override bar from the prototype.                                                                                         |
 
 ## Sources and operations
@@ -109,7 +111,7 @@ What words mean **in this project**. Definitions only: the rules that use them a
 | **proposal** | A status row or edition date change the watcher drafted. Published only when R merges the watcher PR. |
 | **watcher PR** | The single open pull request holding every proposal not yet approved; each run adds to it, merging publishes them. |
 | **date basis** | Where a status's `date` came from: `as_of` (the date the source says it describes), `published` (the post's date) or `fetched` (the day the watcher read it). Private column in statuses.csv. |
-| **morning digest** | The one daily email/LINE message listing what needs a manual check. |
+| **morning digest** | The watcher PR's description: proposed rows, flagged places and the last run's counts, rewritten each run. R reads it each morning. |
 
 ## Project and workflow
 

@@ -227,7 +227,7 @@ export const festivalFile = z.strictObject({
   name_ja: text,
   name_en: text.optional(),
   place_ids: z.array(slug).min(1),
-  planting_ids: z.array(slug).optional(),
+  planting_ids: z.array(slug).min(1),
   fee_ja: text.optional(),
   fee_en: text.optional(),
   parking_ja: text.optional(),

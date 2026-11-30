@@ -75,7 +75,7 @@ GLOSSARY.md                   # project terms
 - **IDs:** readable, permanent slugs, e.g. `kairakuen`, `kairakuen-ume`, `mito-ume-matsuri`. Never rename one once it's live.
 - **`data/` is the master copy** (since 2026-11-25). Edit the YAML/CSV directly; the staging sheet is an archive. Open data to-dos live in `reference/staging/import-report.md`.
 - **Private fields:** `editor_notes`, `checked_against` and `window_raw` are for R and the build checks only; never show them in the app. The full list of fields kept out of `places.json` is `PRIVATE_KEYS` in `src/lib/schema.ts` (also `pin_photo`, `provisional`, statuses' `note` and `date_basis`, closures' `reason` and `source`). Every other field is published, shown or not, so public free text (`note_ja`, `*_ja`) is written for visitors only.
-- **Hierarchy:** a place file nests what belongs only to that place: plantings (with photos), illuminations (with editions) and closures. Festivals, sources and statuses are separate and link by ID: a festival lists `place_ids`, a source lists the plantings, festivals and illuminations it covers, and status rows use `planting_id`.
+- **Hierarchy:** a place file nests what belongs only to that place: plantings (with photos), illuminations (with editions) and closures. Festivals, sources and statuses are separate and link by ID: a festival lists `place_ids` and the `planting_ids` it celebrates (required: 開催中のイベント goes by them), a source lists the plantings, festivals and illuminations it covers, and status rows use `planting_id`.
 - **Folders:** prefecture and municipality folders use romaji slugs (`ibaraki/mito/`); the Japanese name lives in the file (`municipality: 水戸市`). The build fails if the folder and the file's `prefecture`/`municipality` disagree. The folder is not part of the ID: if a municipality merges or is renamed, move the file (and its photo folder) and keep the ID.
 - **Place IDs are unique across all prefectures** (build fails on duplicates).
 - **Every place** has `prefecture` and `municipality` from day one.
@@ -116,7 +116,7 @@ GLOSSARY.md                   # project terms
 - **Without a report, 咲き始め runs for the species' `starting_days` before the usual window** (species.yaml, an integer per species; 7 to start with, tune per species).
 - **まもなく only in the 14 days before 咲き始め starts** (`LEAD = 14`, a single constant).
 - Outside the lead window an off-season feature is **シーズン外**.
-- **シーズン外 is hidden from the map and list by default.** A すべて表示 filter shows everything, with "次回 例年 2月下旬〜" text.
+- **シーズン外 is hidden from the map and list by default.** The すべての時期 stage filter shows everything, with "次回 例年 2月下旬〜" text.
 - **No countdowns for flora** (no "あと12日"): start dates move every year. Show the usual window as text.
 - **Illuminations get countdowns** ("点灯まで あと5日"), but only when `dates_announced: true`. With last season's placeholder dates, show no countdown.
 
@@ -142,12 +142,19 @@ GLOSSARY.md                   # project terms
 - **Place page order:** illuminations in their run, then plantings and illuminations in a rolling year from today: in season first (earliest start on top), then upcoming by start date, finished ones last. On 4/15 at ひたち海浜公園: スイセン first, 梅 last.
 - **Place page** (opened by tapping a pin or a list row): replaces the list in the side panel, which sits left of the map. Top to bottom: name with 本日休園 pill (English mode adds the Japanese name below; no reading or city in the header); photo strip with the current photo's credit, if any; features in season (まもなく included) in page order under a シーズン中 heading, set larger than the other section headings (stage, confirmed or estimate, status line, usual window, source name linked for report-based statuses); festivals on; practical info (hours, closed days, fees, parking, disabled parking, pets, よみ in Japanese mode only, full address as 茨城県 + municipality + `address_ja`, official links); シーズン外 features last.
 - **Opening a place never moves the map** (desktop; phones: see Phone layout). The selected pin is about 1.3× larger, on top, with its name shown. While a page is open the filter bar's row shows 「← 一覧に戻る」 above the panel instead of the chips (desktop; no filter changes, no map jump).
-- An open page has its own address (`?place=<id>`): browser Back closes it; switching to another place replaces the address, so one Back always returns to the list. A link with no map view opens centred on the place (about zoom 12); a link to a place the default filter hides switches the filter to すべて表示.
+- An open page has its own address (`?place=<id>`): browser Back closes it; switching to another place replaces the address, so one Back always returns to the list. A link with no map view opens centred on the place (about zoom 12); a link to a place the current filters hide resets both to their loosest (すべての時期, すべての種類).
 - Clicking an empty part of the map, ←, Esc or browser Back clears the selection.
 - **Clock badge** ("peak within ~5 days"): **not drawn for now** (2026-11-28); `status.ts` still works it out (`peakSoon`, shown in debug mode). If it returns: only where an **official report**, or an illumination's **announced** dates, backs it. Never from a usual window alone.
-- **List:** shows the places that pass the filter **and** are inside the visible map area (so it stays short when the map covers all of Kanto), best pin first; updates once the map stops moving. A count line at the top: 「一覧（Nか所）」 / "List (N places)" (N = the places listed; no total). It's also the phone sheet's peek line, and on phones the 一覧 tab (see Legend). No show-all button.
+- **List:** shows the places that pass the filters **and** are inside the visible map area (so it stays short when the map covers all of Kanto), best pin first; updates once the map stops moving. A count line at the top: 「一覧（Nか所）」 / "List (N places)" (N = the places listed; no total). It's also the phone sheet's peek line, and on phones the 一覧 tab (see Legend). No show-all button.
 - **Status lines** (list and place page): the main part, then the secondary part (source and age, end date, last check) in smaller muted text on the same baseline after a 1 em gap, wrapping as one piece: `3分　公式（2日前）`, `今夜 日没〜21:00　11/29まで`, `最近の情報なし　最終確認 1/30`; English `3分　Official (2 days ago)`, `Tonight 16:30–20:00　until 1/31`. Source and age are always secondary, even with nothing before them. An aging report turns only the secondary part bold amber. No `·` separators.
-- **Filters:** シーズン中 (default: everything except シーズン外), 見頃のみ, 開催中のイベント, イルミネーション, すべて表示.
+- **Filters:** two chips, each opening a single-choice menu.
+  - **Stage filter:** シーズン中 (default: everything except シーズン外), 見頃のみ, 開催中のイベント (a planting with a festival on today, via the festival's `planting_ids`), すべての時期.
+  - **Feature filter:** すべての種類 / "All types" (default), then each species with a planting, in rolling-year order (in season first, earliest start on top, then upcoming by next start; a species' start is its earliest planting's), then イルミネーション last.
+  - A place passes when one of its features matches both (見頃のみ + 梅 = a 梅 planting at 見頃), and that feature fronts the pin.
+  - A chip shows its current value; one not at its default has a × (its own tap target, separate from the menu) that resets that chip only.
+  - Each menu leaves out what would show no place given the other filter, counted over all places (not the visible area, like the legend): stage options are greyed, feature options are hidden. A × is greyed when its default option is. The chosen option always stays listed.
+  - 見頃のみ and 開催中のイベント are about plantings only: with イルミネーション they're greyed. No 点灯中 option: イルミネーション + シーズン中 shows lit and upcoming illuminations.
+  - Menus are text only, no counts. On phones too the menu drops down under its chip, scrolling rather than reaching the sheet's peek line. Choosing, a tap outside or Esc closes it (Esc closes the menu before the legend card or the selection).
 
 **Map UI:**
 
@@ -166,7 +173,7 @@ GLOSSARY.md                   # project terms
 
 - Desktop: a アイコン説明 / "Legend" button in the map's lower-left corner. Phones: a アイコン説明 tab on the sheet's count line. The legend shows real pins drawn small (about 32 px, same ring), each with its stage name under it; no other text.
 - Rows: flowers (まもなく → 咲き始め → 見頃 → 見頃過ぎ), leaves (青葉 → 色づき始め → 見頃 → 見頃過ぎ), illuminations (まもなく, 点灯中), シーズン外 (one pin), festival dot (イベント開催中 / "Festival on"). No group pin: tapping one explains it.
-- A row shows only when some place passing the current filter uses it: its pin is at that row's stages, or (festival row) it has a festival on; a pin at シーズン外 counts for the シーズン外 row only. No rows (nothing passes the filter): no アイコン説明 button or tab. A shown row has its whole sequence. It ignores what's on screen, so panning never changes the legend. "No recent info" gets no row until its look is designed.
+- A row shows only when some place passing the current filters uses it: its pin is at that row's stages, or (festival row) it has a festival on; a pin at シーズン外 counts for the シーズン外 row only. No rows (nothing passes the filters): no アイコン説明 button or tab. A shown row has its whole sequence. It ignores what's on screen, so panning never changes the legend. "No recent info" gets no row until its look is designed.
 - **Phones:** 一覧（Nか所） and アイコン説明 are two tabs on the sheet's count line (no floating button). The last one opened stays underlined, even at peek, and dragging up from peek shows it; a fresh load starts on 一覧. Tapping 一覧 opens the list at full. Tapping アイコン説明 opens the legend at its own height (as tall as its rows, up to half), or at full when the list was full. Tapping the underlined tab while the sheet is above peek lowers it to peek. The legend rests at peek, its own height or full. No legend over a place page (a page replaces the tabs), and no history step: Back never closes it. If the legend loses all its rows while open, the sheet switches to the list at peek.
 - **Desktop:** the legend grows out of the button: one rounded card over the map, the rows on top and the アイコン説明 button (where it sat while closed) on its bottom edge; the list stays. **Open when the page loads.** It stays open while you click pins, pan or change filters, and updates as rows come and go. No ×: the button or Esc close it (Esc closes the card before clearing a selection). No history entry, no address.
 - No popup on first visit.
@@ -192,8 +199,7 @@ GLOSSARY.md                   # project terms
 - Clock badge (not drawn for now) on a planting: the latest report is `official` and fresh or aging, below 見頃, and a forecast row with a `source_id` puts 見頃 within 5 days. No forecast rows → no badge.
 - After 3 weeks of silence the last stage still shows (as an estimate) with `noRecentInfo` set; the UI draws the "no recent info" style.
 - An unannounced illumination edition borrows last season's dates one year on (an estimate, no countdown). Festivals don't: no dates → no festival dot.
-- 見頃のみ shows places with any planting at 見頃, not only where 見頃 fronts the pin.
-- Under 見頃のみ the pin is that 見頃 planting, and under イルミネーション it's the illumination, using the same ranking among just those features (`pinForFilter`). Other filters use the normal pin.
+- The pin under the filters is the best-ranked feature matching both, by the normal ranking (`pinForFilter`). At the defaults that's the normal pin.
 
 **Language:** the app starts in the language the visitor last chose with the toggle (saved in the browser), else Japanese when the device's first language is Japanese, else English (`initialLang` in `src/i18n.ts`). Not in the address: a shared link opens in the reader's language. `<html lang>` and the tab title follow the current language.
 

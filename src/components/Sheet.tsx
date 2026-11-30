@@ -94,9 +94,12 @@ export default function Sheet({
   const h = dragH ?? heights[snap];
 
   // The map's corner controls (the OSM credit) sit above the sheet: styles.css reads --sheet-h.
+  // The filter chips' menus stop above the peek line, whatever the sheet's height: --sheet-peek.
   useLayoutEffect(() => {
-    root.current?.parentElement?.style.setProperty('--sheet-h', `${h}px`);
-  }, [h]);
+    const style = root.current?.parentElement?.style;
+    style?.setProperty('--sheet-h', `${h}px`);
+    style?.setProperty('--sheet-peek', `${heights.peek}px`);
+  }, [h, heights.peek]);
 
   // Turn transitions on two frames after the first measured render (one frame to paint it).
   useEffect(() => {

@@ -31,3 +31,12 @@ export function BackIcon() {
     </svg>
   );
 }
+
+/** ▾ (a chip that opens a menu). */
+export function ChevronIcon() {
+  return (
+    <svg {...svgProps}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}

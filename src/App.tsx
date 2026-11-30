@@ -12,7 +12,15 @@ import { PHONE_PIN, PIN, SHEET_TOP_PX } from './config';
 import { useData } from './data';
 import { DEBUG, useAppDate } from './debugDate';
 import { t } from './i18n';
-import { passesFilter, pinForFilter, placeStatus, type Filter } from './lib/status';
+import {
+  DEFAULT_FILTERS,
+  LOOSEST_FILTERS,
+  filterMenus,
+  passesFilters,
+  pinForFilters,
+  placeStatus,
+  type Filters,
+} from './lib/status';
 import { legendRows } from './legend';
 import { listCountText, listedPlaces } from './listText';
 import { pinStyle } from './pins';
@@ -37,7 +45,7 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [bounds, setBounds] = useState<ViewBounds | null>(null);
   const [focus, setFocus] = useState<{ lng: number; lat: number; n: number } | null>(null);
-  const [filter, setFilter] = useState<Filter>('in-season');
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const { selected, open, close } = useSelectedPlace();
   const phone = useIsPhone();
   // The legend (CLAUDE.md, "Legend"). Desktop: a card over the map, open when the page loads.
@@ -75,36 +83,43 @@ export default function App() {
   );
   const selectedStatus = statuses.find((ps) => ps.place.id === selected) ?? null;
 
-  // A shared link to a place the default filter hides opens with すべて表示 (CLAUDE.md). Checked
+  // A shared link to a place the filters hide opens with both at their loosest (すべての時期,
+  // すべての種類; CLAUDE.md). Checked
   // once, as soon as the statuses exist (state adjusted during render, React's pattern for this).
   const [linkChecked, setLinkChecked] = useState(false);
   if (!linkChecked && statuses.length) {
     setLinkChecked(true);
     const ps = statuses.find((x) => x.place.id === OPENED_WITH_PLACE);
-    if (ps && !passesFilter(ps, filter)) setFilter('all');
+    if (ps && !passesFilters(ps, filters)) setFilters(LOOSEST_FILTERS);
   }
 
-  // What the map shows: places that pass the filter, each fronted by the filter's pin. The open
+  // What the map shows: places that pass the filters, each fronted by the filters' pin. The open
   // place always keeps its pin.
   const visible = useMemo(
     () =>
       statuses
-        .filter((ps) => passesFilter(ps, filter) || ps.place.id === selected)
-        .map((ps) => ({ ...ps, pin: pinForFilter(ps, filter) })),
-    [statuses, filter, selected],
+        .filter((ps) => passesFilters(ps, filters) || ps.place.id === selected)
+        .map((ps) => ({ ...ps, pin: pinForFilters(ps, filters) })),
+    [statuses, filters, selected],
   );
 
-  // The legend's rows: from the places passing the filter, with the filter's pin (not only those
+  // The legend's rows: from the places passing the filters, with their pin (not only those
   // on screen). Its photos: each species' pin close-up, as on the map.
   const legendRowSet = useMemo(
     () =>
       legendRows(
         statuses
-          .filter((ps) => passesFilter(ps, filter))
-          .map((ps) => ({ pin: pinForFilter(ps, filter), festivals: ps.festivals })),
+          .filter((ps) => passesFilters(ps, filters))
+          .map((ps) => ({ pin: pinForFilters(ps, filters), festivals: ps.festivals })),
       ),
-    [statuses, filter],
+    [statuses, filters],
   );
+  // The chips' menus: what each offers given the other, over all places.
+  const menus = useMemo(() => filterMenus(statuses, filters), [statuses, filters]);
+  const speciesName = (id: string) => {
+    const sp = data?.species.find((x) => x.id === id);
+    return (lang === 'en' ? sp?.name_en : sp?.name_ja) ?? sp?.name_ja ?? id;
+  };
   const pinSrc = useMemo(() => {
     const out: Record<string, string> = {};
     for (const p of data?.places ?? [])
@@ -112,7 +127,7 @@ export default function App() {
     return out;
   }, [data]);
 
-  // No rows (nothing passes the filter): no アイコン説明 button or tab. A legend tab that loses its rows
+  // No rows (nothing passes the filters): no アイコン説明 button or tab. A legend tab that loses its rows
   // while open gives way to the list at peek.
   const hasLegend = legendRowSet.size > 0;
   if (tab === 'legend' && !hasLegend && statuses.length) {
@@ -261,8 +276,10 @@ export default function App() {
       {error && <p className="load-error">{t('loadError', lang)}</p>}
       {!phone && (
         <FilterBar
-          filter={filter}
-          setFilter={setFilter}
+          filters={filters}
+          setFilters={setFilters}
+          menus={menus}
+          speciesName={speciesName}
           lang={lang}
           openPlace={selectedStatus ? { onBack: close } : null}
           extra={langToggle}
@@ -303,7 +320,11 @@ export default function App() {
           {data && visible.length === 0 && (
             <p className="map-notice">
               {t('noMatches', lang)}{' '}
-              <button type="button" className="chip" onClick={() => setFilter('all')}>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => setFilters({ ...filters, stage: 'all' })}
+              >
                 {t('filterAll', lang)}
               </button>
             </p>
@@ -312,7 +333,14 @@ export default function App() {
         {/* Phones: chips float over the map (hidden while a place page is open) and the list or
             place page sits in a bottom sheet. */}
         {phone && !selectedStatus && (
-          <FilterBar filter={filter} setFilter={setFilter} lang={lang} extra={langToggle} />
+          <FilterBar
+            filters={filters}
+            setFilters={setFilters}
+            menus={menus}
+            speciesName={speciesName}
+            lang={lang}
+            extra={langToggle}
+          />
         )}
         {phone && panel && (
           <Sheet

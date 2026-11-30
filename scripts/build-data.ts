@@ -323,7 +323,7 @@ export function buildData(
     }
     for (const id of doc.place_ids)
       if (!placeIds.has(id)) err(file, `place_ids: unknown place "${id}"`);
-    for (const id of doc.planting_ids ?? []) {
+    for (const id of doc.planting_ids) {
       if (!plantingIds.has(id)) err(file, `planting_ids: unknown planting "${id}"`);
       else if (!doc.place_ids.includes(plantingPlace.get(id)!))
         err(file, `planting_ids: "${id}" is at ${plantingPlace.get(id)}, which isn't in place_ids`);

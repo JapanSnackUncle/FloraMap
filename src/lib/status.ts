@@ -7,7 +7,7 @@
 //   illuminationState  lit / soon / out of season
 //   closedToday        the venue's 本日休園
 //   rank / choosePin   which feature fronts a place's pin
-//   passesFilter       which places a filter shows
+//   passesFilters      which places the two filters show
 //   pageOrder          order of features on the place page
 // Every state carries `why`, a short English explanation for debug mode.
 
@@ -100,6 +100,8 @@ export interface WindowInstance {
 export interface PlantingState {
   type: 'planting';
   id: string;
+  /** The planting's species (species.yaml): what the feature filter matches. */
+  species: string;
   kind: 'bloom' | 'foliage';
   level: Level;
   /** Full ring (confirmed, fresh or aging) vs thin ring (any estimate). */
@@ -186,6 +188,7 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
   const base = {
     type: 'planting' as const,
     id: planting.id,
+    species: planting.species,
     kind: planting.kind,
     featured: planting.featured === true,
     noRecentInfo: false,
@@ -589,7 +592,17 @@ export function festivalsOn(
   );
 }
 
-export type Filter = 'in-season' | 'peak' | 'festivals' | 'illuminations' | 'all';
+/** The stage filter (CLAUDE.md, "Filters"). シーズン中 is the default. */
+export type StageFilter = 'in-season' | 'peak' | 'festivals' | 'all';
+/** The feature filter: すべての種類 ('all'), a species id, or イルミネーション ('illumination'). */
+export type FeatureFilter = string;
+export interface Filters {
+  stage: StageFilter;
+  feature: FeatureFilter;
+}
+export const DEFAULT_FILTERS: Filters = { stage: 'in-season', feature: 'all' };
+/** What a shared link to a hidden place resets both chips to. */
+export const LOOSEST_FILTERS: Filters = { stage: 'all', feature: 'all' };
 
 export interface PlaceStatus {
   place: PublicPlace;
@@ -617,41 +630,110 @@ export function placeStatus(
 const isOff = (s: FeatureState) =>
   s.type === 'illumination' ? s.state === 'off' : s.level === OUT_OF_SEASON;
 
-/**
- * シーズン中 (default): pin isn't シーズン外. 見頃のみ: a planting at 見頃.
- * 開催中のイベント: a festival on today. イルミネーション: an illumination lit or soon. すべて表示: everything.
- */
-export function passesFilter(ps: PlaceStatus, filter: Filter): boolean {
-  switch (filter) {
+/** A festival on today at this place lists the planting in its `planting_ids`. */
+function festivalOnFor(ps: PlaceStatus, s: FeatureState): boolean {
+  return s.type === 'planting' && ps.festivals.some((f) => f.planting_ids.includes(s.id));
+}
+
+function matchesStage(ps: PlaceStatus, s: FeatureState, stage: StageFilter): boolean {
+  switch (stage) {
     case 'all':
       return true;
     case 'in-season':
-      return ps.pin !== undefined && !isOff(ps.pin);
+      return !isOff(s);
     case 'peak':
-      return ps.features.some((s) => s.type === 'planting' && s.level === PEAK);
+      return s.type === 'planting' && s.level === PEAK;
     case 'festivals':
-      return ps.festivals.length > 0;
-    case 'illuminations':
-      return ps.features.some((s) => s.type === 'illumination' && s.state !== 'off');
+      return festivalOnFor(ps, s);
   }
 }
 
-/** Features a filter is about; the others don't compete for the pin while it's on. */
-function filterCandidates(features: FeatureState[], filter: Filter): FeatureState[] {
-  if (filter === 'peak') return features.filter((s) => s.type === 'planting' && s.level === PEAK);
-  if (filter === 'illuminations')
-    return features.filter((s) => s.type === 'illumination' && s.state !== 'off');
-  return features;
+function matchesFeature(s: FeatureState, feature: FeatureFilter): boolean {
+  if (feature === 'all') return true;
+  if (feature === 'illumination') return s.type === 'illumination';
+  return s.type === 'planting' && s.species === feature;
+}
+
+/** The place's features that match both filters (CLAUDE.md, "Filters"). */
+function matching(ps: PlaceStatus, f: Filters): FeatureState[] {
+  return ps.features.filter((s) => matchesFeature(s, f.feature) && matchesStage(ps, s, f.stage));
 }
 
 /**
- * The pin shown under a filter: the usual pin choice, made among the features the filter is
- * about. 見頃のみ fronts a 見頃 planting even when a lit illumination would normally win;
- * イルミネーション fronts the illumination even when a flower is at 見頃. Same ranking either way.
+ * A place passes when one of its features matches both filters: 見頃のみ + 梅 needs a 梅 planting
+ * at 見頃, not 見頃 anywhere plus 梅 somewhere. シーズン中: not シーズン外. 見頃のみ: a planting at
+ * 見頃. 開催中のイベント: a planting whose festival is on today. すべての時期: anything.
  */
-export function pinForFilter(ps: PlaceStatus, filter: Filter): FeatureState | undefined {
-  const candidates = filterCandidates(ps.features, filter);
+export function passesFilters(ps: PlaceStatus, f: Filters): boolean {
+  return matching(ps, f).length > 0;
+}
+
+/**
+ * The pin under the filters: the usual pin choice, made among the features matching both. At the
+ * defaults that's the normal pin (the best feature is in season whenever any is). With nothing
+ * matching (the open place, kept on the map whatever the filters), the normal pin.
+ */
+export function pinForFilters(ps: PlaceStatus, f: Filters): FeatureState | undefined {
+  const candidates = matching(ps, f);
   return candidates.length ? choosePin(candidates) : ps.pin;
+}
+
+/** Where a feature sits in a rolling year: the start of its current season, else its next one. */
+function rollingStart(s: FeatureState): string {
+  return s.type === 'illumination'
+    ? (s.from ?? '9999')
+    : ((isOff(s) ? s.nextWindow?.start : s.window?.start) ?? '9999');
+}
+
+/**
+ * The feature filter's species in rolling-year order: species with a planting in season first
+ * (earliest start on top), then upcoming ones by their next start. A species' start is its
+ * earliest planting's. Species with no planting are left out; ties go by id.
+ */
+export function speciesOrder(statuses: PlaceStatus[]): string[] {
+  const key = new Map<string, { off: boolean; start: string }>();
+  for (const ps of statuses)
+    for (const s of ps.features) {
+      if (s.type !== 'planting') continue;
+      const k = { off: isOff(s), start: rollingStart(s) };
+      const had = key.get(s.species);
+      if (!had || (had.off && !k.off) || (had.off === k.off && k.start < had.start))
+        key.set(s.species, k);
+    }
+  return [...key]
+    .sort(
+      ([a, x], [b, y]) =>
+        Number(x.off) - Number(y.off) || x.start.localeCompare(y.start) || a.localeCompare(b),
+    )
+    .map(([id]) => id);
+}
+
+export interface FilterMenus {
+  /** Stage options in menu order, each greyed when it would show no place with the feature. */
+  stage: { id: StageFilter; enabled: boolean }[];
+  /** Feature options to list: すべての種類, the species, イルミネーション last. Options that would
+   *  show no place with the stage are left out, except the one chosen. */
+  feature: FeatureFilter[];
+  /** × resets to the default, so it's greyed when that option is. */
+  stageResetEnabled: boolean;
+  featureResetEnabled: boolean;
+}
+
+export const STAGE_FILTERS: readonly StageFilter[] = ['in-season', 'peak', 'festivals', 'all'];
+
+/** What each chip's menu offers, counted over all places (never just the visible area). */
+export function filterMenus(statuses: PlaceStatus[], f: Filters): FilterMenus {
+  const any = (g: Filters) => statuses.some((ps) => passesFilters(ps, g));
+  const stage = STAGE_FILTERS.map((id) => ({ id, enabled: any({ ...f, stage: id }) }));
+  const feature = ['all', ...speciesOrder(statuses), 'illumination'].filter(
+    (id) => id === f.feature || any({ ...f, feature: id }),
+  );
+  return {
+    stage,
+    feature,
+    stageResetEnabled: any({ ...f, stage: DEFAULT_FILTERS.stage }),
+    featureResetEnabled: any({ ...f, feature: DEFAULT_FILTERS.feature }),
+  };
 }
 
 /**
@@ -661,11 +743,10 @@ export function pinForFilter(ps: PlaceStatus, filter: Filter): FeatureState | un
 export function pageOrder(states: FeatureState[]): FeatureState[] {
   const group = (s: FeatureState) =>
     s.type === 'illumination' && s.state === 'lit' ? 0 : isOff(s) ? 2 : 1;
-  const start = (s: FeatureState) =>
-    s.type === 'illumination'
-      ? (s.from ?? '9999')
-      : ((isOff(s) ? s.nextWindow?.start : s.window?.start) ?? '9999');
   return [...states].sort(
-    (a, b) => group(a) - group(b) || start(a).localeCompare(start(b)) || a.id.localeCompare(b.id),
+    (a, b) =>
+      group(a) - group(b) ||
+      rollingStart(a).localeCompare(rollingStart(b)) ||
+      a.id.localeCompare(b.id),
   );
 }

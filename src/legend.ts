@@ -59,6 +59,7 @@ function planting(kind: 'bloom' | 'foliage', level: 0 | 1 | 2 | 3 | 4): FeatureS
   return {
     type: 'planting',
     id: `legend-${kind}`,
+    species: LEGEND_SPECIES[kind],
     kind,
     level,
     confirmed: true,

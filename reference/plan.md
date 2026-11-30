@@ -55,7 +55,7 @@ User reports and accounts, push notifications, a forecasting model, an AI auto-r
 
 **Daily routine in season (target: under ~15 minutes).**
 
-- One **morning digest** by email or LINE rather than an alert per place. (preferably via Claude somehow?)
+- One **morning digest** rather than an alert per place: the watcher PR's description (A6).
 - **Triggers:** a status goes stale while the place is in season (usual window open, or a forecast says it should be blooming); no update for 3 weeks after the last report; the watcher sees a source page change; a closures block is past its `valid_until`.
 - **Each entry shows:** place and flower, last stage and 分咲き figure, days since, source link, and why it's flagged (e.g. "筑波山梅林: no update for 6 days, usually at peak now").
 - **R's action:** review the watcher PR (merge, edit a row, or drop it); for flagged places, check the source or the park's social media and add a row if there's a new report. An unchanged page is not a new report, so no same-level row for it (changed 29 Nov, A1); R's own visit can still be an `admin` row.
@@ -166,6 +166,30 @@ The numbered items are CLAUDE.md's "Phase 1: first tasks".
     - [x] **Fetch hints in `index.html`.** Done 2026-11-29 (`preloadHints` in `vite.config.ts`, builds only): MapLibre's worker script and the opening view's two label fonts now download alongside the app's JavaScript. Measured first: on the test site the worker started only after the JavaScript had run, and the fonts only after the first tiles. Not done: `places.json` (about 0.1 s later than it could start; cheap to add the same way). A "preconnect" for the R2 tiles subdomain may help once it exists (Phase 4).
 - [x] 7.1 Bug: either cannot pinch zoom while one finger is on a pin, or the zoom will only go one zoom level down/up and sto
     - Fixed 2026-11-30: `drawPin` replaced each pin's inner HTML on every regroup, so the element under a finger left the page and its touch events stopped reaching MapLibre. Pins are now built once and updated in place (optional parts hidden, not removed).
+- [x] 7.2 top-right X on sheet is not spaced well vertically
+    - Fixed 2026-11-30: × and ← were text characters, drawn in Hiragino on iPhones and Yu Gothic on Windows, which place them at different heights. Now SVG icons (`src/components/Icons.tsx`), centred by shape.
+- [x] 7.3 My wife says 凡例 is not common knowledge. use アイコン説明 instead of 凡例
+    - Done 2026-11-30: the button, the phone tab and ←'s spoken label (アイコン説明に戻る). Why: 凡例 is map jargon; アイコン説明 says what it holds. English stays "Legend".
+- [x] 7.4 CSS clean-up: ffffff is defined for bg color in multiple places. would it make since to define it fewer times?
+    - Done 2026-11-30: `--surface` for the nine panel and card backgrounds. Name halos, photo credits, badge borders, the pin ring track, the basemap and the photo tool stay `#fff`: white against the map or a photo is a different decision from the panel colour.
+- [x] 7.5 Filters: Use chips that pull down. "stage filter" - the one present but move illustrations to "feature filter". "Feature filter" - filter by species / illumination. Add terms to glossary, update if need be. 
+    - Filter rules: each drop down disables options that would show no places given the other filter, with different disable behavior (stage: grey out; feature: hide). Edge cases: if a date change leaves the current combo empty, keep the selection and show the empty-map notice with a button to loosen the stage and keep the feature.
+    - Put an X on each chip that isn't at default (stage filter: シーズン中; feature filter: all)
+    - Decided 2026-11-30 (grill-me; rule in CLAUDE.md, "Filters"): a stage chip (シーズン中, 見頃のみ, 開催中のイベント, すべての時期) and a feature chip (すべての種類, species in rolling-year order, イルミネーション last); a place passes when one feature matches both, and that feature fronts the pin.
+    - Why two chips: the old row mixed "how far along" with "what kind of thing" (イルミネーション), and a species filter needs a menu anyway.
+    - Why 開催中のイベント is on the stage chip: it's about now, and it can then combine with a species (梅 + 開催中のイベント = where a 梅まつり is on), the most likely use. All festivals list `planting_ids`, so it's a property of a planting and the same-feature rule holds. Briefly dropped, kept because many visitors plan around festivals.
+    - Why both filters must match the same feature: at ひたち海浜公園, 見頃のみ + ネモフィラ shouldn't pass because スイセン is at 見頃 and ネモフィラ merely exists.
+    - Why greying and hiding count all places, not the visible area: panning would change the menus (same reason as the legend).
+    - Why grey stage options but hide feature options: four fixed stage options shouldn't jump around; up to 20 species should shrink to what's there. Species with no planting (芝桜, 藤, ボタン, ハマナス, イチョウ) never show.
+    - Why a greyed ×: × picks the default, so it follows that option. Keeps an empty map unreachable through the chips.
+    - Why no 点灯中: it would only ever match illuminations; イルミネーション + シーズン中 already covers it. 見頃のみ stays plantings only.
+    - Why kochia stays two species: users think green = summer, red = autumn, and merging them would be an ad-hoc grouping.
+    - Why no counts: a prefecture-wide count would disagree with the list's on-screen 一覧（Nか所）.
+    - Why a shared link resets both chips to their loosest: simpler than working out which one to loosen.
+    - Not built: a new notice for a date change that empties the current combination (debug, or the app left open past midnight). The existing 該当なし notice with its すべての時期 button stays as it is.
+    - Renamed 2026-11-30: the stage chip's すべて表示 → すべての時期 / "Any time". Why: next to すべての種類, "show all" read as a second "all" with no clear difference; すべての時期 pairs with it and says what it adds (every time of year, シーズン外 included).
+    - Parked: species photos in the feature menu rows (illumination would need a drawn icon); multi-select.
+    - Built 2026-11-30: `passesFilters` / `pinForFilters` / `filterMenus` / `speciesOrder` in `status.ts` (tested), `FilterBar.tsx` (two chips, menus `position: fixed` so the sideways-scrolling bar doesn't clip them). Note: festivals' `planting_ids` is optional in the schema; a festival without it would show its dot but never pass 開催中のイベント. All 19 have it today.
 
 ### Phase 2 – Status pipeline and place page details
 
@@ -202,8 +226,22 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
   - To build (with A1's schema changes): `cancelled` on editions, `EARLY_REPORT_DAYS` in status.ts (early-opening seasons, with tests), the place page's 中止 line.
 - [ ] A4. **Sanity checks in `build-data`**: fail (or warn) on a status row dated outside its planting's season, or one that would go backwards. In the build rather than only the watcher, so they also catch rows R types by hand.
 - [ ] A5. **Watcher**: fetch the sources on the cadence from A2/A3 (polite: identifying user agent, robots.txt), detect changes, write the A1 log. Python on a GitHub Actions cron.
-- [ ] A6. **Morning digest**: triggers and per-entry content are already in Operations. Still to decide: channel (email, LINE, or something Claude reads), and what an empty day sends (nothing, or "all checked, nothing changed", which doubles as proof the watcher ran). If this is a github PR, I can log onto github every day and check.
-- [ ] A7. **Entering a status**: the quickest way for R to act on a digest entry (a small script or photo-tool tab that appends a valid row, versus editing the CSV). Measure against the 15-minutes-a-day target.
+- [x] A6. **Morning digest.** Decided 2026-11-30 (rule in CLAUDE.md: Stack "Watcher"). Triggers and per-entry content are in Operations.
+  - **The digest is the watcher PR**, not email or LINE: its description lists the proposed rows and the flagged places (Operations' triggers), rewritten each run. R checks it on GitHub (phone app or web) each morning. Why: the PR already exists for approving rows (A1), so one place to look and nothing new to set up or pay for.
+  - **An empty run still leaves a note**: the description ends with the last run's time and counts (checked / changed / failed), e.g. 「11/30 7:02 — 48 checked, nothing changed」. Since the log (A1) is committed to the PR's branch every run, a PR is always open, even on a quiet day. Why: silence can't be told apart from a watcher that stopped running.
+- [x] A7. **Entering a status.** Decided 2026-11-30.
+  - **Most days: merge the PR as it is.** Small fixes (a level, a date) can be made in GitHub's file editor on the PR branch, phone included.
+  - **Bigger edits: a Statuses tab in the photo tool**, working on the watcher branch: approve, change or drop proposed rows, and add a row for a flagged place (planting picker, level, date, `date_basis`, kind, source), checked against the schema before it's written. Why: hand-editing `statuses.csv` invites wrong IDs and column slips, and the build would only catch them after the push. A tab rather than a second tool: one dev page to start, and it already reads `data/`.
+  - **PC only** (R, 2026-11-30); phone-only days use GitHub's editor. A hosted version would need a GitHub login and a token.
+  - To do once the tab exists: rename the photo tool to a broader name (folder, `npm run` script, README, CLAUDE.md).
+- [ ] A8: Implementations of A1 - A7
+	- [ ] A8-1: implementation of A1
+	- [ ] A8-2: implementation of A2
+	- [ ] A8-3: implementation of A3
+	- [ ] A8-4: implementation of A4
+	- [ ] A8-5: implementation of A5
+	- [ ] A8-6: implementation of A6
+	- [ ] A8-7: implementation of A7
 
 **B. Place page details**
 
@@ -211,17 +249,18 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [ ] B2. **Links spec**: which links appear for plantings, illuminations, 公式サイト and 開催中のイベント. Includes the シーズン外 rows: each repeats the place's official link (ひたち海浜公園: ten identical `hitachikaihin.jp ↗`), the loudest thing in that section and a duplicate of the one under 施設情報. Decide which rows get a link at all. (From 6.10's second pass, 28 Nov.)
 - [ ] B3. **Practical info layout (施設情報)**: long values such as ひたち海浜公園's 休業日 run to four dense lines. Decide how hours, closed days and fees are written and laid out. (From 6.10's second pass, 28 Nov.) Do after C1 if new fields are added, so the layout is done once.
 - [ ] B4. **Directions button** (opens the phone's maps app at the place's point; check what Google/Apple Maps links allow).
-- [ ] B5. **Timeline**: needs a definition first. Presumably this season's status history for a planting, which only means something once A is producing rows.
+- [x] B5. **Timeline**: tabled 2026-11-30, moved to Parked.
 - [ ] B6. **Instagram embeds** on the place page (official embeds only, per CLAUDE.md). Last: depends on which accounts and posts, and on the Instagram questions under Sources and platforms.
-- [ ] B7. **Punctuation**: ・ or some other character
-- (Photos: the place's photo strip is done. Plantings' and illuminations' own `photos` aren't resized or shown yet; add when one exists.)
+- [ ] B7. **Amount of info**: Basic info immediately visible (e.g. 可 for pets. Clickable arrow that drops down details (additional cost, terms and conditions, etc)). The watcher checks every N months if details have been updated.
+
 
 **C. Data**
 
-- [ ] C1. **New fields: pets, disabled parking.** Schema, build checks and the two 施設情報 rows built 2026-11-29; the 施設情報 label column now fits its longest label up to 7.5em (障害者用駐車場 broke mid-word at 5.5em). Values still to look up. Decided 2026-11-29 (rule in CLAUDE.md, "Pets and disabled parking"): `pets` (`allowed` / `not_allowed`, plus `pets_note_ja`/`_en`) and `accessible_parking` (`true` / `false`), empty = not shown.
+- [x] C1. **New fields: pets, disabled parking.** Schema, build checks and the two 施設情報 rows built 2026-11-29; the 施設情報 label column now fits its longest label up to 7.5em (障害者用駐車場 broke mid-word at 5.5em). Values still to look up. Decided 2026-11-29 (rule in CLAUDE.md, "Pets and disabled parking"): `pets` (`allowed` / `not_allowed`, plus `pets_note_ja`/`_en`) and `accessible_parking` (`true` / `false`), empty = not shown.
   - Why: first drafted as "yes or empty", dropped because some places explicitly forbid pets and that's worth saying. Pets, not dogs: official pages say ペット. A note field because 可 for a park that bans pets during its まつり would mislead; festival-only rules go in the place's note rather than a festival field until a real case needs more. 「（補助犬は可）」 is added by the app to every 不可, since assistance dogs can't legally be refused and a bare 不可 would suggest they are. "Parking for disabled visitors" over "Accessible parking", which reads as "easy-to-reach parking" outside the US; 障害者用駐車場 over the formal 車いす使用者用駐車施設 (narrower and long).
   - To do: schema + build check, the two 施設情報 rows (do with B3's layout), then look the values up per place on official pages (empty where a page doesn't say).
 - [ ] C2. **English translations** of all `*_ja` text. Per CLAUDE.md, R translates and nothing is machine-translated, so "the pipeline handles JA → EN" would break that rule. Options: keep it fully manual; or let the pipeline flag `*_ja` text that changed so R knows which `*_en` to update; or change the rule (R's call). The second seems the useful part.
+- [ ] Remove the year from illuminations? It looks weird in the シーズン外 section especially if it's closer to the next one
 
 ### Phase 3 – Polish and field test 
 
@@ -235,6 +274,7 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [ ] Attribution, source links, disclaimer ("check official site"), privacy policy.
 - [ ] Privacy-friendly analytics (e.g. Plausible or Cloudflare Web Analytics).
 - [ ] PWA implementation
+- [ ] 現在地 button (use an icon)
 
 ### Phase 4 – Soft launch for plum season (late January / February)
 
@@ -262,8 +302,8 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 
 Not v1 unless a real place needs it.
 
+- **Timeline** on the place page (was B5; tabled 2026-11-30): a planting's status history drawn as a bar. Wait until `statuses.csv` holds enough seasons for one to show something, probably a few years.
 - **Stages:** per-flower LEAD values; per-species freshness limits; official vs user report conflicts (v2, once user reports exist).
-- **Filters/Menu UI:** Filter by species (drop-down list?), menu, position of language switcher icon
 - **Data:** the 32 `in_v1: no` places; 桜川市総合運動公園 and SAKURAフェスティバル (parked: no plantings); general events via the `kind` field; city illuminations (streets, plazas, stations: e.g. ヒタチ スターライト, removed 2026-11-28, in git history); other prefectures (the folder layout is ready for them).
 - **Look-ahead**: similar to the debug mode, users can select a date in the future, up to a reasonable limit (couple weeks to a month), to see what's happening on that date. UI will indicate that blooms are predictions.
 - **Platforms:** Android and iOS apps

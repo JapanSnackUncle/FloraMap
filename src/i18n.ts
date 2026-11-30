@@ -8,7 +8,13 @@ export const strings = {
   filterPeak: { ja: '見頃のみ', en: 'Peak only' },
   filterFestivals: { ja: '開催中のイベント', en: 'Events on' },
   filterIlluminations: { ja: 'イルミネーション', en: 'Illuminations' },
-  filterAll: { ja: 'すべて表示', en: 'Show all' },
+  filterAll: { ja: 'すべての時期', en: 'Any time' },
+  /** The feature filter's default. */
+  filterAllTypes: { ja: 'すべての種類', en: 'All types' },
+  /** Screen readers: the two chips' names, and a chip's ×. */
+  stageFilter: { ja: '時期', en: 'Stage' },
+  featureFilter: { ja: '種類', en: 'Type' },
+  clearFilter: { ja: '解除', en: 'Clear' },
   filtersLabel: { ja: '表示する場所', en: 'Places to show' },
   noMatches: { ja: '該当する場所はありません', en: 'No places match' },
   listLabel: { ja: '場所の一覧', en: 'Places' },

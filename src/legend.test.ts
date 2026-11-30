@@ -29,7 +29,7 @@ describe('legend rows', () => {
     expect(rows.has('festival')).toBe(false);
   });
 
-  it('counts シーズン外 pins (すべて表示) for the シーズン外 row only', () => {
+  it('counts シーズン外 pins (すべての時期) for the シーズン外 row only', () => {
     const rows = legendRows([place(planting('foliage', 4)), place(illumination('off'))]);
     expect(rows).toEqual(new Set(['off']));
   });
