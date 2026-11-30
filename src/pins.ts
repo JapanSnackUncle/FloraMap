@@ -101,19 +101,32 @@ export function groupLook(leader: PinLook, festival: boolean, label: string): Pi
  * group pin with its count badge. `label` is the hover text.
  */
 export function drawPin(el: HTMLElement, look: PinLook, label: string, count = 1): void {
+  // The inner elements are built once and then only updated, never replaced: a finger that
+  // touched one keeps sending its touch events to that element, and a replaced element is no
+  // longer inside the map, so MapLibre would stop hearing that finger mid-pinch (plan.md 7.1).
+  // Optional parts (festival dot, count badge) are hidden, not removed, for the same reason.
+  if (!el.querySelector('.pin-body')) {
+    el.innerHTML =
+      '<div class="pin-body"><div class="pin"><img alt="">' +
+      '<span class="pin-fest"></span><span class="pin-count"></span>' +
+      '</div><span class="pin-tip"></span></div><span class="pin-label"><span></span></span>';
+  }
   el.classList.add('pin-marker');
   el.style.zIndex = String(look.zIndex);
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', look.ariaLabel);
-  el.innerHTML =
-    '<div class="pin-body">' +
-    `<div class="pin${look.glow ? ' glow' : ''}">` +
-    `<img alt="" src="${look.photo}" class="photo-${look.photoFilter}">` +
-    (look.festival ? '<span class="pin-fest"></span>' : '') +
-    (count > 1 ? `<span class="pin-count">${count}</span>` : '') +
-    '</div><span class="pin-tip"></span></div><span class="pin-label"><span></span></span>';
   el.classList.toggle('group', count > 1);
-  (el.querySelector('.pin') as HTMLElement).style.setProperty('--ring', look.ring);
+  const pin = el.querySelector('.pin') as HTMLElement;
+  pin.classList.toggle('glow', look.glow);
+  pin.style.setProperty('--ring', look.ring);
+  const img = pin.querySelector('img')!;
+  // Set only on a change: assigning the same address can make the browser fetch it again.
+  if (img.getAttribute('src') !== look.photo) img.setAttribute('src', look.photo);
+  img.className = `photo-${look.photoFilter}`;
+  (pin.querySelector('.pin-fest') as HTMLElement).style.display = look.festival ? '' : 'none';
+  const badge = pin.querySelector('.pin-count') as HTMLElement;
+  badge.style.display = count > 1 ? '' : 'none';
+  badge.textContent = count > 1 ? String(count) : '';
   (el.querySelector('.pin-tip') as HTMLElement).style.borderTopColor = look.tip;
   // The pin's name: the only place it's drawn. MapView decides when it shows (collisions);
   // styles.css shows it on hover and for the selected pin too. It sits outside .pin so the

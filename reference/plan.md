@@ -164,6 +164,8 @@ The numbered items are CLAUDE.md's "Phase 1: first tasks".
 - [x] Make loading faster
 	- [x] **Start the map without waiting for `places.json`.** Load both at once. This saves roughly 300–400 ms on every visit. It's a small change.
     - [x] **Fetch hints in `index.html`.** Done 2026-11-29 (`preloadHints` in `vite.config.ts`, builds only): MapLibre's worker script and the opening view's two label fonts now download alongside the app's JavaScript. Measured first: on the test site the worker started only after the JavaScript had run, and the fonts only after the first tiles. Not done: `places.json` (about 0.1 s later than it could start; cheap to add the same way). A "preconnect" for the R2 tiles subdomain may help once it exists (Phase 4).
+- [x] 7.1 Bug: either cannot pinch zoom while one finger is on a pin, or the zoom will only go one zoom level down/up and sto
+    - Fixed 2026-11-30: `drawPin` replaced each pin's inner HTML on every regroup, so the element under a finger left the page and its touch events stopped reaching MapLibre. Pins are now built once and updated in place (optional parts hidden, not removed).
 
 ### Phase 2 – Status pipeline and place page details
 
