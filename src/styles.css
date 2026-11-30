@@ -505,9 +505,12 @@ body,
 
 .icon-btn {
   flex: none;
+  display: grid;
+  place-items: center; /* the SVG icon (Icons.tsx), centred by its shape, not font metrics */
   width: 40px;
   height: 40px;
   margin: -8px; /* a big tap target without widening the row */
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: none;

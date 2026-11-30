@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import DebugBar from './components/DebugBar';
 import DebugPanel from './components/DebugPanel';
 import FilterBar from './components/FilterBar';
+import { CloseIcon } from './components/Icons';
 import LegendTab, { LegendDock } from './components/Legend';
 import MapView, { type ViewBounds } from './components/MapView';
 import PlaceList from './components/PlaceList';
@@ -196,7 +197,7 @@ export default function App() {
           aria-label={t('close', lang)}
           onClick={() => setSnap('peek')}
         >
-          ×
+          <CloseIcon />
         </button>
       )}
     </div>

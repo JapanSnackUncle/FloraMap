@@ -10,6 +10,7 @@ import { DEBUG } from '../debugDate';
 import { HEADER_ASPECT } from '../lib/photos';
 import { featurePhoto } from '../pins';
 import { PhotoStrip } from './PhotoStrip';
+import { BackIcon, CloseIcon } from './Icons';
 
 interface Props {
   ps: PlaceStatus;
@@ -124,7 +125,7 @@ export default function PlacePage(props: Props) {
               aria-label={props.backLabel ?? t('back', lang)}
               onClick={onBack}
             >
-              ←
+              <BackIcon />
             </button>
           )}
           <h2>
@@ -138,7 +139,7 @@ export default function PlacePage(props: Props) {
               aria-label={t('close', lang)}
               onClick={onClose}
             >
-              ×
+              <CloseIcon />
             </button>
           )}
         </div>
