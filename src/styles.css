@@ -816,8 +816,10 @@ body,
   /* The first row under the grab bar, a place page's name row or the list's count line, starts
      --sheet-row-top below the grab bar and is --sheet-row-h tall (the name's line height), so
      their × buttons sit at the same place. Both end --sheet-row-bottom below that, so the list
-     and a place page have the same peek height. */
-  --sheet-row-top: 4px;
+     and a place page have the same peek height. 0: the grab area (.sheet-grab, 16 px with a 4 px
+     bar at its top) already leaves 12 px under the bar, the same as under a place's name row
+     (--sheet-row-bottom + .page-photo's top margin). */
+  --sheet-row-top: 0px;
   --sheet-row-h: 28px;
   --sheet-row-bottom: 4px;
   position: absolute;
