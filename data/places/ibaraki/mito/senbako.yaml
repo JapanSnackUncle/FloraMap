@@ -14,7 +14,7 @@ hours_ja: "散策自由"
 fee_ja: "無料"
 parking_ja: "411台無料＋土日祝178台（500円）"
 official_urls: ["https://mitokoumon.com/facility/park/senbako/"]
-checked_against: ["https://rurubu.jp/andmore/spot/80103047"]
+vetted_against: ["https://rurubu.jp/andmore/spot/80103047"]
 photos:
   - file: "01-004-01Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -33,4 +33,4 @@ plantings:
         end: "04-1"
     provisional: true
     window_raw: "3月下旬〜4月上旬"
-    checked_against: ["https://weathernews.jp/sakura/area/ibaraki/"]
+    vetted_against: ["https://weathernews.jp/sakura/area/ibaraki/"]

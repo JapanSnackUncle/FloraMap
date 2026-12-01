@@ -18,7 +18,7 @@ accessible_parking: true
 pets: allowed
 pets_note_ja: "+200円、入口で誓約書に記入、リード着用。建物・温室の中は不可"
 official_urls: ["https://www.flowerpark.or.jp/time-price/"]
-checked_against: ["https://www.walkerplus.com/spot/ar0308s65321/map.html", "https://www.walkerplus.com/event/ar0308e304893/price.html"]
+vetted_against: ["https://www.walkerplus.com/spot/ar0308s65321/map.html", "https://www.walkerplus.com/event/ar0308e304893/price.html"]
 editor_notes: "closed days from the official 営業日カレンダー, Nov 2026–Mar 2027 (checked 2026-11-25). April–June 2027 show no closed days yet; re-check before valid_until.\npets from official FAQ; accessible_parking from access page 「第1駐車場 290台（優先駐車場…あり）」 (checked 2026-11-29)."
 photos:
   - file: "28018560_s.jpg"
@@ -55,7 +55,7 @@ plantings:
         end: "03-1"
     provisional: true
     window_raw: "2月下旬〜3月上旬"
-    checked_against: ["https://sp.jorudan.co.jp/hanami/spot_1399.html"]
+    vetted_against: ["https://sp.jorudan.co.jp/hanami/spot_1399.html"]
   - id: ibaraki-flower-park-rose
     kind: bloom
     species: rose
@@ -66,7 +66,7 @@ plantings:
         end: "11-2"
     provisional: true
     window_raw: "5月中旬〜6月上旬\n10月〜11月中旬"
-    checked_against: ["https://dc.watch.impress.co.jp/docs/news/2012541.html", "https://www.tour.ne.jp/j_spot/126830/"]
+    vetted_against: ["https://dc.watch.impress.co.jp/docs/news/2012541.html", "https://www.tour.ne.jp/j_spot/126830/"]
     editor_notes: "window2 10-1–11-2 is a whole-month placeholder"
   - id: ibaraki-flower-park-sunflower
     kind: bloom
@@ -76,7 +76,7 @@ plantings:
         end: "07-3"
     provisional: true
     window_raw: "7月中旬〜"
-    checked_against: ["https://news.allabout.co.jp/articles/o/96064/"]
+    vetted_against: ["https://news.allabout.co.jp/articles/o/96064/"]
     editor_notes: "window 07-2–07-3 is a whole-month placeholder"
 illuminations:
   - id: ibaraki-flower-park-illumination

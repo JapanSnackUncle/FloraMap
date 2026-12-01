@@ -24,7 +24,7 @@ npm run check-data   # validate data/ only; lists every problem with file and fi
 npm run build-data   # validate and write public/data/places.json
 ```
 
-`npm run dev` and `npm run build` run the data step first, and `npm run dev` re-runs it whenever a file in `data/` or `photos/` changes. Any data problem stops the build, so bad data never reaches the site. The schema is `src/lib/schema.ts`; fields like `editor_notes` and `checked_against` are private and never written to the JSON.
+`npm run dev` and `npm run build` run the data step first, and `npm run dev` re-runs it whenever a file in `data/` or `photos/` changes. Any data problem stops the build, so bad data never reaches the site. The schema is `src/lib/schema.ts`; fields like `editor_notes` and `vetted_against` are private and never written to the JSON.
 
 ## Photo tool
 

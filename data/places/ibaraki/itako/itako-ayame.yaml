@@ -14,7 +14,7 @@ hours_ja: "終日入園自由"
 fee_ja: "無料"
 parking_ja: "専用駐車場なし（周辺の民間有料駐車場）"
 official_urls: ["https://www.city.itako.lg.jp/kankou/kankou-itakokankou/kankou-spot/kankou-mainspot/kankou-spot03/page001385.html"]
-checked_against: ["https://rurubu.jp/andmore/spot/20002401"]
+vetted_against: ["https://rurubu.jp/andmore/spot/20002401"]
 photos:
   - file: "79e467b35f3affb4a360cd944dc907c4.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -30,7 +30,7 @@ plantings:
         end: "05-1"
     provisional: true
     window_raw: "4月下旬〜5月上旬"
-    checked_against: ["https://rurubu.jp/andmore/article/19038"]
+    vetted_against: ["https://rurubu.jp/andmore/article/19038"]
   - id: itako-ayame-hanashobu
     kind: bloom
     species: iris
@@ -41,7 +41,7 @@ plantings:
     provisional: true
     window_raw: "5月下旬〜6月下旬（一番の見頃は6月上旬）"
     official_urls: ["https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260526.html"]
-    checked_against: ["https://rurubu.jp/andmore/article/19038"]
+    vetted_against: ["https://rurubu.jp/andmore/article/19038"]
     editor_notes: "一番の見頃は6月上旬"
   - id: itako-ayame-kakitsubata
     kind: bloom
@@ -52,4 +52,4 @@ plantings:
         end: "05-2"
     provisional: true
     window_raw: "5月上旬〜中旬"
-    checked_against: ["https://rurubu.jp/andmore/article/19038"]
+    vetted_against: ["https://rurubu.jp/andmore/article/19038"]

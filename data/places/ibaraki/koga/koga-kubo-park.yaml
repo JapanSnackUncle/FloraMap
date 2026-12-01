@@ -14,7 +14,7 @@ hours_ja: "日の出〜日没"
 fee_ja: "入園無料"
 parking_ja: "800台、無料（桃まつり期間は有料）"
 official_urls: ["https://www.ktr.mlit.go.jp/ktr_content/content/000759513.pdf"]
-checked_against: ["https://summer.walkerplus.com/odekake/detail/ar0308s62964/map.html"]
+vetted_against: ["https://summer.walkerplus.com/odekake/detail/ar0308s62964/map.html"]
 photos:
   - file: "32304662_m.jpg"
     credit: "写真AC"
@@ -37,7 +37,7 @@ plantings:
         end: "04-1"
     provisional: true
     window_raw: "3月下旬〜4月上旬"
-    checked_against: ["https://tabi-mag.jp/ib0225/"]
+    vetted_against: ["https://tabi-mag.jp/ib0225/"]
   - id: koga-kubo-park-lotus
     kind: bloom
     species: lotus

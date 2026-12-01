@@ -4,8 +4,9 @@ sources:
     name_ja: "国営ひたち海浜公園 現在の花情報"
     publisher: "ひたち公園管理センター"
     url: "https://www.hitachikaihin.jp/flower-plant/flower-info/"
+    fetch: browser
     format: "HTML list per flower: 状態 (e.g. 咲いています), 場所, 撮影日 with a photo"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [hitachi-seaside-cosmos, hitachi-seaside-kochia-green, hitachi-seaside-kochia-red, hitachi-seaside-narcissus, hitachi-seaside-nemophila, hitachi-seaside-poppy, hitachi-seaside-rose, hitachi-seaside-sunflower, hitachi-seaside-tulip, hitachi-seaside-ume]
     editor_notes: "checked 2026-11-25 in a browser (plain fetchers get an empty page). The old forecast-nemophila URL is a 404. Status words are coarse (咲いています), so the 撮影日 photo matters; per-flower forecast pages may reappear in spring. Renamed from hitachi-seaside-forecast (R, 2026-11-25)."
   - id: mito-kanko-ume
@@ -13,7 +14,7 @@ sources:
     publisher: "水戸観光コンベンション協会"
     url: "https://mitokoumon.com/ume/index.html#kaika"
     format: "HTML section on the festival page"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [kairakuen-ume, kodokan-ume]
     editor_notes: "梅 only, one status for the whole festival (checked 2026-11-25). Says status updates start late January. Also confirms 2027 festival 2/11–3/22."
   - id: kodokan-ume-status
@@ -21,7 +22,7 @@ sources:
     publisher: "茨城県水戸土木事務所 偕楽園公園課 弘道館事務所"
     url: "https://kodokan-ibaraki.jp/news/"
     format: "HTML news list; 見頃情報 posts titled 弘道館の梅の開花情報 (第N回：date), every 1–2 weeks from late December"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [kodokan-ume]
     editor_notes: "Approved by R 2026-11-25. 2025–26 season: posts on 12/23, 1/9, 1/20, 1/30, 2/6 (checked 2026-11-25)."
   - id: tsukubasan-umematsuri
@@ -29,7 +30,7 @@ sources:
     publisher: "筑波山梅まつり実行委員会（つくば観光コンベンション協会）"
     url: "https://umematsuri.jp/?p=2962"
     format: "HTML post: dated heading + photo"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [tsukubasan-bairin-ume]
     editor_notes: "開花情報 category; last post 2026-03-05. Little text, so the stage may be in the image."
   - id: flowerpark-news
@@ -37,7 +38,7 @@ sources:
     publisher: "いばらきフラワーパーク"
     url: "https://www.flowerpark.or.jp/news-column_category/flowerring/"
     format: "HTML article list (title, date, 開花状況 tag)"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [ibaraki-flower-park-hydrangea, ibaraki-flower-park-kawazu-zakura, ibaraki-flower-park-rose, ibaraki-flower-park-sunflower]
     editor_notes: "Active: latest 「秋バラの開花状況2026」 (2026.11.23). Good scraper target. Rose 開花状況 posts confirmed (Oct–Nov 2026); アジサイ, ヒマワリ, 河津桜 not seen in the Oct–Nov pages, check in their seasons."
   - id: kasama-tsutsuji-status
@@ -45,7 +46,7 @@ sources:
     publisher: "笠間観光協会"
     url: "https://www.kasama-kankou.jp/page/dir000128.html"
     format: "HTML list of dated posts; each title gives 開花状況 and the day's 入園料"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [kasama-tsutsuji-azalea]
     editor_notes: "checked: Yes (2025 posts); Entry fee depends on bloom stage, so status is published somewhere."
   - id: itako-ayame-status
@@ -53,7 +54,7 @@ sources:
     publisher: "潮来市観光商工課"
     url: "https://www.city.itako.lg.jp/kankou/kankou-ayame-kaika/page005229.html"
     format: "HTML page per season (令和8年) with dated status lines"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [itako-ayame-hanashobu]
     editor_notes: "checked: Yes (2026 page) Reports the garden as a whole (あやめ/花菖蒲 used interchangeably), not アヤメ or カキツバタ separately, so it covers 花菖蒲 only (checked 2026-11-25)."
   - id: kitaibaraki-ajisai-status
@@ -61,7 +62,7 @@ sources:
     publisher: "北茨城あじさいの森（そば道場）"
     url: "http://www.ajisainomori.com/"
     format: "Official site + official blog https://ameblo.jp/ajisai-no-mori/ (posts updates)"
-    checked: partly
+    vetted: partly
     planting_ids: [kitaibaraki-ajisai-hydrangea]
     editor_notes: "Free entry before 5分咲き, so status is published somewhere."
   - id: hitachi-sakura-status
@@ -69,13 +70,13 @@ sources:
     publisher: "日立市観光物産協会"
     url: "https://tenki.city.hitachi.lg.jp/sakura/heiwa"
     format: "HTML; 日立市天気相談所 開花/満開 observations. Forecast: https://tenki.city.hitachi.lg.jp/sakura/yosoku"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [heiwa-dori-sakura]
   - id: shimotsuma-kankou-kokaigawa
     name_ja: "小貝川ふれあい公園（ポピー・コスモス）"
     url: "https://www.shimotsuma-kankou.jp/"
     format: "下妻市観光協会: dated 開花情報 posts (ポピー, コスモス)"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [kokaigawa-fureai-cosmos, kokaigawa-fureai-poppy]
     editor_notes: "Approved by R 2026-11-25. Coverage trimmed to ポピー and コスモス (the source name); site would not load for checking on 2026-11-25."
   - id: sakuragawa-sakura-status
@@ -83,6 +84,6 @@ sources:
     publisher: "桜川市商工会サクラサク里プロジェクト・櫻川保勝会"
     url: "http://www.sakuragawanosakura.jp/index2.html"
     format: "HTML news list with dated 開花情報 updates (2026: 3/22–4/17)"
-    checked: "yes"
+    vetted: "yes"
     planting_ids: [isobe-sakuragawa-yamazakura]
     editor_notes: "Approved by R 2026-11-25. URL changed 2026-11-25 from the city page (page003402) to the page it links to; the 桜川市観光協会 桜の開花情報 page links to the same site. Covers 磯部桜川公園, 櫻川磯部稲村神社 and 高峯, not 雨引観音."

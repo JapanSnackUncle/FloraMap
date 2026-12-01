@@ -16,7 +16,7 @@ closed_ja: "無休"
 fee_ja: "渡橋料 大人320円、小中学生210円"
 parking_ja: "265台、無料"
 official_urls: ["https://www.city.hitachiota.ibaraki.jp/miryoku/miru/facility/page000237.html"]
-checked_against: ["https://rurubu.jp/andmore/spot/80006055"]
+vetted_against: ["https://rurubu.jp/andmore/spot/80006055"]
 photos:
   - file: "10-001-04Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -31,4 +31,4 @@ plantings:
         end: "11-3"
     provisional: true
     window_raw: "11月中旬〜下旬"
-    checked_against: ["https://tenki.jp/kouyou/parking/3/11/"]
+    vetted_against: ["https://tenki.jp/kouyou/parking/3/11/"]

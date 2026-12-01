@@ -15,7 +15,7 @@ closed_ja: "12/29〜12/31休"
 fee_ja: "大人420円、小中学生・70歳以上210円"
 parking_ja: "18台（普通車13・バス5）"
 official_urls: ["https://kodokan-ibaraki.jp/"]
-checked_against: ["https://rurubu.jp/andmore/spot/80005922"]
+vetted_against: ["https://rurubu.jp/andmore/spot/80005922"]
 editor_notes: "hours, closed days and fee from the official site (checked 2026-11-25); hours were 10/1–2/10, corrected to 2/19"
 photos:
   - file: "kodokan.jpg"

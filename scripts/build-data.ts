@@ -190,7 +190,7 @@ export function buildData(
       ...(doc.illuminations ?? []).map((il) => ({ id: il.id, file })),
     ]),
   );
-  unique(
+  const festivalIds = unique(
     'festival',
     festivals.map(({ file, doc }) => ({ id: doc.id, file })),
   );
@@ -341,9 +341,26 @@ export function buildData(
 
   // ---------- sources, statuses, one-off closures
 
+  const illuminationIds = new Set([...featureIds].filter((id) => !plantingIds.has(id)));
   for (const s of sourcesDoc?.sources ?? []) {
-    for (const id of s.planting_ids)
-      if (!plantingIds.has(id)) err('sources.yaml', `${s.id}: unknown planting "${id}"`);
+    const lists = [
+      ['planting', s.planting_ids, plantingIds],
+      ['festival', s.festival_ids, festivalIds],
+      ['illumination', s.illumination_ids, illuminationIds],
+    ] as const;
+    if (lists.every(([, ids]) => !ids?.length))
+      err(
+        'sources.yaml',
+        `${s.id}: covers nothing (needs planting_ids, festival_ids or illumination_ids)`,
+      );
+    for (const [what, ids, known] of lists) {
+      const seen = new Set<string>();
+      for (const id of ids ?? []) {
+        if (seen.has(id)) err('sources.yaml', `${s.id}: ${what} "${id}" listed twice`);
+        seen.add(id);
+        if (!known.has(id)) err('sources.yaml', `${s.id}: unknown ${what} "${id}"`);
+      }
+    }
   }
   statuses.forEach((s, i) => {
     const where = `statuses.csv row ${i + 1} (${s.planting_id} ${s.date})`;

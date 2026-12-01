@@ -119,14 +119,14 @@ In this order. Private columns never reach `places.json`. The rules that use the
 |---|---|
 | **official source** | A page run by the venue, municipality, prefecture or their tourism association. |
 | **aggregator** | A third-party listing site (Weathernews, Walkerplus, るるぶ…). For checking our data only. |
-| **checked_against** | Sheet column: aggregator links used to check a value. Private, never shown. |
-| **vetted** | Source field `yes` / `partly` / `no`: whether R has confirmed by hand that the page carries what the source is listed for (`partly`: some of it). Currently named `checked`; renamed to `vetted` in A8-2 so "check" always means the watcher. |
+| **vetted_against** | Links R used to confirm a place's or festival's values by hand (was `checked_against`, renamed in A8-2). Private, never shown. |
+| **vetted** | Source field `yes` / `partly` / `no`: whether R has confirmed by hand that the page carries everything the source is listed for: its plantings, festivals and illuminations (`partly`: some of them; why in `editor_notes`). Private, R's record only: the watcher checks every source whatever it says. Was `checked`, renamed in A8-2 so "check" always means the watcher. |
 | **candidate source** | A source found but not yet approved by R. Not in `sources.yaml` until approved. |
 | **update** | Something new and dated that a source published: a new post, a new 撮影日, changed wording. Only an update can produce a status row; an unchanged page is not one. |
 | **early report** | A report dated before its planting's season starts. Up to `EARLY_REPORT_DAYS` (30) early it opens the season on its date; earlier, it's saved and flagged but unused. |
-| **index source** | `index: true`: the source's URL lists the pages that carry the status. The watcher follows its links one level deep, same site only, to a season page or posts. |
-| **season page** | One page per year under an index source, updated in place (土浦's tulip pages). Only the newest is read. |
-| **post** | One dated item on a news-list index source, one per update (弘道館's `/news/`). Every post newer than the last report is read. |
+| **index source** | `index: true`: the source's URL lists the pages that carry the status. The watcher reads every new same-site link on it (no keyword filter: an unrelated post gives no findings), plus its last page with findings whenever that page's text changes. On the source's first run it reads the first 10 links in page order once. |
+| **season page** | One page per year under an index source, updated in place (土浦's tulip pages). Read when it first appears, then kept up with as the last page with findings. |
+| **post** | One dated item on a news-list index source, one per update (弘道館's `/news/`). Each new post is read once. |
 | **watcher** | The automated part of the status pipeline only: the Phase 2 script (GitHub Actions, twice a day) that checks the sources, reads changed pages with an LLM and proposes status rows and edition date changes. |
 | **run** | One execution of the watcher: scheduled (~7:00, ~18:00 JST) or started by hand. Goes through the eight stages under *Status pipeline* below, in order; each is its own module in one script. |
 | **finding** | One item in read-pages-llm's answer: what the page says about one planting or event. `subject` (chosen from a list of what the source covers, as plain labels), `quote`, `date` and `date_kind` (`as_of` / `published` / none), `stage_words`, `level`, `from_photo`, `parts`, `unsure`; event findings carry `from`, `to`, `hours`, `announced`, `cancelled`. The answer also gives the page's `newest_update_date`. No findings = changed, but nothing new. |
@@ -158,7 +158,7 @@ The whole flow from source to published status (plan.md's Phase 2 track A). Each
 | Stage | What it does |
 |---|---|
 | **1. schedule-checks** | Picks the sources due today (check windows, event cadence, start-of-season check). |
-| **2. fetch-pages** | Downloads each due source; index sources follow links one level. A 404, redirect, empty page or robots.txt block becomes a flag. |
+| **2. fetch-pages** | Downloads each due source; index sources follow new same-site links and their last page with findings. A 404, redirect, empty page or robots.txt block becomes a flag. |
 | **3. compare-pages** | Compares each page's main text with the watcher state. Unchanged pages stop here (a log line), except at the start-of-season check. |
 | **4. read-pages-llm** | The only LLM stage: one call per changed page, returning findings. Never sees our files or IDs. |
 | **5. make-drafts** | Code, no LLM: turns findings into drafts in memory (writes no files): status rows, adding IDs, `kind`, `source_id`, `date_basis`, `detail`, `note`; and edition changes. An `unsure` finding becomes a flag. |

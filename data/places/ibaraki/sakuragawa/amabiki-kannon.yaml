@@ -14,7 +14,7 @@ hours_ja: "8:30〜17:00（あじさい祭のライトアップ期間は延長）
 fee_ja: "あじさい祭期間は入山料500円"
 parking_ja: "普通車500台、大型10台"
 official_urls: ["http://www.amabiki.or.jp/", "https://www.city.sakuragawa.lg.jp/tourism_guide/learn/page000450.html"]
-checked_against: ["https://weathernews.jp/koyo/spot/24022/", "https://www.nta.co.jp/kokunai/special/eventinfo/10625055.htm"]
+vetted_against: ["https://weathernews.jp/koyo/spot/24022/", "https://www.nta.co.jp/kokunai/special/eventinfo/10625055.htm"]
 photos:
   - file: "27-001-01Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -38,7 +38,7 @@ plantings:
     provisional: true
     window_raw: "6月中旬〜7月中旬"
     official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/learn/page000450.html"]
-    checked_against: ["https://www.nta.co.jp/kokunai/special/eventinfo/10625055.htm"]
+    vetted_against: ["https://www.nta.co.jp/kokunai/special/eventinfo/10625055.htm"]
     editor_notes: "window start 06-2 → 06-1: 桜川市/寺 say 6月上旬〜7月中旬"
   - id: amabiki-kannon-kawazu-zakura
     kind: bloom
@@ -50,7 +50,7 @@ plantings:
     provisional: true
     window_raw: "3月〜5月"
     official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/look/page000371.html"]
-    checked_against: ["https://skyticket.jp/guide/467167/"]
+    vetted_against: ["https://skyticket.jp/guide/467167/"]
     editor_notes: "split from 桜（河津桜〜八重桜）\n桜川市: 河津桜 3月中旬"
   - id: amabiki-kannon-sakura
     kind: bloom
@@ -61,5 +61,5 @@ plantings:
     provisional: true
     window_raw: "3月〜5月"
     official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/look/page000371.html"]
-    checked_against: ["https://skyticket.jp/guide/467167/"]
+    vetted_against: ["https://skyticket.jp/guide/467167/"]
     editor_notes: "split from 桜（河津桜〜八重桜）: this row is the cherries other than 河津桜\n桜川市: 桜 4月上旬〜中旬（寺: 江戸彼岸桜・ソメイヨシノ・山桜・ぼたん桜が順次）"

@@ -39,13 +39,16 @@ const dateRange = z.strictObject({ from: isoDate, to: isoDate });
 // Kept in data/ for R and the build checks; never written to the public JSON.
 export const PRIVATE_KEYS = [
   'editor_notes',
-  'checked_against',
+  'vetted_against',
   'window_raw',
   'raw_text',
   'geocode_precision',
   'point_note',
   'format',
-  'checked',
+  // Sources: R's hand check of the page, and how the watcher fetches it.
+  'vetted',
+  'index',
+  'fetch',
   'schema_version',
   // Used only by the build: pin_photo becomes pin_src; provisional marks an unchecked window.
   'pin_photo',
@@ -60,7 +63,7 @@ export const PRIVATE_KEYS = [
 
 const privateFields = {
   editor_notes: text.optional(),
-  checked_against: z.array(url).optional(),
+  vetted_against: z.array(url).optional(),
 };
 
 // ---------- place files: data/places/<prefecture>/<municipality>/<place-id>.yaml
@@ -249,8 +252,16 @@ export const source = z.strictObject({
   publisher: text.optional(),
   url,
   format: text.optional(),
-  checked: z.enum(['yes', 'partly', 'no']),
-  planting_ids: z.array(slug),
+  /** Whether R has confirmed by hand that the page carries everything listed below. Record only. */
+  vetted: z.enum(['yes', 'partly', 'no']),
+  /** The URL lists the pages that carry the status (CLAUDE.md, "Index sources"). */
+  index: z.boolean().optional(),
+  /** `browser`: the page is built by JavaScript, so the watcher uses a headless browser. */
+  fetch: z.enum(['browser']).optional(),
+  // What the source covers: each optional, at least one non-empty (checked in build-data).
+  planting_ids: z.array(slug).optional(),
+  festival_ids: z.array(slug).optional(),
+  illumination_ids: z.array(slug).optional(),
   editor_notes: text.optional(),
 });
 

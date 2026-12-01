@@ -15,7 +15,7 @@ closed_ja: "月曜休（祝日の場合は翌平日）、年末年始（12/28〜
 fee_ja: "無料"
 parking_ja: "340台（八重桜まつり期間は普通車500円）"
 official_urls: ["https://www.city.naka.lg.jp/event-kankou/kankou-spot/page000275.html"]
-checked_against: ["https://rurubu.jp/andmore/spot/80006312/sakura", "https://sp.jorudan.co.jp/hanami/spot_65.html"]
+vetted_against: ["https://rurubu.jp/andmore/spot/80006312/sakura", "https://sp.jorudan.co.jp/hanami/spot_65.html"]
 editor_notes: "那珂市の八重桜まつりチラシ（2026）では周辺駐車場 約500台\nclosures from official page (checked 2026-11-25). The sheet said まつり期間は無休; the official page does not say so (only parking is charged during the festival), so no exception is recorded."
 closures:
   source_url: "https://www.city.naka.lg.jp/event-kankou/kankou-spot/page000275.html"
@@ -34,4 +34,4 @@ plantings:
         end: "04-3"
     provisional: true
     window_raw: "4月中旬〜下旬"
-    checked_against: ["https://rurubu.jp/andmore/article/5777?page=2"]
+    vetted_against: ["https://rurubu.jp/andmore/article/5777?page=2"]

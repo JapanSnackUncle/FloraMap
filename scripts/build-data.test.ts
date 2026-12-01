@@ -17,7 +17,7 @@ lat: 36.37
 lng: 140.45
 geocode_precision: lot
 editor_notes: "private note"
-checked_against: ["https://example.com/aggregator"]
+vetted_against: ["https://example.com/aggregator"]
 closures:
   weekly: [tue]
   dates_closed: ["2027-02-24"]
@@ -72,7 +72,9 @@ sources:
     name_ja: "テスト開花情報"
     url: "https://example.com/status"
     format: "HTML"
-    checked: "yes"
+    vetted: "yes"
+    index: true
+    fetch: browser
     planting_ids: [test-park-ume]
 `;
 
@@ -152,7 +154,9 @@ describe('a valid dataset', () => {
       'aggregator',
       '2月下旬',
       '紅梅は5分',
-      '"checked"',
+      '"vetted"',
+      '"index"',
+      '"fetch"',
       '"format"',
       'as_of',
     ]) {
@@ -375,6 +379,68 @@ describe('the build fails on', () => {
       },
       'header must be exactly',
     );
+  });
+
+  /** SOURCES with its index, fetch and coverage lines replaced by `lines`. */
+  const sourceWith = (lines: string) =>
+    SOURCES.replace(
+      '    index: true\n    fetch: browser\n    planting_ids: [test-park-ume]\n',
+      lines,
+    );
+
+  it('a source with an unknown planting, festival or illumination', () => {
+    fails(
+      {
+        'sources.yaml': sourceWith(
+          '    planting_ids: [test-park-sakura]\n    festival_ids: [no-matsuri]\n    illumination_ids: [no-lights]\n',
+        ),
+      },
+      'test-source: unknown planting "test-park-sakura"',
+      'test-source: unknown festival "no-matsuri"',
+      'test-source: unknown illumination "no-lights"',
+    );
+  });
+
+  it('a source listing a feature under the wrong kind', () => {
+    fails(
+      {
+        'sources.yaml': sourceWith(
+          '    planting_ids: [test-park-lights]\n    illumination_ids: [test-park-ume]\n',
+        ),
+      },
+      'unknown planting "test-park-lights"',
+      'unknown illumination "test-park-ume"',
+    );
+  });
+
+  it('a source that covers nothing', () => {
+    fails({ 'sources.yaml': sourceWith('') }, 'test-source: covers nothing');
+    fails({ 'sources.yaml': sourceWith('    planting_ids: []\n') }, 'covers nothing');
+  });
+
+  it('a source listing the same ID twice', () => {
+    fails(
+      { 'sources.yaml': sourceWith('    planting_ids: [test-park-ume, test-park-ume]\n') },
+      'planting "test-park-ume" listed twice',
+    );
+  });
+
+  it('a source with the old `checked` field or a bad fetch value', () => {
+    fails({ 'sources.yaml': SOURCES.replace('vetted:', 'checked:') }, 'checked');
+    fails(
+      { 'sources.yaml': sourceWith('    planting_ids: [test-park-ume]\n    fetch: curl\n') },
+      'fetch',
+    );
+  });
+
+  it('but accepts a festival- or illumination-only source with index and fetch', () => {
+    expect(
+      errorsFor({
+        'sources.yaml': sourceWith(
+          '    index: true\n    fetch: browser\n    festival_ids: [test-ume-matsuri]\n    illumination_ids: [test-park-lights]\n',
+        ),
+      }),
+    ).toEqual([]);
   });
 
   it('a renamed CSV column', () => {

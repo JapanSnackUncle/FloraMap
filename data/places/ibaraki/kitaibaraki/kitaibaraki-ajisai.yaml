@@ -15,7 +15,7 @@ hours_ja: "あじさい祭り期間 9:00〜16:00"
 fee_ja: "大人300円（五分咲き以前は無料）"
 parking_ja: "約150台、無料"
 official_urls: ["http://www.ajisainomori.com/"]
-checked_against: ["https://weathernews.jp/ajisai/spot/0808/"]
+vetted_against: ["https://weathernews.jp/ajisai/spot/0808/"]
 plantings:
   - id: kitaibaraki-ajisai-hydrangea
     kind: bloom
@@ -25,4 +25,4 @@ plantings:
         end: "07-2"
     provisional: true
     window_raw: "(blank)"
-    checked_against: ["https://weathernews.jp/ajisai/spot/0808/"]
+    vetted_against: ["https://weathernews.jp/ajisai/spot/0808/"]

@@ -15,7 +15,7 @@ hours_ja: "8:00〜18:00（5〜10月）、8:00〜17:00（11月）、9:00〜17:00�
 fee_ja: "観瀑トンネル 大人500円・子供300円"
 parking_ja: "町営無料約260台＋民間有料約700台"
 official_urls: ["https://www.daigo-kanko.jp/fukuroda-falls.html"]
-checked_against: ["https://weathernews.jp/koyo/spot/24002/"]
+vetted_against: ["https://weathernews.jp/koyo/spot/24002/"]
 photos:
   - file: "22224774_s.jpg"
     credit: "写真AC"
@@ -34,7 +34,7 @@ plantings:
         end: "11-2"
     provisional: true
     window_raw: "11月上旬〜中旬"
-    checked_against: ["https://tenki.jp/kouyou/ranking/3/11/"]
+    vetted_against: ["https://tenki.jp/kouyou/ranking/3/11/"]
 illuminations:
   - id: fukuroda-illumination
     kind: illumination
