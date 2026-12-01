@@ -15,9 +15,9 @@ const page = (over: Partial<FetchedPage> = {}): FetchedPage => ({
 });
 
 /** Run once to get a state, then compare `second` against it. */
-const twice = (second: FetchedPage, starts?: Map<string, string[]>) => {
+const twice = (second: FetchedPage) => {
   const first = comparePages([page()], EMPTY_STATE, '2027-01-17');
-  return comparePages([second], first.state, '2027-01-18', starts);
+  return comparePages([second], first.state, '2027-01-18');
 };
 
 describe('comparePages', () => {
@@ -80,17 +80,12 @@ describe('comparePages', () => {
     expect(checks[0]!.outcome).toBe('unchanged');
   });
 
-  it('a start-of-season check reads an unchanged page and is recorded as done', () => {
-    const starts = new Map([['kodokan-ume-status', ['kodokan-ume 2027-01-17']]]);
-    const { checks, state } = twice(page(), starts);
-    expect(checks[0]).toMatchObject({ outcome: 'unchanged', read: true });
-    expect(state.start_checks_done).toEqual(['kodokan-ume 2027-01-17']);
-  });
-
-  it('a failed start-of-season check is not recorded, so it tries again next run', () => {
-    const starts = new Map([['kodokan-ume-status', ['kodokan-ume 2027-01-17']]]);
-    const { state } = twice(page({ status: 'error', text: undefined }), starts);
-    expect(state.start_checks_done).toEqual([]);
+  it("an index source's own page is compared but never read", () => {
+    const index = new Set(['kodokan-ume-status']);
+    const first = comparePages([page()], EMPTY_STATE, '2027-01-17', index);
+    expect(first.checks[0]).toMatchObject({ outcome: 'changed', firstSeen: true, read: false });
+    const { checks } = comparePages([page({ text: 'new' })], first.state, '2027-01-18', index);
+    expect(checks[0]).toMatchObject({ outcome: 'changed', read: false });
   });
 });
 
@@ -98,9 +93,9 @@ describe('the log', () => {
   it('writes one CSV line per source, with what changed', () => {
     const { checks } = twice(page({ text: 'new, with a comma' }));
     expect(logLines('2027-01-18T07:02', checks)).toEqual([
-      '2027-01-18T07:02,kodokan-ume-status,changed,ok,HTTP 200; text changed,yes,',
+      '2027-01-18T07:02,kodokan-ume-status,,changed,ok,HTTP 200; text changed,yes,',
     ]);
-    expect(LOG_COLUMNS).toHaveLength(7);
+    expect(LOG_COLUMNS).toHaveLength(8);
   });
 
   it('marks a first fetch and a failure', () => {
@@ -110,7 +105,7 @@ describe('the log', () => {
       page({ status: 'blocked', detail: 'robots.txt disallows it', text: undefined }),
     );
     expect(logLines('t', failed.checks)[0]).toBe(
-      't,kodokan-ume-status,failed,blocked,robots.txt disallows it,,',
+      't,kodokan-ume-status,,failed,blocked,robots.txt disallows it,,',
     );
   });
 

@@ -38,7 +38,7 @@ export const VIEWPORT = { width: 1280, height: 900 };
 export type FetchStatus = 'ok' | 'redirect' | 'not-found' | 'empty' | 'blocked' | 'error';
 
 export interface PageRequest {
-  /** The source ID (or a source ID plus a post, for index sources: A8-11). */
+  /** The source ID; a page followed from an index source keeps its source's ID (A8-11). */
   id: string;
   url: string;
   /** Index list pages need no screenshot, only the posts read from them. */
@@ -57,7 +57,7 @@ export interface FetchedPage {
   title?: string;
   /** The main text (CHROME_SELECTOR left out; else the whole page's text), whitespace tidied. */
   text?: string;
-  /** Every link on the page, absolute (index sources follow them: A8-11). */
+  /** The main content's links (same parts as `text`), absolute: index sources follow them. */
   links?: { href: string; text: string }[];
   /**
    * The images in the main content (same parts as `text`), absolute URLs in page order: a
@@ -249,17 +249,15 @@ async function fetchOne(
           .filter((img) => !inChrome(img))
           .map((img) => img.currentSrc || img.src)
           .filter(Boolean);
-        hidden.forEach((restore) => restore());
-        return {
-          title: document.title,
-          main,
-          images,
-          body: document.body?.innerText ?? '',
-          links: [...document.querySelectorAll('a[href]')].map((a) => ({
+        // Links from the same parts as the text: a site's menus aren't posts (A8-11).
+        const links = [...root.querySelectorAll('a[href]')]
+          .filter((a) => !a.closest(chrome))
+          .map((a) => ({
             href: (a as HTMLAnchorElement).href,
             text: (a as HTMLElement).innerText.trim(),
-          })),
-        };
+          }));
+        hidden.forEach((restore) => restore());
+        return { title: document.title, main, images, body: document.body?.innerText ?? '', links };
       }, CHROME_SELECTOR);
     // Scroll down the page once (as far as the screenshot reaches) and back, so images and text
     // that load only when scrolled into view are there for the text and the screenshot.

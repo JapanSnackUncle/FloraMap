@@ -1,11 +1,9 @@
-// Stage 1 of the watcher: which sources are due today, and why (CLAUDE.md, "Check cadence",
-// "Start-of-season check"). Pure: reads the validated data (build-data's loader, private fields
+// Stage 1 of the watcher: which sources are due today, and why (CLAUDE.md, "Check cadence").
+// Pure: reads the validated data (build-data's loader, private fields
 // included), the watcher state and the date. Season rules come from status.ts, not a copy.
 //
 // Precedence per source: due if any of what it covers is due.
 //   Planting: every run while the planting is in season (start of 開花前 to the season's end).
-//     The first run on or after the season starts is also its start-of-season check (read even
-//     if unchanged), until state.json records it as done.
 //   Festival / illumination edition (the first one not over, cancelled ones skipped):
 //     announced -> weekly until it ends;
 //     not announced -> weekly from EVENT_WEEKLY_DAYS before its expected start, every run from
@@ -46,11 +44,6 @@ export interface Reason {
 export interface DueSource {
   source: Source;
   reasons: Reason[];
-  /**
-   * Start-of-season checks this run is for, as "<planting id> <season start>" (the keys of
-   * state.start_checks_done): the source is read even if unchanged.
-   */
-  startOfSeason: string[];
 }
 
 type Planting = NonNullable<PlaceFile['plantings']>[number];
@@ -84,7 +77,6 @@ export function scheduleChecks(docs: DataDocs, state: WatcherState, today: strin
   const out: DueSource[] = [];
   for (const source of docs.sources) {
     const reasons: Reason[] = [];
-    const startOfSeason: string[] = [];
 
     for (const id of source.planting_ids ?? []) {
       const pl = plantings.get(id)!;
@@ -95,11 +87,6 @@ export function scheduleChecks(docs: DataDocs, state: WatcherState, today: strin
         text: `${id} in season (${md(season.from)}〜${md(season.to)})`,
         cadence: 'every',
       });
-      const key = `${id} ${season.from}`;
-      if (!state.start_checks_done.includes(key)) {
-        startOfSeason.push(key);
-        reasons.push({ text: `${id} start-of-season check`, cadence: 'every' });
-      }
     }
 
     for (const id of source.festival_ids ?? []) {
@@ -120,7 +107,6 @@ export function scheduleChecks(docs: DataDocs, state: WatcherState, today: strin
       out.push({
         source,
         reasons: weekDue ? reasons : reasons.filter((r) => r.cadence === 'every'),
-        startOfSeason,
       });
     }
   }

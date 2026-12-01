@@ -17,26 +17,12 @@ describe('plantings, on real dates', () => {
   it('弘道館 plum: not due on 2027-01-16, due from 1/17 (season = window 2/21 − 21 − 14)', () => {
     expect(due('2027-01-16').has('kodokan-ume-status')).toBe(false);
     const d = due('2027-01-17').get('kodokan-ume-status')!;
-    expect(d.reasons.map((r) => r.text)).toContain('kodokan-ume in season (1/17〜4/9)');
-    expect(d.startOfSeason).toEqual(['kodokan-ume 2027-01-17']);
+    expect(d.reasons.map((r) => r.text)).toEqual(['kodokan-ume in season (1/17〜4/9)']);
   });
 
   it('is due every run to the season’s end (4/9), not after', () => {
     expect(due('2027-04-09').has('kodokan-ume-status')).toBe(true);
     expect(due('2027-04-10').has('kodokan-ume-status')).toBe(false);
-  });
-
-  it('does the start-of-season check once: state.json remembers it', () => {
-    const state = { ...EMPTY_STATE, start_checks_done: ['kodokan-ume 2027-01-17'] };
-    const d = due('2027-01-18', state).get('kodokan-ume-status')!;
-    expect(d.startOfSeason).toEqual([]);
-    expect(d.reasons).toHaveLength(1);
-  });
-
-  it('a missed day still gets the start-of-season check on the next run', () => {
-    expect(due('2027-01-19').get('kodokan-ume-status')!.startOfSeason).toEqual([
-      'kodokan-ume 2027-01-17',
-    ]);
   });
 });
 

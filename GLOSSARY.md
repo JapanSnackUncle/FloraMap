@@ -90,7 +90,6 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **fresh / aging / stale** | A status's age against its stage's limits: fresh within the first limit, aging up to the second, stale beyond it. |
 | **fallback** | What a stale status is replaced with: newer forecast, then last confirmed stage, then the usual window. |
 | **never backwards** | Within a season, the stage shown can't be earlier than the last confirmed report. |
-| **no recent info** | The pin style after 3 weeks with no report. |
 | **season** | For a planting: its usual window, plus the 咲き始め days and lead window before and the following month after. For an illumination: its edition. "Never backwards" and "no report this season" use this. |
 
 ## Map and UI
@@ -126,7 +125,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **candidate source** | A source found but not yet approved by R. Not in `sources.yaml` until approved. |
 | **update** | Something new and dated that a source published: a new post, a new 撮影日, changed wording. Only an update can produce a status row; an unchanged page is not one. |
 | **early report** | A report dated before its planting's season starts: flagged by the watcher, saved but unused. Reports that keep arriving early mean `starting_days` or the window needs changing. |
-| **index source** | `index: true`: the source's URL lists the pages that carry the status. The watcher reads every new same-site link on it (no keyword filter: an unrelated post gives no findings), plus its last page with findings whenever that page's text changes. On the source's first run it reads the first 10 links in page order once. |
+| **index source** | `index: true`: the source's URL lists the pages that carry the status. The index page itself is never read by the LLM. The watcher reads new same-site links in its main content (no keyword filter: an unrelated post gives no findings; at most 10 per run), plus its last page with findings whenever that page's text changes. The source's first run reads nothing and marks every link seen. |
 | **season page** | One page per year under an index source, updated in place (土浦's tulip pages). Read when it first appears, then kept up with as the last page with findings. |
 | **post** | One dated item on a news-list index source, one per update (弘道館's `/news/`). Each new post is read once. |
 | **watcher** | The automated part of the status pipeline only: the Phase 2 script (GitHub Actions, twice a day) that checks the sources, reads changed pages with an LLM and proposes status rows and edition date changes. |
@@ -136,19 +135,17 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **check** | What the watcher does to one source on one run: fetch it, compare it with last time, read it if changed. The digest's last-run line counts checks. |
 | **fetch** | Downloading a source page. `fetch: browser` uses a headless browser (Playwright) for pages that build their content with JavaScript (ひたち海浜公園). |
 | **read** | The LLM pulling levels, dates and `raw_text` out of a changed page. |
-| **changed / unchanged** | Whether a page's main text differs from the last run (by its hash in the watcher state). Unchanged pages aren't read, except at the start-of-season check. |
+| **changed / unchanged** | Whether a page's main text differs from the last run (by its hash in the watcher state). Unchanged pages aren't read. |
 | **check window** | When the watcher checks a planting's sources: its season, from the start of 開花前 until the season ends. |
-| **start-of-season check** | On the first run on or after a planting's season starts, each of its sources is read even if unchanged, to catch a page that's no longer updated. |
-| **last season's page** | A flag: a source whose newest update is from an earlier season (a live page no one updates any more). |
 | **expected start** | For an edition without announced dates: the last edition with dates, one year on. Sets when the watcher starts checking; the app shows the same borrowed dates as an estimate. |
 | **LLM provider** | The model service behind the watcher's one reading interface: Gemini first; a fake provider in tests. |
 | **eval** | A test of the reader on real past posts whose levels R has confirmed, reporting how many it gets right. |
 | **proposal** | A status row or edition date change the watcher drafted. Published only when R merges the watcher PR. |
-| **flag** | Anything in the digest that needs R but isn't a ready proposal: a source problem (404, redirect, empty, blocked, last season's page), a row problem (dated before its season, fails check-data, `raw_text` not found on the page) or a planting problem (stale in season, 3 weeks with no update, no report yet by the usual 咲き始め start). Each names its source or planting and the reason; the digest groups flags by place. |
+| **flag** | Anything in the digest that needs R but isn't a ready proposal: a source problem (404, redirect, empty, blocked, certificate error; on an index source, more than 10 new links in one run or a post that failed 3 runs), a row problem (dated before its season, fails check-data, `raw_text` not found on the page) or a planting problem (its shown status is an estimate between its usual 咲き始め start and the end of its usual window). Each names its source or planting and the reason; the digest groups flags by place. |
 | **watcher PR** | The single open pull request holding every proposal not yet approved; each run adds to it, merging publishes them. |
 | **watcher branch** | The `watcher` git branch behind the watcher PR. After a merge, the next run starts it again from `main`. |
 | **watcher log** | `watcher/log.csv`, one line per source per run: run time, source, outcome (changed / unchanged / failed), fetch status, detail, whether it was read, rows proposed. Committed to the watcher branch; kept across seasons. |
-| **watcher state** | `watcher/state.json`: per source the last check date, last status and the hashes of its main text and main images; start-of-season checks done; posts seen. No page snapshots. |
+| **watcher state** | `watcher/state.json`: per source the last check date, last status and the hashes of its main text and main images; posts seen and the last page with findings, per index source. No page snapshots. |
 | **date basis** | Where a status's `date` came from: `as_of` (the date the source says it describes), `published` (the post's date) or `fetched` (the day the page was read, by the watcher or R), in that order of preference. Private column in statuses.csv, on reports only (empty on forecast and usual rows). A record only: the app uses `date` as is. |
 | **morning digest** | The watcher PR's description: proposals, flags and the last run's counts, rewritten each run. R reads it each morning. |
 | **Statuses tab** *(planned)* | A tab in the photo tool for approving, editing, dropping or adding status rows on the watcher branch (A7). |
@@ -159,13 +156,13 @@ The whole flow from source to published status (plan.md's Phase 2 track A). Each
 
 | Stage | What it does |
 |---|---|
-| **1. schedule-checks** | Picks the sources due today (check windows, event cadence, start-of-season check). |
+| **1. schedule-checks** | Picks the sources due today (check windows, event cadence). |
 | **2. fetch-pages** | Downloads each due source; index sources follow new same-site links and their last page with findings. A 404, redirect, empty page or robots.txt block becomes a flag. |
-| **3. compare-pages** | Compares each page's main text with the watcher state. Unchanged pages stop here (a log line), except at the start-of-season check. |
+| **3. compare-pages** | Compares each page's main text with the watcher state. Unchanged pages stop here (a log line). |
 | **4. read-pages-llm** | The only LLM stage: one call per changed page, returning findings. Never sees our files or IDs. |
 | **5. make-drafts** | Code, no LLM: turns findings into drafts in memory (writes no files): status rows, adding IDs, `kind`, `source_id`, `date_basis`, `detail`, `note`; and edition changes. An `unsure` finding becomes a flag. |
 | **6. validate-drafts** | Code: `raw_text` must appear verbatim on the page, no duplicate rows, not dated before its season, check-data passes. A passing draft becomes a proposal; a failing one, a flag. |
-| **7. assess-plantings** | Code: runs `status.ts` for every planting on today's date, proposals included, and flags those stale while in season, with no update for 3 weeks, or with no report yet once their usual 咲き始め has started. Catches pages no one updates, which produce no drafts. |
+| **7. assess-plantings** | Code: runs `status.ts` for every planting on today's date, proposals included, and flags those whose shown status is an estimate between their usual 咲き始め start and the end of their usual window. Catches pages no one updates, which produce no drafts. |
 | **8. update-pr** | The only stage that writes files: appends proposed status rows to `statuses.csv`, writes proposed edition changes into the festival or illumination YAML, updates the watcher log and state, commits all of it to the watcher branch, and rewrites the digest. |
 
 ## Project and workflow

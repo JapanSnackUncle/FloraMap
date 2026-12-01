@@ -18,13 +18,17 @@ const ROUTES: Record<string, (res: import('node:http').ServerResponse) => void> 
   '/ok': (res) =>
     res.end(
       page(
-        `<header>サイト名 メニュー</header><nav>ホーム お知らせ</nav>` +
+        `<header>サイト名 メニュー</header><nav><a href="/">ホーム</a> お知らせ</nav>` +
           `<main><h1>開花情報</h1><p>${STATUS_TEXT}</p><a href="/news/1">第1回</a></main>` +
           `<footer>〒310-0011 水戸市 電話 029-000-0000</footer>`,
       ),
     ),
   '/no-main': (res) =>
-    res.end(page(`<nav>メニュー</nav><div><p>${STATUS_TEXT}</p></div><footer>住所</footer>`)),
+    res.end(
+      page(
+        `<nav><a href="/menu">メニュー</a></nav><div><p>${STATUS_TEXT}</p><a href="/news/2">第2回</a></div><footer>住所</footer>`,
+      ),
+    ),
   '/js': (res) =>
     res.end(
       page(`<div id="app"></div><script>setTimeout(() => {
@@ -154,8 +158,9 @@ describe('fetchPages', () => {
     expect(get('/js').text).toContain('55本が開花');
   });
 
-  it('lists the links, absolute, for index sources', () => {
-    expect(get('/ok').links).toContainEqual({ href: `${base}/news/1`, text: '第1回' });
+  it("lists the main content's links, absolute, for index sources (menus left out)", () => {
+    expect(get('/ok').links).toEqual([{ href: `${base}/news/1`, text: '第1回' }]);
+    expect(get('/no-main').links).toEqual([{ href: `${base}/news/2`, text: '第2回' }]);
   });
 
   it('takes a PNG screenshot only when asked', () => {

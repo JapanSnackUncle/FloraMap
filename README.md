@@ -41,11 +41,11 @@ npm run watch -- --fetch --only kodokan-ume-status
 npm run watch -- --run                        # schedule, fetch, compare; write state and log
 ```
 
-`--run` is a whole run so far (stages 1–3): it fetches the due sources, marks each changed, unchanged or failed, and appends one line per source to the log. Locally it writes its state and log to `watcher/out/state.json` and `watcher/out/log.csv`, so trying it never touches the real ones; only `--run --live` (the GitHub Actions run) writes `watcher/state.json` and `watcher/log.csv`. Delete `watcher/out/` to start over.
+`--run` is a whole run so far (stages 1–3): it fetches the due sources, marks each changed, unchanged or failed, and appends one line per source to the log. For an index source (`index: true`) it also follows the new links in the page's main content and logs one line per page followed (CLAUDE.md, "Index sources"); a source's first run only marks the links it finds as seen. Locally it writes its state and log to `watcher/out/state.json` and `watcher/out/log.csv`, so trying it never touches the real ones; only `--run --live` (the GitHub Actions run) writes `watcher/state.json` and `watcher/log.csv`. Delete `watcher/out/` to start over.
 
-Fetching renders each page in a headless Chromium (Playwright), as `KisetsuDoki/1.0`, obeying robots.txt and waiting 5 seconds between pages on the same site. One-time setup on a new PC: `npx playwright install chromium` (about 125 MB). Each source ends as ok, redirect, not-found, empty, blocked or error; `--fetch` saves each page's text and screenshot in `watcher/out/<date>/` (git-ignored) so you can see what the watcher saw.
+Fetching renders each page in a headless Chromium (Playwright), as `KisetsuDoki/1.0`, obeying robots.txt and waiting 5 seconds between pages on the same site. One-time setup on a new PC: `npx playwright install chromium` (about 125 MB). Each source ends as ok, redirect, not-found, empty, blocked or error; `--fetch` saves each page's text and screenshot in `watcher/out/<date>/` (git-ignored) so you can see what the watcher saw (pages followed from an index source as `<source id>+1`, `+2`…), and lists what each index source would do with its links.
 
-A dry run writes nothing. It reads `watcher/state.json` if there is one (each source's last check, start-of-season checks done); without it, every weekly source counts as due and every in-season planting shows its start-of-season check. The cadence rules are in CLAUDE.md ("Check cadence") and the code in `watcher/schedule-checks.ts`.
+A dry run writes nothing. It reads `watcher/state.json` if there is one (each source's last check; for index sources, the links seen); without it, every weekly source counts as due. The cadence rules are in CLAUDE.md ("Check cadence") and the code in `watcher/schedule-checks.ts`.
 
 ## Photo tool
 

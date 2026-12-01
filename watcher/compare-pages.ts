@@ -6,31 +6,36 @@
 //              stored hashes are kept, so the next good fetch compares with the last good one
 //   changed    first time seen, or the main text's hash or the main images' hash differs
 //              (a swapped banner with the same text counts: 日立さくらまつり's dates)
-//   unchanged  both hashes match. Not read by the LLM, except at a start-of-season check.
-// Every fetched source's `last_checked` becomes today, whatever the outcome (the weekly cadence
-// counts from the last attempt). A start-of-season check is recorded as done once its source was
-// fetched successfully, so a failed fetch tries again next run.
+//   unchanged  both hashes match. Never read by the LLM.
+// A changed page goes on to the LLM, except an index source's page, which is never read itself:
+// its links are (follow-index.ts). Every fetched source's `last_checked` becomes today, whatever
+// the outcome (the weekly cadence counts from the last attempt).
 
 import { createHash } from 'node:crypto';
 import type { FetchedPage, FetchStatus } from './fetch-pages.ts';
-import type { WatcherState } from './state.ts';
+import type { PageHashes, WatcherState } from './state.ts';
 
 export type Outcome = 'changed' | 'unchanged' | 'failed';
 
 export interface PageCheck {
+  /** The source ID. */
   id: string;
+  /** A page followed from an index source (a post, or its last page with findings). */
+  page?: string;
   outcome: Outcome;
   status: FetchStatus;
   detail?: string;
-  /** First time this source was fetched successfully. */
+  /** What follow-index did with an index page's links, or why a followed page was read. */
+  note?: string;
+  /** First time this page was fetched successfully. */
   firstSeen: boolean;
   /** What changed: text, images, or both (changed only). */
   what?: ('text' | 'images')[];
-  /** Goes on to the LLM: changed, or a start-of-season check (read even if unchanged). */
+  /** Goes on to the LLM. */
   read: boolean;
 }
 
-const READABLE: FetchStatus[] = ['ok', 'redirect'];
+export const READABLE: FetchStatus[] = ['ok', 'redirect'];
 
 export const hash = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
@@ -51,18 +56,32 @@ export function fingerprint(p: Pick<FetchedPage, 'text' | 'images'>) {
   };
 }
 
-/**
- * @param startOfSeason per source ID, the start-of-season checks this run is for, as
- *   "<planting id> <season start>" (state.start_checks_done keys)
- */
+/** A readable page against its stored hashes: what changed, and the hashes to store now. */
+export function compareHashes(
+  before: PageHashes,
+  p: Pick<FetchedPage, 'text' | 'images'>,
+): { after: Required<PageHashes>; firstSeen: boolean; what: ('text' | 'images')[] } {
+  const after = fingerprint(p);
+  const firstSeen = before.text_hash === undefined;
+  const what = (
+    [
+      ['text', before.text_hash !== after.text_hash],
+      ['images', before.image_hash !== after.image_hash],
+    ] as const
+  )
+    .filter(([, differs]) => differs)
+    .map(([w]) => w);
+  return { after, firstSeen, what: firstSeen ? [] : [...what] };
+}
+
+/** @param indexIds index sources: their own page is compared but never read. */
 export function comparePages(
   pages: FetchedPage[],
   state: WatcherState,
   today: string,
-  startOfSeason: Map<string, string[]> = new Map(),
+  indexIds: Set<string> = new Set(),
 ): { checks: PageCheck[]; state: WatcherState } {
   const sources = { ...state.sources };
-  const startDone = new Set(state.start_checks_done);
   const checks = pages.map((p): PageCheck => {
     const before = sources[p.id] ?? {};
     const after = { ...before, last_checked: today, last_status: p.status };
@@ -71,27 +90,17 @@ export function comparePages(
     if (!READABLE.includes(p.status))
       return { ...base, outcome: 'failed', firstSeen: false, read: false };
 
-    Object.assign(after, fingerprint(p));
-    const firstSeen = before.text_hash === undefined;
-    const what = (
-      [
-        ['text', before.text_hash !== after.text_hash],
-        ['images', before.image_hash !== after.image_hash],
-      ] as const
-    )
-      .filter(([, differs]) => differs)
-      .map(([w]) => w);
-    const starts = startOfSeason.get(p.id) ?? [];
-    starts.forEach((k) => startDone.add(k));
-    if (firstSeen || what.length)
+    const cmp = compareHashes(before, p);
+    Object.assign(after, cmp.after);
+    if (cmp.firstSeen || cmp.what.length)
       return {
         ...base,
         outcome: 'changed',
-        firstSeen,
-        what: firstSeen ? undefined : [...what],
-        read: true,
+        firstSeen: cmp.firstSeen,
+        what: cmp.firstSeen ? undefined : cmp.what,
+        read: !indexIds.has(p.id),
       };
-    return { ...base, outcome: 'unchanged', firstSeen: false, read: starts.length > 0 };
+    return { ...base, outcome: 'unchanged', firstSeen: false, read: false };
   });
-  return { checks, state: { ...state, sources, start_checks_done: [...startDone] } };
+  return { checks, state: { ...state, sources } };
 }

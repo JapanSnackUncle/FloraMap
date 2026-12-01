@@ -264,3 +264,11 @@ sources:
     festival_ids: [hitachi-sakura-matsuri]
     planting_ids: [heiwa-dori-sakura]
     editor_notes: "Given by R 2026-12-01. The banner image shows 2027.4.1(木)〜4.11(日), メインイベント 4.3(土)・4.4(日); its hidden text version wrongly says 「2027年4月3日から4月11日まで」, so a text-only read gets the wrong start: check the image. 開花状況 posts in 2026 (「平和通り・かみね公園の桜が開花しました」 3/25), so it covers the planting too; partly because they mix 平和通り with かみね公園."
+  - id: hitachi-sakura-matsuri-top
+    name_ja: "日立さくらまつり（トップページ）"
+    publisher: "日立市観光物産協会"
+    url: "https://www.kankou-hitachi.jp/sakura/"
+    format: "The festival site's top page itself: 開催期間 banner (dates in the image) and line"
+    vetted: "yes"
+    festival_ids: [hitachi-sakura-matsuri]
+    editor_notes: "Added 2026-12-01 (approved by R, A8-11): the same URL as hitachi-sakura-matsuri-page, which is an index source and so never read itself; this source reads the page for the 開催期間 banner. Vetted from R's note on hitachi-sakura-matsuri-page (banner 2027.4.1(木)〜4.11(日), メインイベント 4.3(土)・4.4(日)); the banner's hidden text says 4月3日 wrongly, so check the image."

@@ -5,10 +5,13 @@
 // Columns:
 //   run_at     the run's start, Japan time, to the minute (2027-01-17T07:02)
 //   source_id  sources.yaml ID
+//   page       empty for the source's own URL; the URL of a page followed from an index source
+//              (a new post, or its last page with findings)
 //   outcome    changed / unchanged / failed (compare-pages)
 //   status     the fetch's status: ok / redirect / not-found / empty / blocked / error
-//   detail     HTTP status or error, and what changed (text, images); "first fetch" on a new source
-//   read       yes when the page went on to the LLM (changed, or a start-of-season check)
+//   detail     HTTP status or error, what changed (text, images), "first fetch" on a new source,
+//              and for index sources what happened to the links ("2 new links", "first run: …")
+//   read       yes when the page went on to the LLM
 //   proposed   rows and edition changes proposed from it (filled once proposals exist: A8-13)
 
 import { appendFileSync, existsSync } from 'node:fs';
@@ -17,6 +20,7 @@ import type { PageCheck } from './compare-pages.ts';
 export const LOG_COLUMNS = [
   'run_at',
   'source_id',
+  'page',
   'outcome',
   'status',
   'detail',
@@ -35,12 +39,26 @@ export function logLines(
   return checks.map((c) => {
     const detail = [
       c.detail,
-      c.firstSeen ? 'first fetch' : c.what?.length ? `${c.what.join(' and ')} changed` : '',
+      c.firstSeen && !c.page
+        ? 'first fetch'
+        : c.what?.length
+          ? `${c.what.join(' and ')} changed`
+          : '',
+      c.note ?? '',
     ]
       .filter(Boolean)
       .join('; ');
     const n = proposed.get(c.id);
-    return [runAt, c.id, c.outcome, c.status, detail, c.read ? 'yes' : '', n ? String(n) : '']
+    return [
+      runAt,
+      c.id,
+      c.page ?? '',
+      c.outcome,
+      c.status,
+      detail,
+      c.read ? 'yes' : '',
+      n ? String(n) : '',
+    ]
       .map(cell)
       .join(',');
   });
