@@ -23,6 +23,9 @@ reference/staging/backups/
 __pycache__/
 *.pyc
 
+# watcher: pages and screenshots a local --fetch run saves for R to look at
+watcher/out/
+
 # Cloudflare
 .wrangler/
 

@@ -30,12 +30,17 @@ npm run build-data   # validate and write public/data/places.json
 
 ## Watcher (Phase 2, in progress)
 
-The script that checks the status sources and proposes rows (CLAUDE.md, "Status pipeline"; stages in GLOSSARY.md). So far only its first stage, which picks the sources due on a day:
+The script that checks the status sources and proposes rows (CLAUDE.md, "Status pipeline"; stages in GLOSSARY.md). So far its first two stages: pick the sources due on a day, and fetch them.
 
 ```
 npm run watch -- --dry-run                    # sources due today, and why
 npm run watch -- --dry-run --date 2027-01-17  # the same for any other day
+npm run watch -- --fetch                      # fetch the sources due today
+npm run watch -- --fetch --all                # fetch every source (checks every URL still works)
+npm run watch -- --fetch --only kodokan-ume-status
 ```
+
+Fetching renders each page in a headless Chromium (Playwright), as `KisetsuDoki/1.0`, obeying robots.txt and waiting 5 seconds between pages on the same site. One-time setup on a new PC: `npx playwright install chromium` (about 125 MB). Each source ends as ok, redirect, not-found, empty, blocked or error; `--fetch` saves each page's text and screenshot in `watcher/out/<date>/` (git-ignored) so you can see what the watcher saw.
 
 A dry run writes nothing. It reads `watcher/state.json` if there is one (each source's last check, start-of-season checks done); without it, every weekly source counts as due and every in-season planting shows its start-of-season check. The cadence rules are in CLAUDE.md ("Check cadence") and the code in `watcher/schedule-checks.ts`.
 

@@ -224,7 +224,7 @@ GLOSSARY.md                   # project terms
 
 ## Source and legal rules (do not break these)
 
-- **Official pages first** (Status sources tab). Watcher fetches politely: daily, identifying user agent, respect robots.txt.
+- **Official pages first** (Status sources tab). Watcher fetches politely: on its cadence (see Check cadence), user agent `KisetsuDoki/1.0` (R, 2026-12-01: name only, no contact), respect robots.txt, one request at a time per site.
 - **The watcher checks only `sources.yaml`.** `official_urls` are visitor links and are never fetched. `vetted` (`yes` / `partly` / `no`: whether R has confirmed the page carries everything the source lists) is R's record and doesn't change what's checked. `fetch: browser` makes the watcher use a headless browser for a page built by JavaScript (ひたち海浜公園).
 - **X:** official API only (pay-per-use). **No scraping.** Store post ID, time and derived level only.
 - **Instagram:** only the Graph API Business Discovery endpoint, once R confirms it returns caption and timestamp. **No scraping.**

@@ -26,6 +26,9 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      # The watcher's fetch tests drive a real headless Chromium (plan.md A8-9).
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       # Each check is its own step, so the PR page shows which one failed.
       - name: Check data
         run: npm run check-data
