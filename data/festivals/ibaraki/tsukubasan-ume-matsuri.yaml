@@ -13,4 +13,6 @@ editions:
     to: "2026-03-15"
     dates_announced: true
   - id: tsukubasan-ume-matsuri-2027
-    dates_announced: false
+    from: "2027-02-06"
+    to: "2027-03-07"
+    dates_announced: true

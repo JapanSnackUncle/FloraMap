@@ -36,7 +36,7 @@ sources:
     vetted: "yes"
     planting_ids: [tsukubasan-bairin-ume]
     festival_ids: [tsukubasan-ume-matsuri]
-    editor_notes: "Little text, so the stage may be in the image. URL changed 2026-12-01 (approved by R): the old post ?p=2962 is a 404 after the site was reset for the new season (2026 site moved to /ume2026/). 第54回 post (?p=2982, 2026-11-19) gives 令和8年2/7〜3/15, apparently last year's dates copied; their job ad says 令和9年2/6〜3/7. Don't enter until the post is fixed."
+    editor_notes: "Little text, so the stage may be in the image."
   - id: flowerpark-news
     name_ja: "いばらきフラワーパーク"
     publisher: "いばらきフラワーパーク"
