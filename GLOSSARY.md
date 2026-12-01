@@ -77,6 +77,8 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **in its run** | Same as 点灯中, for pin ranking. |
 | **まもなく / Soon** (illumination) | Within 14 days of the edition's start. |
 | **countdown** | "点灯まで あと5日". Illuminations only, and only when dates are announced. |
+| **cancelled** | `cancelled: true` on a festival or illumination edition: it never runs. Illumination: シーズン外, 「今シーズンは中止」. Festival: 中止 tag in the イベント section. |
+| **開催中 / 開催予定 / 中止** | The festival tags in the place page's イベント section: running today / announced and still ahead / cancelled. Only 開催中 gives the map's blue dot. |
 | **tonight's hours** | The `hours` range covering today (hours can change partway through the season). |
 
 ## Status and freshness

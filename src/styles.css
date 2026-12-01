@@ -4,6 +4,7 @@
   --ink: #1c1917;
   --mute: #78716c;
   --line: #e7e5e4;
+  --closed: #9b1c1c; /* 本日休園 pill, 中止 tag */
   --bg: #fafaf9;
   /* Panels and cards: top bar, chips, list, place page, phone sheet, legend card, notices.
      Other whites (name halos, photo credits, badge borders, pin ring track) stay #fff: they're
@@ -624,7 +625,8 @@ body,
 }
 
 .list-name > .pill-closed,
-.list-feature > .stage-tag {
+.list-feature > .stage-tag,
+.list-fest > .stage-tag {
   display: inline-block;
   margin-left: 0.4rem;
   white-space: nowrap;
@@ -677,7 +679,17 @@ body,
   font-size: 14px;
 }
 
-.list-fest::before {
+/* イベント tags: 開催中 in the festival dot's blue, 中止 in the 本日休園 red, 開催予定 muted. */
+.stage-tag.event-on {
+  --stage: var(--festival);
+}
+
+.stage-tag.event-cancelled {
+  --stage: var(--closed);
+}
+
+/* The festival dot only for 開催中, as on the map. */
+.list-fest.on::before {
   content: '';
   width: 8px;
   height: 8px;
@@ -688,8 +700,8 @@ body,
 .pill-closed {
   padding: 0 0.45rem;
   border-radius: 999px;
-  border: 1px solid #9b1c1c;
-  color: #9b1c1c;
+  border: 1px solid var(--closed);
+  color: var(--closed);
   font-size: 12px;
   font-weight: 700;
 }

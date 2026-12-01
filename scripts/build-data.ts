@@ -34,6 +34,7 @@ import {
 import { ILLUMINATION_SPECIES, isSpeciesPhotoName } from '../src/lib/photos.ts';
 import {
   DEFAULT_STARTING_DAYS,
+  editionYear,
   seasonOf,
   windowForDate,
   windowInstances,
@@ -360,6 +361,11 @@ export function buildData(
         err(file, `edition ${ed.id}: give both from and to, or neither`);
       if (ed.from && ed.to && ed.from > ed.to)
         err(file, `edition ${ed.id}: from ${ed.from} is after to ${ed.to}`);
+      // The year in 「2027年は中止」 comes from the ID (CLAUDE.md, "Festival edition IDs").
+      const year = editionYear(ed.id);
+      if (year === undefined) err(file, `edition ${ed.id}: the ID must end in its year (-2027)`);
+      else if (ed.from && +ed.from.slice(0, 4) !== year)
+        err(file, `edition ${ed.id}: the ID says ${year} but from is ${ed.from}`);
     }
   }
 

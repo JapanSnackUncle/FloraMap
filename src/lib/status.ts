@@ -246,7 +246,7 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
   });
 
   const season = seasonOf(window, startingDays);
-  const inSeason =(s: PublicStatus) =>
+  const inSeason = (s: PublicStatus) =>
     s.date >= season.from && s.date <= today && daysBetween(s.date, today) <= MAX_STATUS_AGE;
   const rows = planting.statuses.filter(inSeason);
   const confirmedRows = rows.filter((s) => CONFIRMED_KINDS.has(s.kind));
@@ -397,6 +397,8 @@ export interface IlluminationState {
   countdownDays?: number;
   /** Days to the start (for sorting まもなく; not for display unless announced). */
   daysToStart?: number;
+  /** This season's edition is cancelled: シーズン外, 「今シーズンは中止」. */
+  cancelled?: boolean;
   peakSoon: boolean;
   featured: false;
   why: string;
@@ -410,7 +412,11 @@ interface DatedEdition {
   season: string;
 }
 
-/** Editions with dates; this season's unannounced edition borrows last season's dates, one year on. */
+/**
+ * Editions that run, with dates; this season's unannounced edition borrows last season's dates,
+ * one year on. A cancelled edition never runs and never borrows (its own dates, if any, can still
+ * be the next season's placeholder: they were real dates).
+ */
 export function datedEditions(il: PublicIllumination, today: string): DatedEdition[] {
   const bySeason = new Map(il.editions.map((e) => [e.season, e]));
   const out: DatedEdition[] = [];
@@ -422,7 +428,7 @@ export function datedEditions(il: PublicIllumination, today: string): DatedEditi
     season,
   });
   for (const e of il.editions) {
-    if (e.from && e.to) {
+    if (e.from && e.to && !e.cancelled) {
       out.push({
         from: e.from,
         to: e.to,
@@ -442,7 +448,8 @@ export function datedEditions(il: PublicIllumination, today: string): DatedEditi
   ] as const) {
     const ed = bySeason.get(label);
     const before = bySeason.get(prev);
-    if (ed && !(ed.from && ed.to) && before?.from && before.to) out.push(shift(before, label));
+    if (ed && !ed.cancelled && !(ed.from && ed.to) && before?.from && before.to)
+      out.push(shift(before, label));
   }
   return out.sort((a, b) => a.from.localeCompare(b.from));
 }
@@ -461,11 +468,23 @@ export function hoursOn<H extends { from: string; to: string }>(
 }
 
 /**
- * Precedence: lit (today within an edition's dates) > soon (within LEAD days of the start) > out of season.
+ * Precedence: this season's edition cancelled -> out of season (「今シーズンは中止」) >
+ * lit (today within an edition's dates) > soon (within LEAD days of the start) > out of season.
  * Placeholder dates (not announced) give the same states with a thin ring and no countdown.
  */
 export function illuminationState(il: PublicIllumination, today: string): IlluminationState {
   const base = { type: 'illumination' as const, id: il.id, featured: false as const };
+  const season = seasonLabel(today);
+  if (il.editions.some((e) => e.season === season && e.cancelled)) {
+    return {
+      ...base,
+      state: 'off',
+      confirmed: false,
+      cancelled: true,
+      peakSoon: false,
+      why: `${season} edition cancelled`,
+    };
+  }
   const eds = datedEditions(il, today);
   const lit = eds.find((e) => e.from <= today && today <= e.to);
   if (lit) {
@@ -624,16 +643,87 @@ export function choosePin(states: FeatureState[]): FeatureState | undefined {
 
 // ---------- festivals, filters, page order
 
-/** Festivals at this place with an edition running today (dated editions only). */
+type PublicFestivalEdition = PublicFestival['editions'][number];
+
+/** A festival edition that runs today (dated, not cancelled). */
+const runsOn = (e: PublicFestivalEdition, today: string) =>
+  !e.cancelled && !!e.from && !!e.to && e.from <= today && today <= e.to;
+
+/** The year a festival edition ID ends in (`mito-ume-matsuri-2027` -> 2027); the build checks it. */
+export function editionYear(id: string): number | undefined {
+  const m = id.match(/-(\d{4})$/);
+  return m ? +m[1]! : undefined;
+}
+
+/** Festivals at this place with an edition running today: the map's blue dot. */
 export function festivalsOn(
   festivals: PublicFestival[],
   placeId: string,
   today: string,
 ): PublicFestival[] {
   return festivals.filter(
-    (f) =>
-      f.place_ids.includes(placeId) &&
-      f.editions.some((e) => e.from && e.to && e.from <= today && today <= e.to),
+    (f) => f.place_ids.includes(placeId) && f.editions.some((e) => runsOn(e, today)),
+  );
+}
+
+/** One row of the place page's イベント section. */
+export interface FestivalEvent {
+  festival: PublicFestival;
+  status: 'on' | 'upcoming' | 'cancelled';
+  /** The edition's dates (on, upcoming). */
+  from?: string;
+  to?: string;
+  /** The cancelled edition's year, for 「2027年は中止」. */
+  year?: number;
+}
+
+/**
+ * The イベント section (CLAUDE.md, "イベント / Events section", "Cancelled"). Per festival, the first
+ * that applies:
+ *  1. 開催中: an edition runs today.
+ *  2. 開催予定: a planting it celebrates here is in season, and an announced edition starts later.
+ *  3. 中止: a planting it celebrates here is in season and not yet past 見頃, and the edition for
+ *     that season's year (from its ID) is cancelled.
+ * Order: 開催中, then 開催予定 by start, then 中止.
+ */
+export function festivalEvents(
+  festivals: PublicFestival[],
+  placeId: string,
+  features: FeatureState[],
+  today: string,
+): FestivalEvent[] {
+  const out: FestivalEvent[] = [];
+  for (const f of festivals) {
+    if (!f.place_ids.includes(placeId)) continue;
+    const on = f.editions.find((e) => runsOn(e, today));
+    if (on) {
+      out.push({ festival: f, status: 'on', from: on.from, to: on.to });
+      continue;
+    }
+    const plantings = features.filter(
+      (s): s is PlantingState =>
+        s.type === 'planting' && f.planting_ids.includes(s.id) && s.level !== OUT_OF_SEASON,
+    );
+    if (!plantings.length) continue;
+    const upcoming = f.editions
+      .filter((e) => !e.cancelled && e.dates_announced && e.from && e.from > today)
+      .sort((a, b) => a.from!.localeCompare(b.from!))[0];
+    if (upcoming) {
+      out.push({ festival: f, status: 'upcoming', from: upcoming.from, to: upcoming.to });
+      continue;
+    }
+    const years = new Set(
+      plantings.filter((s) => s.level <= PEAK && s.window).map((s) => +s.window!.start.slice(0, 4)),
+    );
+    const cancelled = f.editions.find((e) => e.cancelled && years.has(editionYear(e.id)!));
+    if (cancelled) out.push({ festival: f, status: 'cancelled', year: editionYear(cancelled.id) });
+  }
+  const order = { on: 0, upcoming: 1, cancelled: 2 };
+  return out.sort(
+    (a, b) =>
+      order[a.status] - order[b.status] ||
+      (a.from ?? '').localeCompare(b.from ?? '') ||
+      a.festival.id.localeCompare(b.festival.id),
   );
 }
 
@@ -653,7 +743,10 @@ export interface PlaceStatus {
   place: PublicPlace;
   pin: FeatureState | undefined;
   features: FeatureState[];
+  /** Festivals running today (the blue dot, the 開催中のイベント filter). */
   festivals: PublicFestival[];
+  /** The place page's イベント section: 開催中, 開催予定, 中止. */
+  events: FestivalEvent[];
   closed: boolean;
 }
 
@@ -668,6 +761,7 @@ export function placeStatus(
     pin: choosePin(features),
     features: pageOrder(features),
     festivals: festivalsOn(festivals, place.id, today),
+    events: festivalEvents(festivals, place.id, features, today),
     closed: closedToday(place, today),
   };
 }

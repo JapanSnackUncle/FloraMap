@@ -149,6 +149,8 @@ export const illuminationEdition = z.strictObject({
   from: isoDate.optional(),
   to: isoDate.optional(),
   dates_announced: z.boolean(),
+  /** Never runs this season: シーズン外, 「今シーズンは中止」 (CLAUDE.md, "Cancelled"). */
+  cancelled: z.literal(true).optional(),
   hours: z.array(illuminationHours).optional(),
   fee_ja: text.optional(),
   fee_en: text.optional(),
@@ -221,10 +223,13 @@ export const placeFile = z.strictObject({
 // ---------- festival files: data/festivals/<prefecture>/<festival-id>.yaml
 
 export const festivalEdition = z.strictObject({
+  /** Ends in the edition's year (`mito-ume-matsuri-2027`); the build checks it. */
   id: slug,
   from: isoDate.optional(),
   to: isoDate.optional(),
   dates_announced: z.boolean(),
+  /** Never runs: 中止 in the place page's イベント section (CLAUDE.md, "Cancelled"). */
+  cancelled: z.literal(true).optional(),
 });
 
 export const festivalFile = z.strictObject({

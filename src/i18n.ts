@@ -50,6 +50,12 @@ export const strings = {
     en: 'No matching places here. Move or zoom out the map.',
   },
   closedToday: { ja: '本日休園', en: 'Closed today' },
+  // The place page's イベント section (CLAUDE.md, "イベント / Events section").
+  events: { ja: 'イベント', en: 'Events' },
+  eventOn: { ja: '開催中', en: 'On now' },
+  eventUpcoming: { ja: '開催予定', en: 'Upcoming' },
+  eventCancelled: { ja: '中止', en: 'Cancelled' },
+  cancelledYear: { ja: '{y}年は中止', en: 'Cancelled in {y}' },
   back: { ja: '一覧に戻る', en: 'Back to list' },
   /** Phones: a place page's ← when it was opened from the アイコン説明 tab. */
   backToLegend: { ja: 'アイコン説明に戻る', en: 'Back to legend' },

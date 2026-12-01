@@ -300,6 +300,38 @@ describe('the build fails on', () => {
     );
   });
 
+  it('a festival edition ID that does not end in its year', () => {
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'test-ume-matsuri-2027',
+          'test-ume-matsuri-next',
+        ),
+      },
+      'the ID must end in its year',
+    );
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'test-ume-matsuri-2027',
+          'test-ume-matsuri-2026',
+        ),
+      },
+      'the ID says 2026 but from is 2027-02-11',
+    );
+  });
+
+  it('but accepts a cancelled edition with no dates', () => {
+    expect(
+      errorsFor({
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          '    from: "2027-02-11"\n    to: "2027-03-22"\n    dates_announced: true',
+          '    dates_announced: false\n    cancelled: true',
+        ),
+      }),
+    ).toEqual([]);
+  });
+
   it('announced dates with no dates', () => {
     fails(
       {
