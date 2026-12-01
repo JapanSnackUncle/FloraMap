@@ -33,11 +33,12 @@ plantings:
     kind: bloom
     species: hanamomo
     windows:
-      - start: "03-3"
-        end: "04-1"
+      - start: "03-2"
+        end: "03-3"
     provisional: true
     window_raw: "3月下旬〜4月上旬"
-    vetted_against: ["https://tabi-mag.jp/ib0225/"]
+    vetted_against: ["https://tabi-mag.jp/ib0225/", "https://www.kogakanko.jp/momo"]
+    editor_notes: "window 03-3〜04-1 → 03-2〜03-3 (R, 2026-12-01): 古河市観光協会 gives 矢口 (most of the park's trees, 「桃まつりの主役」) 3月中旬〜3月下旬; the old 3月下旬〜4月上旬 (tabi-mag) fits 源平, a minor variety. Festival 2027: 3/13〜3/28."
   - id: koga-kubo-park-lotus
     kind: bloom
     species: lotus

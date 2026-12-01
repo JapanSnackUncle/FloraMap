@@ -28,7 +28,8 @@ Started as the import report (2026-11-25, `scripts/import-sheet.py`: 25 places, 
 - [ ] フラワーパーク closures after 2027-03-31 (calendar shows none for April–June yet).
 - [ ] Status sources still to find: 古河桃まつり (`koga-kanko-momo`), 水戸の桜まつり (`mito-kanko-sakura`).
 - [ ] Status sources to check in season: フラワーパーク アジサイ/ヒマワリ/河津桜 posts; 下妻 site didn't load.
-- [ ] 2026 dates not found: 春バラ (フラワーパーク: bloom page only, no event range), フラワリング (ひたち海浜公園), あじさい祭り (北茨城: start 6/13, no end found).
+- [x] フラワリング (ひたち海浜公園) removed as a festival 2026-12-01 (R): a run of spring flowerings, not an event.
+- [ ] 2026 dates not found: 春バラ (フラワーパーク: bloom page only, no event range), あじさい祭り (北茨城: start 6/13, no end found).
 - [ ] 2027 festival dates: none announced yet except 水戸の梅まつり (2/11–3/22). Check from January.
 - [ ] ダイゴライト 2025-26 hours: not found (low priority; the 2026-27 edition has hours).
 - [ ] Illumination-only places (no plantings): kasumigaura-park, kawachi-fureai, kirakuyama. Fine as is; listed for awareness. (hitachi-civic removed 2026-11-28: out of illumination scope.)
