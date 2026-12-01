@@ -25,7 +25,8 @@ If a request is in that list, say so in one line and suggest R open a different 
 - **Never invent values.** No dates, hours, fees, coordinates, or photo credits. If a value is uncertain, leave the field empty and add an item to `reference/staging/import-report.md`.
 - **IDs are permanent.** Never rename an ID that is live. Place IDs must be unique across all prefectures.
 - **Folders must match the file.** `data/places/<prefecture>/<municipality>/` uses romaji slugs; the Japanese name goes inside the file (`municipality: 水戸市`).
-- **Append-only files:** `data/statuses.csv` and `data/closures.csv`. Add rows at the end. Never edit or delete an existing row.
+- **Append-only files:** `data/statuses.csv` and `data/closures.csv`. Add new rows at the end; never edit a row just because the situation changed (add a new row instead). A wrong row (misread, typo) may be fixed or deleted when R asks; git keeps the history.
+- **statuses.csv columns** are defined in `GLOSSARY.md` ("statuses.csv columns"). Every official, admin or user row needs a `date_basis` (`as_of`, `published` or `fetched`); forecast and usual rows leave it empty.
 - **Private fields** (`editor_notes`, `checked_against`, `window_raw`) stay in the files for R. Never copy them into any other field.
 - **Every other field is published** in `places.json`, even ones the app doesn't show yet. Public text such as `note_ja` is for visitors only: source IDs, "checked" dates and notes to R go in `editor_notes`.
 - **X and Instagram rows:** store the post ID, post time and derived level only. `raw_text` stays empty.

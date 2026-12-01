@@ -24,16 +24,31 @@ What words mean **in this project**. Definitions only: the rules that use them a
 | **festival on**       | Today falls between a festival edition's `from` and `to`.                                                                                                                                                                          |
 | **closures**          | A place's regular closed days in its YAML: weekly day off, fixed yearly dates, `dates_closed`, `dates_open`, `periods_open`, with `source_url` and `valid_until`.                                                                  |
 | **one-off closure**   | A single closed day (storm, snow, event) in `closures.csv`. Beats the YAML for that date.                                                                                                                                          |
-| **source**            | A page or account that reports stage, in `sources.yaml`.                                                                                                                                                                           |
+| **source**            | A page or account the watcher checks, in `sources.yaml`. Covers plantings (stage) and, since A1, festivals and illuminations (edition dates).                                                                                       |
 | **status**            | One row in `statuses.csv`: a level for a planting on a date, from a source.                                                                                                                                                        |
+| **report**            | A confirmed status row (`official`, `admin` or `user`): "the last report", "an early report". Not what the source published: that's an *update*.                                                                                  |
 | **status kind**       | Where a status came from: `official` (the venue or city), `admin` (R, or an agent reading a photo), `user` (v2), `forecast` (a prediction for a date), `usual` (derived from the usual window). Not the same as *feature kind*.    |
-| **raw_text**          | The source's exact words for a status. Empty for X and Instagram rows.                                                                                                                                                             |
-| **detail**            | The 分咲き figure or similar (`7分`).                                                                                                                                                                                                  |
 | **ID / slug**         | A readable, permanent, lowercase romaji identifier. Never renamed once live.                                                                                                                                                       |
 | **municipality slug** | The romaji folder name for a municipality (`mito`, `ibaraki-machi`). The Japanese name lives in the file.                                                                                                                          |
 | **geocode precision** | How a place's point was set: `lot` or `block` (GSI geocoder), `manual` (placed by hand by R), `approximate` (neighbourhood only, still to place).                                                                                  |
 | **point note**        | Optional free text saying where the point sits ("entrance", "parking lot"). Field: `point_note`.                                                                                                                                   |
 | **schema_version**    | Version number at the top of every YAML file.                                                                                                                                                                                      |
+
+## statuses.csv columns
+
+In this order. Private columns never reach `places.json`. The rules that use them are in CLAUDE.md (Data rules, statuses.csv).
+
+| Column | Holds | Example | Public? | Required |
+|---|---|---|---|---|
+| **planting_id** | The planting the row is about. | `kodokan-ume` | yes | always |
+| **date** | The day the status describes, ISO, Japan time: the source's "as of" date, else its publish date, else the day the page was read. For a forecast, the day it predicts. | `2027-02-06` | yes | always |
+| **date_basis** | Which of those `date` is: `as_of`, `published` or `fetched`. A record only. | `as_of` | private | on official / admin / user rows; empty on forecast / usual |
+| **level** | The stage, 0–4 (まもなく … シーズン外), for the planting as a whole. | `1` | yes | always |
+| **kind** | Status kind: `official`, `admin`, `user`, `forecast`, `usual`. | `official` | yes | always |
+| **source_id** | The `sources.yaml` ID the row came from. | `kodokan-ume-status` | yes | on official rows |
+| **raw_text** | The source's exact words, copied verbatim (the watcher checks they're on the page). Empty for X and Instagram rows. | `全体として5分咲き程度です` | private | no |
+| **detail** | The 分咲き figure or similar. The app shows it in the status line and reads the % from it for the 咲き始め ring fill (`5分` → half). | `5分` | yes | no |
+| **note** | For R: parts and areas (早咲き/遅咲き, 紅梅/白梅), anything worth knowing about the row. | `早咲きの品種は見頃` | private | no |
 
 ## Stages
 
@@ -105,13 +120,51 @@ What words mean **in this project**. Definitions only: the rules that use them a
 | **official source** | A page run by the venue, municipality, prefecture or their tourism association. |
 | **aggregator** | A third-party listing site (Weathernews, Walkerplus, るるぶ…). For checking our data only. |
 | **checked_against** | Sheet column: aggregator links used to check a value. Private, never shown. |
-| **candidate source** | A source found but not yet approved by R (`checked: candidate`). |
-| **watcher** | The Phase 2 daily script (GitHub Actions) that fetches the sources, reads changed pages with an LLM and proposes status rows and event date changes. |
-| **check window** | When the watcher checks a planting's sources: from `EARLY_REPORT_DAYS` (30) before its season starts until the season ends. Its first day is the start-of-season check. |
+| **vetted** | Source field `yes` / `partly` / `no`: whether R has confirmed by hand that the page carries what the source is listed for (`partly`: some of it). Currently named `checked`; renamed to `vetted` in A8-2 so "check" always means the watcher. |
+| **candidate source** | A source found but not yet approved by R. Not in `sources.yaml` until approved. |
+| **update** | Something new and dated that a source published: a new post, a new 撮影日, changed wording. Only an update can produce a status row; an unchanged page is not one. |
+| **early report** | A report dated before its planting's season starts. Up to `EARLY_REPORT_DAYS` (30) early it opens the season on its date; earlier, it's saved and flagged but unused. |
+| **index source** | `index: true`: the source's URL lists the pages that carry the status. The watcher follows its links one level deep, same site only, to a season page or posts. |
+| **season page** | One page per year under an index source, updated in place (土浦's tulip pages). Only the newest is read. |
+| **post** | One dated item on a news-list index source, one per update (弘道館's `/news/`). Every post newer than the last report is read. |
+| **watcher** | The automated part of the status pipeline only: the Phase 2 script (GitHub Actions, twice a day) that checks the sources, reads changed pages with an LLM and proposes status rows and edition date changes. |
+| **run** | One execution of the watcher: scheduled (~7:00, ~18:00 JST) or started by hand. Goes through the eight stages under *Status pipeline* below, in order; each is its own module in one script. |
+| **finding** | One item in read-pages-llm's answer: what the page says about one planting or event. `subject` (chosen from a list of what the source covers, as plain labels), `quote`, `date` and `date_kind` (`as_of` / `published` / none), `stage_words`, `level`, `from_photo`, `parts`, `unsure`; event findings carry `from`, `to`, `hours`, `announced`, `cancelled`. The answer also gives the page's `newest_update_date`. No findings = changed, but nothing new. |
+| **draft** | A status row or edition change built by make-drafts, not yet validated. Becomes a proposal or a flag. |
+| **check** | What the watcher does to one source on one run: fetch it, compare it with last time, read it if changed. The digest's last-run line counts checks. |
+| **fetch** | Downloading a source page. `fetch: browser` uses a headless browser (Playwright) for pages that build their content with JavaScript (ひたち海浜公園). |
+| **read** | The LLM pulling levels, dates and `raw_text` out of a changed page. |
+| **changed / unchanged** | Whether a page's main text differs from the last run (by its hash in the watcher state). Unchanged pages aren't read, except at the start-of-season check. |
+| **check window** | When the watcher checks a planting's sources: from `EARLY_REPORT_DAYS` (30) before its season starts until the season ends. |
+| **start-of-season check** | On the first run on or after a planting's check window opens, each of its sources is read even if unchanged, to catch a page that's no longer updated. |
+| **last season's page** | A flag: a source whose newest update is from an earlier season (a live page no one updates any more). |
+| **expected start** | For an edition without announced dates: the last edition with dates, one year on. Sets when the watcher starts checking; the app shows the same borrowed dates as an estimate. |
+| **LLM provider** | The model service behind the watcher's one reading interface: Gemini first; a fake provider in tests. |
+| **eval** | A test of the reader on real past posts whose levels R has confirmed, reporting how many it gets right. |
 | **proposal** | A status row or edition date change the watcher drafted. Published only when R merges the watcher PR. |
+| **flag** | Anything in the digest that needs R but isn't a ready proposal: a source problem (404, redirect, empty, blocked, last season's page), a row problem (too early, fails check-data, `raw_text` not found on the page) or a planting problem (stale in season, 3 weeks with no update). Each names its source or planting and the reason; the digest groups flags by place. |
 | **watcher PR** | The single open pull request holding every proposal not yet approved; each run adds to it, merging publishes them. |
-| **date basis** | Where a status's `date` came from: `as_of` (the date the source says it describes), `published` (the post's date) or `fetched` (the day the watcher read it). Private column in statuses.csv. |
-| **morning digest** | The watcher PR's description: proposed rows, flagged places and the last run's counts, rewritten each run. R reads it each morning. |
+| **watcher branch** | The `watcher` git branch behind the watcher PR. After a merge, the next run starts it again from `main`. |
+| **watcher log** | A file in `watcher/` with one line per source per run (fetched, unchanged, changed, failed, proposed). Committed to the watcher branch; kept across seasons. |
+| **watcher state** | `watcher/state.json`: page-text hashes, posts seen, start-of-season checks done. No page snapshots. |
+| **date basis** | Where a status's `date` came from: `as_of` (the date the source says it describes), `published` (the post's date) or `fetched` (the day the page was read, by the watcher or R), in that order of preference. Private column in statuses.csv, on reports only (empty on forecast and usual rows). A record only: the app uses `date` as is. |
+| **morning digest** | The watcher PR's description: proposals, flags and the last run's counts, rewritten each run. R reads it each morning. |
+| **Statuses tab** *(planned)* | A tab in the photo tool for approving, editing, dropping or adding status rows on the watcher branch (A7). |
+
+### Status pipeline
+
+The whole flow from source to published status (plan.md's Phase 2 track A). Each watcher run goes through the eight stages below, in order, as modules of one script; then R reviews the watcher PR (merge as is, or edit in GitHub's editor or the Statuses tab) and merges it, and Cloudflare builds and deploys on the merge. Only stage 4 uses the LLM: it answers what the page says, and code (stages 5–6) writes and checks the rows.
+
+| Stage | What it does |
+|---|---|
+| **1. schedule-checks** | Picks the sources due today (check windows, event cadence, start-of-season check). |
+| **2. fetch-pages** | Downloads each due source; index sources follow links one level. A 404, redirect, empty page or robots.txt block becomes a flag. |
+| **3. compare-pages** | Compares each page's main text with the watcher state. Unchanged pages stop here (a log line), except at the start-of-season check. |
+| **4. read-pages-llm** | The only LLM stage: one call per changed page, returning findings. Never sees our files or IDs. |
+| **5. make-drafts** | Code, no LLM: turns findings into drafts in memory (writes no files): status rows, adding IDs, `kind`, `source_id`, `date_basis`, `detail`, `note`; and edition changes. An `unsure` finding becomes a flag. |
+| **6. validate-drafts** | Code: `raw_text` must appear verbatim on the page, no duplicate rows, not too early, check-data passes. A passing draft becomes a proposal; a failing one, a flag. |
+| **7. assess-plantings** | Code: runs `status.ts` for every planting on today's date, proposals included, and flags those stale while in season or with no update for 3 weeks. Catches pages no one updates, which produce no drafts. |
+| **8. update-pr** | The only stage that writes files: appends proposed status rows to `statuses.csv`, writes proposed edition changes into the festival or illumination YAML, updates the watcher log and state, commits all of it to the watcher branch, and rewrites the digest. |
 
 ## Project and workflow
 
