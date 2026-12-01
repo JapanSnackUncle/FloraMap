@@ -33,14 +33,8 @@ export const EVENT_DAILY_DAYS = 30;
 /** "Weekly": days since the source's last check. */
 export const WEEKLY_DAYS = 7;
 
-export interface WatcherState {
-  /** Per source: the last day it was checked (fetched), for the weekly cadence. */
-  sources: Record<string, { last_checked?: string }>;
-  /** Start-of-season checks done, as "<planting id> <season start>". */
-  start_checks_done: string[];
-}
-
-export const EMPTY_STATE: WatcherState = { sources: {}, start_checks_done: [] };
+import type { WatcherState } from './state.ts';
+export { EMPTY_STATE, type WatcherState } from './state.ts';
 
 export interface Reason {
   /** What made it due, for the dry run and the log. */
@@ -52,7 +46,10 @@ export interface Reason {
 export interface DueSource {
   source: Source;
   reasons: Reason[];
-  /** Plantings whose start-of-season check this run is: read even if unchanged. */
+  /**
+   * Start-of-season checks this run is for, as "<planting id> <season start>" (the keys of
+   * state.start_checks_done): the source is read even if unchanged.
+   */
   startOfSeason: string[];
 }
 
@@ -98,8 +95,9 @@ export function scheduleChecks(docs: DataDocs, state: WatcherState, today: strin
         text: `${id} in season (${md(season.from)}〜${md(season.to)})`,
         cadence: 'every',
       });
-      if (!state.start_checks_done.includes(`${id} ${season.from}`)) {
-        startOfSeason.push(id);
+      const key = `${id} ${season.from}`;
+      if (!state.start_checks_done.includes(key)) {
+        startOfSeason.push(key);
         reasons.push({ text: `${id} start-of-season check`, cadence: 'every' });
       }
     }

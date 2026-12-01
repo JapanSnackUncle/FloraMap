@@ -18,7 +18,7 @@ describe('plantings, on real dates', () => {
     expect(due('2027-01-16').has('kodokan-ume-status')).toBe(false);
     const d = due('2027-01-17').get('kodokan-ume-status')!;
     expect(d.reasons.map((r) => r.text)).toContain('kodokan-ume in season (1/17〜4/9)');
-    expect(d.startOfSeason).toEqual(['kodokan-ume']);
+    expect(d.startOfSeason).toEqual(['kodokan-ume 2027-01-17']);
   });
 
   it('is due every run to the season’s end (4/9), not after', () => {
@@ -34,7 +34,9 @@ describe('plantings, on real dates', () => {
   });
 
   it('a missed day still gets the start-of-season check on the next run', () => {
-    expect(due('2027-01-19').get('kodokan-ume-status')!.startOfSeason).toEqual(['kodokan-ume']);
+    expect(due('2027-01-19').get('kodokan-ume-status')!.startOfSeason).toEqual([
+      'kodokan-ume 2027-01-17',
+    ]);
   });
 });
 

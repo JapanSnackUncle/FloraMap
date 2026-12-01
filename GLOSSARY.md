@@ -147,8 +147,8 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **flag** | Anything in the digest that needs R but isn't a ready proposal: a source problem (404, redirect, empty, blocked, last season's page), a row problem (dated before its season, fails check-data, `raw_text` not found on the page) or a planting problem (stale in season, 3 weeks with no update, no report yet by the usual 咲き始め start). Each names its source or planting and the reason; the digest groups flags by place. |
 | **watcher PR** | The single open pull request holding every proposal not yet approved; each run adds to it, merging publishes them. |
 | **watcher branch** | The `watcher` git branch behind the watcher PR. After a merge, the next run starts it again from `main`. |
-| **watcher log** | A file in `watcher/` with one line per source per run (fetched, unchanged, changed, failed, proposed). Committed to the watcher branch; kept across seasons. |
-| **watcher state** | `watcher/state.json`: page-text hashes, posts seen, start-of-season checks done. No page snapshots. |
+| **watcher log** | `watcher/log.csv`, one line per source per run: run time, source, outcome (changed / unchanged / failed), fetch status, detail, whether it was read, rows proposed. Committed to the watcher branch; kept across seasons. |
+| **watcher state** | `watcher/state.json`: per source the last check date, last status and the hashes of its main text and main images; start-of-season checks done; posts seen. No page snapshots. |
 | **date basis** | Where a status's `date` came from: `as_of` (the date the source says it describes), `published` (the post's date) or `fetched` (the day the page was read, by the watcher or R), in that order of preference. Private column in statuses.csv, on reports only (empty on forecast and usual rows). A record only: the app uses `date` as is. |
 | **morning digest** | The watcher PR's description: proposals, flags and the last run's counts, rewritten each run. R reads it each morning. |
 | **Statuses tab** *(planned)* | A tab in the photo tool for approving, editing, dropping or adding status rows on the watcher branch (A7). |

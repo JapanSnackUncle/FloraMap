@@ -59,6 +59,11 @@ export interface FetchedPage {
   text?: string;
   /** Every link on the page, absolute (index sources follow them: A8-11). */
   links?: { href: string; text: string }[];
+  /**
+   * The images in the main content (same parts as `text`), absolute URLs in page order: a
+   * swapped banner with unchanged text still counts as a change (日立さくらまつり's dates).
+   */
+  images?: string[];
   /** PNG, full page up to SCREENSHOT_MAX_PX tall. */
   screenshot?: Buffer;
   /** Read despite a broken HTTPS certificate: the digest flags it. */
@@ -239,10 +244,16 @@ async function fetchOne(
           return () => (el.style.display = was);
         });
         const main = (root as HTMLElement).innerText ?? '';
+        const inChrome = (el: Element) => !!el.parentElement?.closest(chrome);
+        const images = [...root.querySelectorAll('img')]
+          .filter((img) => !inChrome(img))
+          .map((img) => img.currentSrc || img.src)
+          .filter(Boolean);
         hidden.forEach((restore) => restore());
         return {
           title: document.title,
           main,
+          images,
           body: document.body?.innerText ?? '',
           links: [...document.querySelectorAll('a[href]')].map((a) => ({
             href: (a as HTMLAnchorElement).href,
@@ -278,7 +289,7 @@ async function fetchOne(
     const main = tidy(got.main);
     // A page that puts everything in its header or menus: fall back to all of its text.
     const text = main.length >= MIN_TEXT_CHARS ? main : tidy(got.body);
-    const found = { title: got.title, text, links: got.links };
+    const found = { title: got.title, text, links: got.links, images: got.images };
     const suspect = suspectPage(got.title, text);
     if (suspect)
       return {

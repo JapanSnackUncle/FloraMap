@@ -30,7 +30,7 @@ npm run build-data   # validate and write public/data/places.json
 
 ## Watcher (Phase 2, in progress)
 
-The script that checks the status sources and proposes rows (CLAUDE.md, "Status pipeline"; stages in GLOSSARY.md). So far its first two stages: pick the sources due on a day, and fetch them.
+The script that checks the status sources and proposes rows (CLAUDE.md, "Status pipeline"; stages in GLOSSARY.md). So far its first three stages: pick the sources due on a day, fetch them, and see which changed.
 
 ```
 npm run watch -- --dry-run                    # sources due today, and why
@@ -38,7 +38,10 @@ npm run watch -- --dry-run --date 2027-01-17  # the same for any other day
 npm run watch -- --fetch                      # fetch the sources due today
 npm run watch -- --fetch --all                # fetch every source (checks every URL still works)
 npm run watch -- --fetch --only kodokan-ume-status
+npm run watch -- --run                        # schedule, fetch, compare; write state and log
 ```
+
+`--run` is a whole run so far (stages 1–3): it fetches the due sources, marks each changed, unchanged or failed, and appends one line per source to the log. Locally it writes its state and log to `watcher/out/state.json` and `watcher/out/log.csv`, so trying it never touches the real ones; only `--run --live` (the GitHub Actions run) writes `watcher/state.json` and `watcher/log.csv`. Delete `watcher/out/` to start over.
 
 Fetching renders each page in a headless Chromium (Playwright), as `KisetsuDoki/1.0`, obeying robots.txt and waiting 5 seconds between pages on the same site. One-time setup on a new PC: `npx playwright install chromium` (about 125 MB). Each source ends as ok, redirect, not-found, empty, blocked or error; `--fetch` saves each page's text and screenshot in `watcher/out/<date>/` (git-ignored) so you can see what the watcher saw.
 
