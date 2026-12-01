@@ -2,7 +2,7 @@ schema_version: 1
 species:
   - id: ume
     kind: bloom
-    starting_days: 7
+    starting_days: 21
     name_ja: "梅"
     name_en: "Plum Blossom"
     pin_photo:

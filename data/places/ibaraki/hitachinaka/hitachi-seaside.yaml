@@ -140,13 +140,3 @@ plantings:
     provisional: true
     window_raw: "4月中旬〜下旬"
     official_urls: ["https://hitachikaihin.jp/wp-content/uploads/2025/03/250314_flowering.pdf"]
-  - id: hitachi-seaside-ume
-    kind: bloom
-    species: ume
-    windows:
-      - start: "01-3"
-        end: "03-2"
-    provisional: true
-    window_raw: "1月下旬から3月中旬まで"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/spring.html"]
-    editor_notes: "window from the official flower calendar (checked 2026-11-25): スイセンガーデン周辺"
