@@ -224,8 +224,8 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
   - **Two speeds by distance**: not announced → weekly from 90 days before the expected start (the last edition with dates, one year on), every run from 30 days before; announced → weekly until it ends (catches added hours, fee changes, cancellation); cancelled → not checked. Why: the data only knows announced or not, so R's seven states collapse: completed / tentative / unconfirmed are the > 90 / 90–30 / < 30-day distances, confirmed-notsoon / -soon are one weekly state, postponed is just new dates.
   - **`cancelled: true`** on an edition, shown as 「2027年は中止」 on the place page; no dot, no gold pin, no borrowed dates. Why: a visitor who heard of the event gets an answer instead of silence that looks like missing data. Parked: checking a cancelled edition for reinstatement.
   - To build (with A1's schema changes): `cancelled` on editions, `EARLY_REPORT_DAYS` in status.ts (early-opening seasons, with tests), the place page's 中止 line.
-- [ ] A4. **Sanity checks in `build-data`**: fail (or warn) on a status row dated outside its planting's season, or one that would go backwards. In the build rather than only the watcher, so they also catch rows R types by hand.
-- [ ] A5. **Watcher**: fetch the sources on the cadence from A2/A3 (polite: identifying user agent, robots.txt), detect changes, write the A1 log. Python on a GitHub Actions cron.
+- [x] A4. **Sanity checks in `build-data`**: fail (or warn) on a status row dated outside its planting's season, or one that would go backwards. In the build rather than only the watcher, so they also catch rows R types by hand.
+- [x] A5. **Watcher**: fetch the sources on the cadence from A2/A3 (polite: identifying user agent, robots.txt), detect changes, write the A1 log. Python on a GitHub Actions cron.
 - [x] A6. **Morning digest.** Decided 2026-11-30 (rule in CLAUDE.md: Stack "Watcher"). Triggers and per-entry content are in Operations.
   - **The digest is the watcher PR**, not email or LINE: its description lists the proposed rows and the flagged places (Operations' triggers), rewritten each run. R checks it on GitHub (phone app or web) each morning. Why: the PR already exists for approving rows (A1), so one place to look and nothing new to set up or pay for.
   - **An empty run still leaves a note**: the description ends with the last run's time and counts (checked / changed / failed), e.g. 「11/30 7:02 — 48 checked, nothing changed」. Since the log (A1) is committed to the PR's branch every run, a PR is always open, even on a quiet day. Why: silence can't be told apart from a watcher that stopped running.
@@ -234,14 +234,32 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
   - **Bigger edits: a Statuses tab in the photo tool**, working on the watcher branch: approve, change or drop proposed rows, and add a row for a flagged place (planting picker, level, date, `date_basis`, kind, source), checked against the schema before it's written. Why: hand-editing `statuses.csv` invites wrong IDs and column slips, and the build would only catch them after the push. A tab rather than a second tool: one dev page to start, and it already reads `data/`.
   - **PC only** (R, 2026-11-30); phone-only days use GitHub's editor. A hosted version would need a GitHub login and a token.
   - To do once the tab exists: rename the photo tool to a broader name (folder, `npm run` script, README, CLAUDE.md).
-- [ ] A8: Implementations of A1 - A7
-	- [ ] A8-1: implementation of A1
-	- [ ] A8-2: implementation of A2
-	- [ ] A8-3: implementation of A3
-	- [ ] A8-4: implementation of A4
-	- [ ] A8-5: implementation of A5
-	- [ ] A8-6: implementation of A6
-	- [ ] A8-7: implementation of A7
+- [ ] A8: Implementations of A1 - A7. Planned 2026-12-01. Each step lists Claude's check (C) and R's check (R). Steps 1–16 should be running in production by ~12/31, when the 弘道館 and 偕楽園 plum check windows open; 6, 17 and 18 may slip. Until then R can enter rows by hand once steps 1 and 5 are done.
+  - Decided 2026-12-01: **watcher in TypeScript**, not Python (it reuses `schema.ts` and `status.ts` instead of rewriting the season, cadence and row rules in a second language; one test runner, one npm setup). **Gemini API free tier first** (Japanese and photo reading; inputs may be used for training, fine for public pages). **A backwards row fails check-data; an out-of-season row only warns** (A2 keeps early reports, unused). **A wrong row is fixed or deleted**, since "never backwards" would otherwise keep a misread 見頃 all season; git keeps the history.
+  - Decided without asking: `watcher/state.json` keeps page-text hashes, not snapshots; the watcher never force-pushes, so R's edits on the branch stay; the start-of-season check runs on the first run on or after the window opens, so a missed cron day doesn't skip it.
+  - **Schema and build checks**
+  - [ ] 1. **`date_basis` column** (private) in schema and CSV header. C: build-data tests (row without it fails; not in places.json). R: type a test row in statuses.csv, `npm run check-data`; drop a column, read the error.
+  - [ ] 2. **Sources cover festivals and illuminations** (`festival_ids`, `illumination_ids`), plus `index: true` and `fetch: browser` (ひたち海浜公園). Build cross-checks the IDs. C: tests for unknown IDs. R: check-data on an edited sources.yaml.
+  - [ ] 3. **Source review (data)**: mark index sources (弘道館, フラワーパーク, 笠間; 潮来 → its index URL); propose festival/illumination sources from their `official_urls`, each approved by R (new sources). C: check-data passes; a list of every feature with no source. R: approve the sources, read the no-source list.
+  - [ ] 4. **`EARLY_REPORT_DAYS` (30)** in status.ts: an early confirmed report opens the season on its date. C: real-date tests (kodokan-ume row on 2027-01-09 opens the season; one 39 days early is ignored). R: `npm run dev` with a test row, debug date 1/10.
+  - [ ] 5. **A4 checks in check-data**: backwards row fails; row outside every season warns; too early warns "saved, not used". The build gets a warning level. C: tests. R: type a backwards row (failure), then an early one (warning).
+  - [ ] 6. **`cancelled: true`** on editions: no dot, no gold pin, no borrowed dates, 「2027年は中止」 on the place page. C: tests, debug screenshot. R: a test edition set cancelled on the debug site.
+  - [ ] 7. **PR check workflow**: `npm test` and check-data on every pull request. C: a test PR goes green, a broken row turns it red. R: see both on GitHub.
+  - **Watcher, local dry runs**
+  - [ ] 8. **Cadence**: `npm run watch -- --dry-run --date 2027-01-15` lists the sources due that day and why (A2/A3), built on status.ts. C: real-date tests. R: run it for a few dates, read the list.
+  - [ ] 9. **Polite fetch**: identifying user agent, robots.txt, timeouts, one request per host at a time, main-text extraction, Playwright for `fetch: browser`. Each source reports ok / 404 / redirect / empty / blocked. C: tests on small made-up pages. R: `--fetch`, check every source.
+  - [ ] 10. **Change detection, state and log**: `watcher/state.json` (text hash, posts seen, start-of-season checks done) and the A1 log, one line per source per run. C: tests (same text = unchanged; 404 flagged). R: run twice, read the log.
+  - [ ] 11. **Index sources and start-of-season trigger**: follow links one level deep on the same site to the newest season page or the new posts. C: tests on made-up list pages. R: dry run on 弘道館 `/news/` lists the posts it would read.
+  - **LLM reading**
+  - [ ] 12. **LLM interface, Gemini provider and a fake provider for tests**. Output validated with zod; a row's `raw_text` must appear verbatim in the page, else it's dropped and flagged. C: tests, plus an eval: R confirms levels for ~10 real past posts, Claude reports how many the model gets right. R: create the AI Studio key (local `.env`, git-ignored), run `--read kodokan-ume-status` and compare with the page.
+  - [ ] 13. **Writing proposals**: rows appended without duplicates; edition dates written into the YAML with its formatting kept; last season's page and too-early reports flagged; then check-data, and a failing row is flagged, not proposed. C: tests. R: local run, `git diff`.
+  - **GitHub**
+  - [ ] 14. **Digest**: the PR description (Operations' triggers and entry content, last-run line). C: snapshot tests. R: read the printed digest for a debug date.
+  - [ ] 15. **Rolling PR** on a `watcher` branch, run by hand (Run workflow button). Continues from the branch tip; after a merge the next run starts the branch again from main. Pushes made by Actions don't trigger other workflows, so the watcher runs check-data itself and the digest says so. R's step: turn on "Allow GitHub Actions to create pull requests". C: one run, the PR appears. R: open it on the phone, merge, see the test site update.
+  - [ ] 16. **Cron** (~7:00 and ~18:00 JST), Gemini key as a GitHub secret. C: two scheduled runs in the log. R: next morning, the PR's last-run line.
+  - **Statuses tab (A7)**
+  - [ ] 17. **Statuses tab in the photo tool**: writes only while the watcher branch is checked out; approve, edit or drop proposed rows, add a row (planting picker etc.), schema-checked before writing. C: tests for the write function. R: use it on the branch, push, see the PR update.
+  - [ ] 18. **Rename the photo tool** (R picks the name).
 
 **B. Place page details**
 
