@@ -24,7 +24,20 @@ npm run check-data   # validate data/ only; lists every problem with file and fi
 npm run build-data   # validate and write public/data/places.json
 ```
 
+**Pull requests are checked automatically** (`.github/workflows/check.yml`): `check-data`, the tests, the TypeScript types and lint, each its own step. A red cross on the PR page says which one failed; it doesn't block merging, it means don't merge yet. Pushes made by GitHub Actions (the watcher's) don't trigger it, so the watcher runs `check-data` itself.
+
 `npm run dev` and `npm run build` run the data step first, and `npm run dev` re-runs it whenever a file in `data/` or `photos/` changes. Any data problem stops the build, so bad data never reaches the site. The schema is `src/lib/schema.ts`; fields like `editor_notes` and `vetted_against` are private and never written to the JSON.
+
+## Watcher (Phase 2, in progress)
+
+The script that checks the status sources and proposes rows (CLAUDE.md, "Status pipeline"; stages in GLOSSARY.md). So far only its first stage, which picks the sources due on a day:
+
+```
+npm run watch -- --dry-run                    # sources due today, and why
+npm run watch -- --dry-run --date 2027-01-17  # the same for any other day
+```
+
+A dry run writes nothing. It reads `watcher/state.json` if there is one (each source's last check, start-of-season checks done); without it, every weekly source counts as due and every in-season planting shows its start-of-season check. The cadence rules are in CLAUDE.md ("Check cadence") and the code in `watcher/schedule-checks.ts`.
 
 ## Photo tool
 

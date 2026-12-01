@@ -29,6 +29,8 @@ import {
   type PlaceFile,
   type PublicData,
   type PublicPlace,
+  type Source,
+  type Species,
   type StatusRow,
 } from '../src/lib/schema.ts';
 import { ILLUMINATION_SPECIES, isSpeciesPhotoName } from '../src/lib/photos.ts';
@@ -66,11 +68,23 @@ const STATUS_COLUMNS = [
 ];
 const CLOSURE_COLUMNS = ['place_id', 'date', 'reason', 'source'];
 
+export interface DataDocs {
+  species: Species[];
+  sources: Source[];
+  places: PlaceFile[];
+  festivals: FestivalFile[];
+}
+
 export interface BuildResult {
   data: PublicData | null;
   errors: string[];
   /** Problems that don't fail the build (a status row outside every season). */
   warnings: string[];
+  /**
+   * The validated files, private fields included (sources' `index` and `fetch`): what the
+   * watcher schedules from. Null when there are errors.
+   */
+  docs: DataDocs | null;
   /** Pin squares to make from photos/species/ (see pin-photos.ts). */
   pinJobs: PhotoJob[];
   /** Place photo strips to make from photos/places/ (every photo of every place). */
@@ -491,7 +505,7 @@ export function buildData(
   }
 
   if (errors.length || !speciesDoc || !sourcesDoc)
-    return { data: null, errors, warnings, pinJobs: [], headerJobs: [] };
+    return { data: null, errors, warnings, docs: null, pinJobs: [], headerJobs: [] };
 
   // ---------- assemble the public JSON
 
@@ -543,7 +557,13 @@ export function buildData(
   // stripPrivate removes schema_version everywhere; put the top-level one back.
   data.schema_version = SCHEMA_VERSION;
 
-  return { data, errors, warnings, pinJobs: [...pinJobs.values()], headerJobs };
+  const docs: DataDocs = {
+    species: speciesDoc.species,
+    sources: sourcesDoc.sources,
+    places: places.map((p) => p.doc),
+    festivals: festivals.map((f) => f.doc),
+  };
+  return { data, errors, warnings, docs, pinJobs: [...pinJobs.values()], headerJobs };
 }
 
 // ---------- helpers
