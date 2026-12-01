@@ -8,6 +8,21 @@ export const strings = {
   /** Screen readers: the unread dot on the news button. */
   newsUnread: { ja: '新着あり', en: 'new posts' },
   backToMap: { ja: '地図に戻る', en: 'Back to map' },
+  /** The logo's spoken label: it links to the front page. */
+  home: { ja: 'トップページ', en: 'Home' },
+  /** Front page (placeholder wording: R rewrites it). Its tab title says what the site is. */
+  frontTitle: {
+    ja: '季節どき｜茨城の花・紅葉・イルミネーション 見頃マップ',
+    en: 'Season Doki | Flowers, autumn leaves and illuminations in Ibaraki',
+  },
+  frontIntro: {
+    ja: '茨城の花・紅葉・イルミネーションの“いま”がわかる地図です。',
+    en: 'A map of what is blooming, turning and lit up in Ibaraki right now.',
+  },
+  openMap: { ja: '地図で見る', en: 'Open the map' },
+  peakNow: { ja: 'いま見頃', en: 'At peak now' },
+  comingSoon: { ja: '準備中', en: 'Coming soon' },
+  allNews: { ja: 'お知らせ一覧', en: 'All news' },
   newsComingSoon: { ja: 'お知らせは準備中です。', en: 'News is coming soon.' },
   switchLang: { ja: 'English', en: '日本語' },
   /** Phones: the language button's text, short so the chip row fits 375 px (its spoken label

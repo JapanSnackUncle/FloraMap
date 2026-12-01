@@ -167,7 +167,7 @@ body,
   display: contents;
 }
 
-/* ---------- app name, logo, news entry (CLAUDE.md, "App name, logo and news entry") */
+/* ---------- app name, logo, news entry (CLAUDE.md, "Pages, app name, logo and news") */
 
 /* Cut down to the name's letters (季節どきSeasonDoki): add a letter to the name, re-cut the font. */
 @font-face {
@@ -177,18 +177,23 @@ body,
   src: url('./assets/fonts/zen-maru-gothic-700-name.woff2') format('woff2');
 }
 
-/* Desktop: logo and name at the bar's left end. */
+/* Logo and name at the bar's left end, linking to the front page. */
 .app-name {
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0 0.6rem 0 0;
   font-family: 'Zen Maru Gothic', sans-serif;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.06em;
   white-space: nowrap;
+}
+
+.app-name a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .app-logo {
@@ -1425,13 +1430,13 @@ body,
   display: none !important;
 }
 
-/* ---------- news page (placeholder: layout still to design) */
+/* ---------- front and news pages (placeholders: layouts still to design) */
 
-.news-bar .lang-toggle {
+.site-bar .lang-toggle {
   margin-left: auto;
 }
 
-.news-main {
+.site-main {
   max-width: 40rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
@@ -1439,12 +1444,41 @@ body,
   line-height: 1.7;
 }
 
-.news-back {
+.site-back,
+.site-link {
   color: var(--accent);
   font-weight: 700;
   text-decoration: none;
 }
 
-.news-back:hover {
+.site-back:hover,
+.site-link:hover {
   text-decoration: underline;
+}
+
+.front-intro {
+  font-size: 19px;
+}
+
+/* Large on purpose: the front page's main way on to the map. */
+.front-map-button {
+  display: block;
+  margin: 1.5rem 0 2rem;
+  padding: 0.9rem 1rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: var(--shadow-float);
+}
+
+.front-map-button:hover {
+  filter: brightness(1.08);
+}
+
+.placeholder {
+  color: var(--mute);
 }

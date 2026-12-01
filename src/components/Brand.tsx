@@ -1,18 +1,36 @@
 import { t, type Lang } from '../i18n';
-import { NEWS_URL, siteUrl } from '../config';
+import { HOME_URL, NEWS_URL, siteUrl } from '../config';
 
-// The app's name, logo and the way into the news page (CLAUDE.md, "App name, logo and news
-// entry").
+// The app's name, logo and the way into the news page (CLAUDE.md, "Pages, app name, logo and
+// news"). The logo links to the front page on every page.
 
 const LOGO_SRC = siteUrl('/logo/logo-128.webp');
 
-/** Desktop: logo and name at the bar's left end (not a link). */
+/** Logo and name at the bar's left end (desktop map, front and news pages), linking home. */
 export function AppName({ lang }: { lang: Lang }) {
   return (
     <h1 className="app-name">
-      <img className="app-logo" src={LOGO_SRC} alt="" />
-      <span className="app-name-text">{t('appTitle', lang)}</span>
+      <a href={HOME_URL}>
+        <img className="app-logo" src={LOGO_SRC} alt="" />
+        <span className="app-name-text">{t('appTitle', lang)}</span>
+      </a>
     </h1>
+  );
+}
+
+/** The bar of the front and news pages: logo and name, then the language button. */
+export function SiteHeader({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  return (
+    <header className="filter-bar site-bar">
+      <AppName lang={lang} />
+      <button
+        type="button"
+        className="chip lang-toggle"
+        onClick={() => setLang(lang === 'ja' ? 'en' : 'ja')}
+      >
+        {t('switchLang', lang)}
+      </button>
+    </header>
   );
 }
 
@@ -35,10 +53,11 @@ export function NewsLink({ lang, unread }: { lang: Lang; unread: boolean }) {
   );
 }
 
-/** Phones: the round logo button at the left of the chip row; it opens the news page. */
+/** Phones (map): the round logo button at the left of the chip row; it opens the front page,
+    which shows the news headlines, hence the unread dot. */
 export function LogoButton({ lang, unread }: { lang: Lang; unread: boolean }) {
   return (
-    <a className="logo-button" href={NEWS_URL} aria-label={t('news', lang)}>
+    <a className="logo-button" href={HOME_URL} aria-label={t('home', lang)}>
       <img src={LOGO_SRC} alt="" />
       {unread && <UnreadDot lang={lang} />}
     </a>
