@@ -4,7 +4,7 @@ species:
     kind: bloom
     starting_days: 7
     name_ja: "梅"
-    name_en: "Plum"
+    name_en: "Plum Blossom"
     pin_photo:
       file: "ume.jpg"
       credit: "いばらき観光キャンペーン推進協議会"
@@ -23,7 +23,7 @@ species:
     kind: bloom
     starting_days: 7
     name_ja: "ハナモモ"
-    name_en: "Flowering Peach"
+    name_en: "Peach Blossom"
     pin_photo:
       file: "hanamomo.jpg"
       credit: "写真AC"
@@ -33,7 +33,7 @@ species:
     kind: bloom
     starting_days: 7
     name_ja: "菜の花"
-    name_en: "Rapeseed"
+    name_en: "Canola Flower"
     pin_photo:
       file: "nanohana.jpg"
       credit: "いばらき観光キャンペーン推進協議会"
@@ -190,7 +190,7 @@ species:
     kind: bloom
     starting_days: 7
     name_ja: "ハマナス"
-    name_en: "Beach rose"
+    name_en: "Beach Rose"
     pin_photo:
       file: "hamanasu.jpg"
       credit: "写真AC"
