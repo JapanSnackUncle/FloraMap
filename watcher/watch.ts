@@ -25,7 +25,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildData } from '../scripts/build-data.ts';
+import { buildData, DATA_DIR } from '../scripts/build-data.ts';
 import { todayJst } from '../src/lib/dates.ts';
 import { comparePages, READABLE, type PageCheck } from './compare-pages.ts';
 import { fetchPages, HOST_GAP_MS, type FetchedPage } from './fetch-pages.ts';
@@ -46,7 +46,10 @@ import {
   type LlmProvider,
   type PageReading,
 } from './read-pages-llm.ts';
+import { describeDraft, makeDrafts } from './make-drafts.ts';
 import { readChanged, settleReads } from './read-stage.ts';
+import { validateDrafts, type Proposal } from './validate-drafts.ts';
+import { appendRows, writeEdition } from './write-proposals.ts';
 import { scheduleChecks } from './schedule-checks.ts';
 import { loadState, saveState } from './state.ts';
 
@@ -196,8 +199,18 @@ ${countText([...pages, ...followed].map((p) => p.status))}. Pages: ${join(OUT, t
     const logged = checks.map((c) => settled.checks.get(c) ?? c);
     flags.push(...settled.flags);
 
+    // Stages 5–6: findings -> drafts -> proposals, written into data/ (locally too: review with
+    // git diff, undo with git restore; see README).
+    const drafted = makeDrafts(results, today);
+    const checked = validateDrafts(drafted.drafts, DATA_DIR, docs, today);
+    flags.push(...drafted.flags, ...checked.flags);
+    writeProposals(checked.proposals);
+    const proposed = new Map<string, number>();
+    for (const p of checked.proposals)
+      proposed.set(p.draft.sourceId, (proposed.get(p.draft.sourceId) ?? 0) + 1);
+
     saveState(stateFile, settled.state);
-    const lines = logLines(runAt, logged);
+    const lines = logLines(runAt, logged, proposed);
     appendLog(logFile, lines);
     for (const l of lines) console.log(l);
     for (const r of results)
@@ -205,15 +218,19 @@ ${countText([...pages, ...followed].map((p) => p.status))}. Pages: ${join(OUT, t
         console.log(
           `FINDING ${r.check.id}${r.check.page ? ` ${r.check.page}` : ''}: ${describeFinding(f)}`,
         );
+    for (const p of checked.proposals)
+      console.log(`PROPOSED ${p.draft.sourceId} -> ${p.file}: ${describeDraft(p.draft)}`);
     for (const f of flags) console.log(`FLAG ${f.source_id}: ${f.text}`);
     const read = results.filter((r) => r.reading.read).length;
     const findings = results.reduce((n, r) => n + r.reading.findings.length, 0);
     console.log(
       `
-${countText(logged.map((c) => c.outcome))}; ${read} of ${toRead} read, ${findings} findings; ${flags.length} flagged.` +
+${countText(logged.map((c) => c.outcome))}; ${read} of ${toRead} read, ${findings} findings; ` +
+        `${checked.proposals.length} proposed; ${flags.length} flagged.` +
         `
 State: ${stateFile}
-Log: ${logFile}`,
+Log: ${logFile}` +
+        (checked.proposals.length ? '\nProposals written into data/: review with git diff.' : ''),
     );
   }
 }
@@ -292,8 +309,31 @@ async function readOne(id: string, url: string | undefined) {
     if (r.newestUpdateDate) console.log(`  newest update on the page: ${r.newestUpdateDate}`);
     for (const f of r.findings) console.log(`  ${describeFinding(f)}`);
     for (const f of r.flags) console.log(`  FLAG: ${f.text}`);
+    // What a run would propose from this page (checked like a run, nothing written).
+    const check = {
+      id,
+      outcome: 'changed',
+      status: p.status,
+      firstSeen: false,
+      read: true,
+    } as const;
+    const drafted = makeDrafts([{ check, page: p, reading: r }], today);
+    const checked = validateDrafts(drafted.drafts, DATA_DIR, docs!, today);
+    for (const x of checked.proposals)
+      console.log(`  WOULD PROPOSE -> ${x.file}: ${describeDraft(x.draft)}`);
+    for (const f of [...drafted.flags, ...checked.flags]) console.log(`  FLAG: ${f.text}`);
     console.log();
   }
+}
+
+/** Stage 8's file part: the proposals into data/ (statuses.csv rows appended, YAML editions). */
+function writeProposals(proposals: Proposal[]) {
+  appendRows(
+    DATA_DIR,
+    proposals.flatMap((p) => (p.draft.type === 'row' ? [p.draft.row] : [])),
+  );
+  for (const p of proposals)
+    if (p.draft.type === 'edition') writeEdition(DATA_DIR, p.file, p.draft);
 }
 
 function countText(values: string[]): string {

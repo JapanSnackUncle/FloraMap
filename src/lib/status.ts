@@ -182,11 +182,17 @@ export function usualLevel(
   return OUT_OF_SEASON;
 }
 
-/** 咲き始め fill from a 分咲き figure ("3分" -> 30); half when there's no figure. */
+/**
+ * 咲き始め fill from a 分咲き figure ("3分" -> 30) or a share of the planting ("107本開花（約20%）",
+ * "開花率 約30%" -> 20, 30: the watcher's detail for tree counts); half when there's neither.
+ */
 export function bloomPct(detail: string | undefined): number {
-  const m = detail?.match(/(\d+(?:\.\d+)?)\s*分/);
-  if (!m) return DEFAULT_STARTING_PCT;
-  return Math.min(69, Math.max(5, Math.round(+m[1]! * 10)));
+  const s = detail?.normalize('NFKC');
+  const bu = s?.match(/(\d+(?:\.\d+)?)\s*分/);
+  const pct = s?.match(/(\d+(?:\.\d+)?)\s*%/);
+  const value = bu ? +bu[1]! * 10 : pct ? +pct[1]! : undefined;
+  if (value === undefined) return DEFAULT_STARTING_PCT;
+  return Math.min(69, Math.max(5, Math.round(value)));
 }
 
 /**

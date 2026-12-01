@@ -156,12 +156,17 @@ describe('readPage', () => {
     expect(r.findings[1]!.flags).toEqual(['unsure: stage only in a photo']);
   });
 
+  it('treats a date kind with no date as undated, keeping the finding', async () => {
+    const r = await read({ findings: [ume({ date: undefined, date_kind: 'published' })] });
+    expect(r.flags).toEqual([]);
+    expect(r.findings[0]!.date_kind).toBe('none');
+  });
+
   it('drops findings with bad fields', async () => {
     const cases: [object, string][] = [
       [ume({ date: '2027-02-30' }), "isn't a YYYY-MM-DD date"],
       [ume({ level: undefined }), 'no level'],
       [ume({ from: '2027-02-11' }), 'event fields on a planting'],
-      [ume({ date: undefined }), 'date_kind as_of without a date'],
       [
         { subject: FEST, evidence: [{ where: 'image', quote: 'x' }], date_kind: 'none', level: 2 },
         'a level on an event',
@@ -237,7 +242,9 @@ describe('a share of the planting in bloom', () => {
     const planting = { treeTotal: 500 };
     expect(shareOf({ share_pct: 30, trees_open: 55 }, planting)).toBe(30);
     expect(shareOf({ trees_open: 55, trees_total: 100 }, planting)).toBe(55);
-    expect(shareOf({ trees_open: 107 }, planting)).toBe(21);
+    expect(shareOf({ trees_open: 107 }, planting)).toBe(20); // 21.4%, rounded to 5
+    expect(shareOf({ trees_open: 88 }, planting)).toBe(20); // 17.6%: 咲き始め, like the 約20% shown
+    expect(shareOf({ share_pct: 33 }, planting)).toBe(33); // the page's own %, as given
     expect(shareOf({ trees_open: 55 }, {})).toBe('no total');
     expect(shareOf({}, planting)).toBeUndefined();
   });
@@ -245,15 +252,15 @@ describe('a share of the planting in bloom', () => {
   it('sets the level from the share; the words win only at 見頃 or later', async () => {
     const counts = (over: object) =>
       ume({ evidence: [{ where: 'text', quote: '3分咲き' }], level: 0, ...over });
-    // 弘道館 2026-01-20: 55 of 500 trees (11%), words give nothing: 開花前.
+    // 弘道館 2026-01-20: 55 of 500 trees (11%, shown as 約10%), words give nothing: 開花前.
     let f = (await read({ findings: [counts({ trees_open: 55 })] })).findings[0]!;
-    expect([f.level, f.sharePct, f.wordsLevel]).toEqual([0, 11, 0]);
+    expect([f.level, f.sharePct, f.wordsLevel]).toEqual([0, 10, 0]);
     // ...even when the model calls a plain 「開花しています」 level 1 (the first Flash-Lite eval).
     f = (await read({ findings: [counts({ trees_open: 55, level: 1 })] })).findings[0]!;
     expect([f.level, f.wordsLevel]).toEqual([0, 1]);
-    // 1/30: 107 of 500 (21%): 咲き始め.
+    // 1/30: 107 of 500 (21%, shown as 約20%): 咲き始め.
     f = (await read({ findings: [counts({ trees_open: 107 })] })).findings[0]!;
-    expect([f.level, f.sharePct]).toEqual([1, 21]);
+    expect([f.level, f.sharePct]).toEqual([1, 20]);
     // 「見頃」 at 60% wins over the share; past-peak words beat a high share.
     f = (await read({ findings: [counts({ share_pct: 60, level: 2 })] })).findings[0]!;
     expect(f.level).toBe(2);

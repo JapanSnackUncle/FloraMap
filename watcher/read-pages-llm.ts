@@ -272,10 +272,14 @@ export function levelWithShare(wordsLevel: number | undefined, pct: number): num
   return wordsLevel !== undefined && wordsLevel >= 2 ? Math.max(wordsLevel, share) : share;
 }
 
+/** A share worked out from a count is rounded to this (R, 2026-12-01): 「約20%」, not 「約21%」. */
+export const COMPUTED_SHARE_STEP = 5;
+
 /**
- * The share a finding gives, rounded: the page's own % first, else trees open over the page's total
- * or the planting's. 'no total' when there's a count but nothing to divide by; undefined when the
- * page gives neither.
+ * The share a finding gives: the page's own % first (as given, to the whole %), else trees open
+ * over the page's total or the planting's, rounded to COMPUTED_SHARE_STEP. The level and `detail`
+ * both use this one number, so a page never shows 「約20%」 next to 開花前. 'no total' when there's a
+ * count but nothing to divide by; undefined when the page gives neither.
  */
 export function shareOf(
   f: Pick<Finding, 'share_pct' | 'trees_open' | 'trees_total'>,
@@ -285,7 +289,8 @@ export function shareOf(
   if (f.trees_open === undefined) return undefined;
   const total = f.trees_total ?? s.treeTotal;
   if (!total) return 'no total';
-  return Math.min(100, Math.round((f.trees_open / total) * 100));
+  const pct = (f.trees_open / total) * 100;
+  return Math.min(100, Math.round(pct / COMPUTED_SHARE_STEP) * COMPUTED_SHARE_STEP);
 }
 
 export interface PageReading {
@@ -343,7 +348,11 @@ export function checkAnswer(
   const text = squash(page.text ?? '');
   const seen = new Set<string>();
 
-  for (const f of answer.findings) {
+  for (const found of answer.findings) {
+    // A date kind with no date (筑波山's post: "published", no date) is just undated: the
+    // finding's values still count, and a row is dated by the day the page was read.
+    const f: Finding =
+      found.date_kind !== 'none' && !found.date ? { ...found, date_kind: 'none' } : found;
     const subject = subjects.find((s) => s.label === f.subject)!;
     const name = subject.label;
     if (seen.has(name)) {
@@ -394,7 +403,6 @@ function badFields(f: Finding, s: Subject): string | null {
   const dates = [f.date, f.from, f.to, ...(f.hours ?? []).flatMap((h) => [h.from, h.to])];
   const notDate = dates.find((d) => d !== undefined && !isDate(d));
   if (notDate !== undefined) return `"${notDate}" isn't a YYYY-MM-DD date`;
-  if (f.date_kind !== 'none' && !f.date) return `date_kind ${f.date_kind} without a date`;
   if (s.scale === 'event') {
     if (f.level !== undefined) return 'a level on an event';
     if (f.share_pct !== undefined || f.trees_open !== undefined || f.trees_total !== undefined)

@@ -55,7 +55,7 @@ export const OUT_FILE = join(ROOT, 'public', 'data', 'places.json');
 export const PIN_OUT_DIR = join(ROOT, 'public', 'photos', 'pins');
 export const HEADER_OUT_DIR = join(ROOT, 'public', 'photos', 'places');
 
-const STATUS_COLUMNS = [
+export const STATUS_COLUMNS = [
   'planting_id',
   'date',
   'date_basis',

@@ -161,9 +161,9 @@ The whole flow from source to published status (plan.md's Phase 2 track A). Each
 | **3. compare-pages** | Compares each page's main text with the watcher state. Unchanged pages stop here (a log line). |
 | **4. read-pages-llm** | The only LLM stage: one call per changed page, returning findings. Never sees our files or IDs. |
 | **5. make-drafts** | Code, no LLM: turns findings into drafts in memory (writes no files): status rows, adding IDs, `kind`, `source_id`, `date_basis`, `detail`, `note`; and edition changes. An `unsure` finding becomes a flag. |
-| **6. validate-drafts** | Code: `raw_text` must appear verbatim on the page, no duplicate rows, not dated before its season, check-data passes. A passing draft becomes a proposal; a failing one, a flag. |
+| **6. validate-drafts** | Code: a draft already in data/ is dropped; one at a level data/ already has otherwise for that day and source, or that fails check-data (tried on a scratch copy), becomes a flag; one dated outside its planting's seasons is proposed and flagged (saved, not used). Edition changes get date checks (曜日 in the text quotes, past or copied dates, a big shift from last year, no overlap with the plantings' windows): flags, still proposed. |
 | **7. assess-plantings** | Code: runs `status.ts` for every planting on today's date, proposals included, and flags those whose shown status is an estimate between their usual 咲き始め start and the end of their usual window. Catches pages no one updates, which produce no drafts. |
-| **8. update-pr** | The only stage that writes files: appends proposed status rows to `statuses.csv`, writes proposed edition changes into the festival or illumination YAML, updates the watcher log and state, commits all of it to the watcher branch, and rewrites the digest. |
+| **8. update-pr** | The only stage that writes files (its file part, `write-proposals.ts`, also runs in a local `--run`, into the working copy of data/): appends proposed status rows to `statuses.csv`, writes proposed edition changes into the festival or illumination YAML, updates the watcher log and state, commits all of it to the watcher branch, and rewrites the digest. |
 
 ## Project and workflow
 

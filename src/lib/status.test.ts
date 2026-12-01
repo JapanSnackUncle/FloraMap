@@ -215,6 +215,16 @@ describe('reports', () => {
     });
   });
 
+  it('fills by a share of the planting in bloom (the watcher detail for tree counts)', () => {
+    const fill = (detail: string) =>
+      state(planting({ statuses: [{ date: '2027-02-20', level: 1, detail }] }), '2027-02-21')
+        .bloomPct;
+    expect(fill('107本開花（約20%）')).toBe(20);
+    expect(fill('開花率 約35%')).toBe(35);
+    expect(fill('開花率 約３５％')).toBe(35); // full-width
+    expect(fill('5分咲き')).toBe(50);
+  });
+
   it('fills half when there is no 分咲き figure', () => {
     const s = state(planting({ statuses: [{ date: '2027-02-20', level: 1 }] }), '2027-02-21');
     expect(s.bloomPct).toBe(50);
