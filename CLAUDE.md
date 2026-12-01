@@ -178,12 +178,15 @@ GLOSSARY.md                   # project terms
 - **Desktop:** the legend grows out of the button: one rounded card over the map, the rows on top and the アイコン説明 button (where it sat while closed) on its bottom edge; the list stays. **Open when the page loads.** It stays open while you click pins, pan or change filters, and updates as rows come and go. No ×: the button or Esc close it (Esc closes the card before clearing a selection). No history entry, no address.
 - No popup on first visit.
 
-**App name, logo and news entry:**
+**Pages, app name, logo and news:**
 
-- **Name:** 季節どき / Season Doki, in Zen Maru Gothic Bold (700) with 0.06em letter spacing; the font is self-hosted and cut down to the name's letters. The tab title is the name alone.
+- **Pages:** front page `/`, map `/map/`, news `/news/`. A root address carrying `?place=` or a map view (`#zoom/lat/lng`) forwards to `/map/` with them, so old links keep working. The installed app (PWA) opens on `/map/`.
+- **Front page** (placeholder; content still to design): a one-line description, a large 「地図で見る」 button to `/map/`, いま見頃, and お知らせ headlines linking to `/news/`. Its tab title and search description say what the site is (placeholder wording for now). The map and news pages keep the name alone.
+- **Name:** 季節どき / Season Doki, in Zen Maru Gothic Bold (700) with 0.06em letter spacing; the font is self-hosted and cut down to the name's letters.
 - **Logo:** the ensō, one source file (`src/assets/logo.svg`), with rasterised copies in `public/`.
-- **Desktop bar:** logo and name at the left (not a link); an お知らせ / News button left of the language button.
-- **Phones:** no name. A round logo button at chip height at the left of the chip row, spoken label お知らせ; hidden with the chips while a place page is open.
+- **Logo link:** on every page the logo (desktop: logo and name) links to the front page.
+- **Desktop bar (map):** logo and name at the left; an お知らせ / News button left of the language button.
+- **Phones (map):** no name. A round logo button at chip height at the left of the chip row, spoken label トップページ / Home; hidden with the chips while a place page is open.
 - **Unread dot:** red, on the お知らせ button or the phone logo button, when the newest post is newer than the last time this browser opened the news page. On a first visit, only if a post is under 30 days old.
 - **News page** (`/news/`, its own page; one post per `?post=<id>`): the newest post in full (date, required title, text, uncropped photos with credit, 地図で見る links to `?place=<id>`), then a date + title list; `important: true` turns a headline red. Hand-written posts only, one file per post in `data/announcements/`. A post shows from its date (Japan time; the debug date applies). English falls back to Japanese. Layout details still to design.
 
@@ -212,7 +215,7 @@ GLOSSARY.md                   # project terms
 
 **Language:** the app starts in the language the visitor last chose with the toggle (saved in the browser), else Japanese when the device's first language is Japanese, else English (`initialLang` in `src/i18n.ts`). Not in the address: a shared link opens in the reader's language. `<html lang>` and the tab title follow the current language.
 
-**Debug mode:** keep the prototype's date override in dev builds (date picker, ±1/±7 days, season presets, season offset, simulated scraper outage). It's how R checks behaviour across the year. Don't ship it enabled in production. The GitHub Pages test site also has a debug copy at `/debug/` (`VITE_DEBUG=true`); production builds never set that flag.
+**Debug mode:** keep the prototype's date override in dev builds (date picker, ±1/±7 days, season presets, season offset, simulated scraper outage). It's how R checks behaviour across the year. Don't ship it enabled in production. The GitHub Pages test site also has a debug copy at `/debug/` (map at `/debug/map/`; `VITE_DEBUG=true`); production builds never set that flag.
 
 ## Source and legal rules (do not break these)
 
