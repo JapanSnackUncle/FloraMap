@@ -20,11 +20,11 @@ import {
   thirdEnd,
   thirdStart,
   weekdayOf,
-} from './dates';
+} from './dates.ts'; // with the extension: build-data.ts (plain Node) imports this file too
 
 // ---------- constants (CLAUDE.md)
 
-/** まもなく shows only this many days before a planting starts opening (or an illumination starts). */
+/** Level 0 (開花前 / 青葉) shows only this many days before a planting starts opening; まもなく this many before an illumination starts. */
 export const LEAD = 14;
 /** 咲き始め days before the usual window when a planting's species doesn't say (species.yaml starting_days). */
 export const DEFAULT_STARTING_DAYS = 7;
@@ -39,7 +39,7 @@ export const FRESHNESS: Record<0 | 1 | 2 | 3, { fresh: number; aging: number }> 
 export const NO_RECENT_INFO_DAYS = 21;
 /** Statuses older than this never count. */
 export const MAX_STATUS_AGE = 60;
-/** A season runs from the まもなく period before the usual window to this many days after it ("the following month"). */
+/** A season runs from the 開花前 period before the usual window to this many days after it ("the following month"). */
 export const SEASON_TAIL_DAYS = 30;
 /** Usual-window fallback: 見頃過ぎ for the first third of a month after the window. */
 export const USUAL_PAST_PEAK_DAYS = 10;
@@ -62,7 +62,7 @@ const ESTIMATE_KINDS = new Set(['forecast', 'usual']);
 
 export const STAGE_LABELS = {
   bloom: [
-    { ja: 'まもなく', en: 'Soon' },
+    { ja: '開花前', en: 'Before Bloom' }, // a state, not a promise (まもなく read as "見頃 soon")
     { ja: '咲き始め', en: 'Starting to Bloom' },
     { ja: '見頃', en: 'Peak' },
     { ja: '見頃過ぎ', en: 'Past Peak' },
@@ -127,7 +127,10 @@ export interface PlantingState {
 }
 
 /** Usual windows as dates, for the years around `today`, sorted by start. */
-export function windowInstances(planting: PublicPlanting, today: string): WindowInstance[] {
+export function windowInstances(
+  planting: Pick<PublicPlanting, 'windows'>,
+  today: string,
+): WindowInstance[] {
   const y = +today.slice(0, 4);
   const out: WindowInstance[] = [];
   for (const w of planting.windows ?? []) {
@@ -141,14 +144,32 @@ export function windowInstances(planting: PublicPlanting, today: string): Window
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/** The usual window is the typical 見頃 period; 咲き始め runs for `startingDays` before it, まもなく for LEAD before that. */
+/** The usual window is the typical 見頃 period; 咲き始め runs for `startingDays` before it, 開花前 for LEAD before that. */
 export function seasonOf(w: WindowInstance, startingDays = DEFAULT_STARTING_DAYS) {
   return { from: addDays(w.start, -(startingDays + LEAD)), to: addDays(w.end, SEASON_TAIL_DAYS) };
 }
 
 /**
+ * The usual window whose season contains `date` (the later one if two overlap), or none.
+ * The one definition of "which season": plantingState uses it for today, check-data for each
+ * status row's date.
+ */
+export function windowForDate(
+  planting: Pick<PublicPlanting, 'windows'>,
+  date: string,
+  startingDays = DEFAULT_STARTING_DAYS,
+): WindowInstance | undefined {
+  return windowInstances(planting, date)
+    .filter((w) => {
+      const s = seasonOf(w, startingDays);
+      return s.from <= date && date <= s.to;
+    })
+    .at(-1);
+}
+
+/**
  * Level from the usual window alone. Precedence: within `startingDays` before the window = 咲き始め,
- * LEAD days before that = まもなく, inside = 見頃, first third of a month after = 見頃過ぎ, else シーズン外.
+ * LEAD days before that = 開花前, inside = 見頃, first third of a month after = 見頃過ぎ, else シーズン外.
  */
 export function usualLevel(
   w: WindowInstance,
@@ -178,6 +199,8 @@ export function bloomPct(detail: string | undefined): number {
  *  2. Latest confirmed report this season (official/admin/user, ≤ 60 days old):
  *     fresh or aging -> that level, full ring.
  *     stale -> a forecast dated after the report, else the report's level; thin ring.
+ *       After the usual window, a stale 見頃 or 見頃過ぎ follows the usual window down
+ *       (見頃過ぎ, then シーズン外).
  *     21+ days old -> also flagged "no recent info".
  *     Never lower than the highest confirmed level this season.
  *  3. No confirmed report this season -> latest forecast this season, else the usual window; thin ring.
@@ -196,11 +219,7 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     nextWindow: next,
   };
   const startingDays = planting.starting_days ?? DEFAULT_STARTING_DAYS;
-  const current = instances.filter((w) => {
-    const s = seasonOf(w, startingDays);
-    return s.from <= today && today <= s.to;
-  });
-  const window = current.at(-1);
+  const window = windowForDate(planting, today, startingDays);
 
   if (!window) {
     return {
@@ -215,8 +234,19 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     };
   }
 
+  // Past the window's 見頃過ぎ days but still in its season's tail: the same シーズン外 as
+  // outside the season, pointing at the next window (次回 text, page order).
+  const windowOver = (why: string): PlantingState => ({
+    ...base,
+    level: OUT_OF_SEASON,
+    confirmed: false,
+    basis: 'off-season',
+    window: next,
+    why: `${why}; next starts ${next?.start ?? 'never'}`,
+  });
+
   const season = seasonOf(window, startingDays);
-  const inSeason = (s: PublicStatus) =>
+  const inSeason =(s: PublicStatus) =>
     s.date >= season.from && s.date <= today && daysBetween(s.date, today) <= MAX_STATUS_AGE;
   const rows = planting.statuses.filter(inSeason);
   const confirmedRows = rows.filter((s) => CONFIRMED_KINDS.has(s.kind));
@@ -251,8 +281,21 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     }
     const newerForecast = latest(estimateRows.filter((s) => s.date > lastReport.date));
     const noRecentInfo = age > NO_RECENT_INFO_DAYS;
+    // Once the usual window is over, a stale 見頃 or 見頃過ぎ follows the usual window down
+    // (見頃過ぎ, then シーズン外) instead of lingering through the season's tail. Never raises:
+    // a stale 開花前 or 咲き始め (a late year) is left alone, and fresh or aging reports win.
+    const usualAfter = today > window.end ? usualLevel(window, today, startingDays) : undefined;
+    const followWindow = (l: Level): Level =>
+      usualAfter !== undefined && l >= PEAK ? (Math.max(l, usualAfter) as Level) : l;
+    const shown = followWindow(
+      newerForecast ? (Math.max(newerForecast.level, floor) as Level) : level,
+    );
+    if (shown === OUT_OF_SEASON && level < OUT_OF_SEASON)
+      return windowOver(
+        `report ${lastReport.date} is stale (${age} days) and the usual window ${window.start} to ${window.end} is over`,
+      );
     if (newerForecast) {
-      const fLevel = Math.max(newerForecast.level, floor) as Level;
+      const fLevel = shown;
       return {
         ...base,
         level: fLevel,
@@ -268,15 +311,15 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     }
     return {
       ...base,
-      level,
+      level: shown,
       confirmed: false,
       basis: 'last-report',
       report: lastReport,
       ageDays: age,
       noRecentInfo,
-      bloomPct: pct,
+      bloomPct: shown === STARTING ? pct : undefined,
       window,
-      why: `report ${lastReport.date} is stale (${age} days); showing it thin${noRecentInfo ? ', no recent info' : ''}`,
+      why: `report ${lastReport.date} is stale (${age} days); showing ${shown === level ? 'it' : 'the usual window'} thin${noRecentInfo ? ', no recent info' : ''}`,
     };
   }
 
@@ -296,18 +339,8 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
   }
 
   const level = usualLevel(window, today, startingDays);
-  // Past the window's 見頃過ぎ days but still in its season's tail: the same シーズン外 as
-  // outside the season, pointing at the next window (次回 text, page order).
-  if (level === OUT_OF_SEASON) {
-    return {
-      ...base,
-      level,
-      confirmed: false,
-      basis: 'off-season',
-      window: next,
-      why: `usual window ${window.start} to ${window.end} is over; next starts ${next?.start ?? 'never'}`,
-    };
-  }
+  if (level === OUT_OF_SEASON)
+    return windowOver(`usual window ${window.start} to ${window.end} is over`);
   return {
     ...base,
     level,

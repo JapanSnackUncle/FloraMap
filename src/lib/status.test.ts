@@ -38,7 +38,7 @@ function planting(
     kind: 'bloom',
     species: 'ume',
     windows: [{ start: '02-3', end: '03-1' }], // 2/21 – 3/10
-    starting_days: 7, // 咲き始め 2/14 – 2/20, まもなく 1/31 – 2/13
+    starting_days: 7, // 咲き始め 2/14 – 2/20, 開花前 1/31 – 2/13
     statuses: statuses.map((s) => ({ ...defaults, ...s })),
     ...rest,
   } as PublicPlanting;
@@ -102,11 +102,11 @@ describe('dates', () => {
 describe('usual window only (no reports)', () => {
   const p = planting(); // window 2/21 – 3/10
 
-  it('is シーズン外 before the まもなく period', () => {
+  it('is シーズン外 before the 開花前 period', () => {
     expect(state(p, '2027-01-30')).toMatchObject({ level: 4, basis: 'off-season' });
   });
 
-  it('is まもなく for 14 days before 咲き始め, as an estimate', () => {
+  it('is 開花前 for 14 days before 咲き始め, as an estimate', () => {
     expect(state(p, '2027-01-31')).toMatchObject({
       level: 0,
       confirmed: false,
@@ -307,6 +307,47 @@ describe('stale fallback', () => {
     });
     expect(state(p, '2027-03-03').noRecentInfo).toBe(false);
     expect(state(p, '2027-03-04')).toMatchObject({ noRecentInfo: true, confirmed: false });
+  });
+
+  describe('after the usual window, a stale 見頃 follows the window down', () => {
+    // 弘道館 2026: last post 2/25 (about 見頃), nothing after. Window 2/21 – 3/10, season to 4/9.
+    const kodokan = (statuses: Status[]) => planting({ starting_days: 21, statuses });
+    const peak = { date: '2027-02-25', level: 2 as const };
+
+    it('stays 見頃 (thin) while the window lasts', () => {
+      expect(state(kodokan([peak]), '2027-03-08')).toMatchObject({
+        level: 2,
+        basis: 'last-report',
+      });
+    });
+
+    it('is 見頃過ぎ for 10 days after the window, then シーズン外', () => {
+      expect(state(kodokan([peak]), '2027-03-11')).toMatchObject({
+        level: 3,
+        confirmed: false,
+        basis: 'last-report',
+      });
+      expect(state(kodokan([peak]), '2027-03-20').level).toBe(3);
+      expect(state(kodokan([peak]), '2027-03-21')).toMatchObject({
+        level: 4,
+        basis: 'off-season',
+      });
+    });
+
+    it('does the same to a stale forecast', () => {
+      const p = kodokan([peak, { date: '2027-03-01', level: 2, kind: 'forecast' }]);
+      expect(state(p, '2027-03-15')).toMatchObject({ level: 3, basis: 'forecast' });
+    });
+
+    it('never raises a stale 開花前 or 咲き始め (a late year)', () => {
+      const p = kodokan([{ date: '2027-03-05', level: 1 }]);
+      expect(state(p, '2027-03-25')).toMatchObject({ level: 1, basis: 'last-report' });
+    });
+
+    it('leaves a fresh or aging report alone (a late year)', () => {
+      const p = kodokan([{ date: '2027-03-25', level: 2 }]);
+      expect(state(p, '2027-03-28')).toMatchObject({ level: 2, confirmed: true });
+    });
   });
 
   it('ignores statuses older than 60 days', () => {

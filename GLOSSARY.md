@@ -43,7 +43,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **planting_id** | The planting the row is about. | `kodokan-ume` | yes | always |
 | **date** | The day the status describes, ISO, Japan time: the source's "as of" date, else its publish date, else the day the page was read. For a forecast, the day it predicts. | `2027-02-06` | yes | always |
 | **date_basis** | Which of those `date` is: `as_of`, `published` or `fetched`. A record only. | `as_of` | private | on official / admin / user rows; empty on forecast / usual |
-| **level** | The stage, 0–4 (まもなく … シーズン外), for the planting as a whole. | `1` | yes | always |
+| **level** | The stage, 0–4 (開花前 … シーズン外), for the planting as a whole. | `1` | yes | always |
 | **kind** | Status kind: `official`, `admin`, `user`, `forecast`, `usual`. | `official` | yes | always |
 | **source_id** | The `sources.yaml` ID the row came from. | `kodokan-ume-status` | yes | on official rows |
 | **raw_text** | The source's exact words, copied verbatim (the watcher checks they're on the page). Empty for X and Instagram rows. | `全体として5分咲き程度です` | private | no |
@@ -56,7 +56,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **level**                        | The stage as a number, 0–4. Stored in status rows.                                                                                                                                                  |
 | **stage**                        | The level as shown to users.                                                                                                                                                                        |
-| **まもなく / Soon** (0)              | Not open yet, and within the lead window. Leaves: **青葉 / Green**. Replaces the older まだ.                                                                                                            |
+| **開花前 / Before Bloom** (0)        | Not open yet, and within the lead window. Leaves: **青葉 / Green**. A state, not a promise: replaces まもなく (until 2026-12-01; it read as "見頃 soon"), which replaced the older まだ. |
 | **咲き始め / Starting to Bloom** (1) | Anything before 7分. Leaves: **色づき始め / Turning Color**.                                                                                                                                              |
 | **見頃 / Peak** (2)                | 7分 to 満開.                                                                                                                                                                                           |
 | **見頃過ぎ / Past Peak** (3)         | 散り始め, 見頃後半, 色あせ: falling or fading, still worth a visit.                                                                                                                                            |
@@ -66,7 +66,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **pin photo**                    | The image inside a pin: a species close-up (`pin_photo` in species.yaml, files in `photos/species/`, cropped by its `crop` box), a planting's own override, or for every illumination the `illumination` entry's close-up. Not a shot of the place. |
 | **photo strip**                  | The place page's row of the place's own `photos`, each cut to 2:1 around its `focus_y`, one at a time: swipe sideways, or ‹ › with a mouse. Never species close-ups. |
 | **starting days**                | Per species (`starting_days` in species.yaml): how many days of 咲き始め to show before the usual window when there's no report.                                                                        |
-| **lead window**                  | The `LEAD = 14` days before 咲き始め starts (or before an illumination starts). The only time まもなく shows.                                                                                               |
+| **lead window**                  | The `LEAD = 14` days before 咲き始め starts (or before an illumination starts). The only time level 0 (開花前, 青葉, まもなく) shows.                                                                                               |
 | **in season**                    | A feature that isn't シーズン外. The default filter シーズン中 shows these.                                                                                                                                   |
 
 ## Illuminations
@@ -135,7 +135,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **fetch** | Downloading a source page. `fetch: browser` uses a headless browser (Playwright) for pages that build their content with JavaScript (ひたち海浜公園). |
 | **read** | The LLM pulling levels, dates and `raw_text` out of a changed page. |
 | **changed / unchanged** | Whether a page's main text differs from the last run (by its hash in the watcher state). Unchanged pages aren't read, except at the start-of-season check. |
-| **check window** | When the watcher checks a planting's sources: its season, from the start of まもなく until the season ends. |
+| **check window** | When the watcher checks a planting's sources: its season, from the start of 開花前 until the season ends. |
 | **start-of-season check** | On the first run on or after a planting's season starts, each of its sources is read even if unchanged, to catch a page that's no longer updated. |
 | **last season's page** | A flag: a source whose newest update is from an earlier season (a live page no one updates any more). |
 | **expected start** | For an edition without announced dates: the last edition with dates, one year on. Sets when the watcher starts checking; the app shows the same borrowed dates as an estimate. |

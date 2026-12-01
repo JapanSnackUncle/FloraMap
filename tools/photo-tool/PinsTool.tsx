@@ -106,7 +106,7 @@ const ROWS: { title: string; cells: Cell[] }[] = [
   {
     title: 'Flowers',
     cells: [
-      { label: 'まもなく', spec: { type: 'planting', kind: 'bloom', level: 0 } },
+      { label: '開花前', spec: { type: 'planting', kind: 'bloom', level: 0 } },
       { label: '咲き始め 2分', spec: { type: 'planting', kind: 'bloom', level: 1, pct: 20 } },
       { label: '5分', spec: { type: 'planting', kind: 'bloom', level: 1, pct: 50 } },
       { label: '見頃', spec: { type: 'planting', kind: 'bloom', level: 2 } },
