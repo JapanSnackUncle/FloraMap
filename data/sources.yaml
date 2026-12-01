@@ -23,7 +23,7 @@ sources:
     publisher: "茨城県水戸土木事務所 偕楽園公園課 弘道館事務所"
     url: "https://kodokan-ibaraki.jp/news/"
     index: true
-    format: "HTML news list; 見頃情報 posts titled 弘道館の梅の開花情報 (第N回：date), every 1–2 weeks from late December"
+    format: "HTML news list; 見頃情報 posts titled 弘道館の梅の開花情報 (第N回：date), every 1–2 weeks from late December. Posts count trees in bloom (55本), sometimes with a % of trees; about 500 trees are counted in all (2025: 150本 = 約30%, 444本 = 約80%)."
     vetted: "yes"
     planting_ids: [kodokan-ume]
     editor_notes: "Approved by R 2026-11-25. 2025–26 season: posts on 12/23, 1/9, 1/20, 1/30, 2/6 (checked 2026-11-25)."

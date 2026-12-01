@@ -17,9 +17,12 @@
     "format:check": "prettier --check .",
     "build-rail": "node scripts/build-rail.ts",
     "logo": "node scripts/logo.ts",
-    "watch": "node watcher/watch.ts"
+    "watch": "node watcher/watch.ts",
+    "eval": "node watcher/eval/eval.ts",
+    "eval:collect": "node watcher/eval/collect.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "@protomaps/basemaps": "^5.7.2",
     "maplibre-gl": "^6.19.0",
     "playwright": "^1.65.1",

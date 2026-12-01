@@ -35,3 +35,6 @@ tiles/*
 
 # resized pin photos (made from photos/species/ by build-data)
 public/photos/
+
+# LLM eval pages and answers (other sites' content; see watcher/eval/cases.ts)
+watcher/eval/pages/

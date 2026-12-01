@@ -113,6 +113,7 @@ GLOSSARY.md                   # project terms
 - **Level 0 names a state, never a promise** (開花前, 青葉). Flowers used まもなく until 2026-12-01: it read as "見頃 soon", when 咲き始め comes next and 見頃 can be weeks away (3–5 for plum). まもなく stays for illuminations only, where "soon" is literally true.
 
 - Mapping rule: anything before 7分 = 咲き始め; 7分 to 満開 = 見頃; 散り始め / 見頃後半 / 色あせ = 見頃過ぎ.
+- A source that counts trees in bloom (弘道館) instead of giving 分: under 20% of trees = 開花前, 20–69% = 咲き始め, 70% and up = 見頃; the source's own words win when clearer (見頃, 盛り). A count with no % is divided by the tree total written in the source's `format`.
 - The level is for the planting as a whole. A report of a few flowers or one early tree (一輪咲きました, 早咲きの八重寒紅が開花) is 開花前; 咲き始め needs the planting itself to have started (a 分咲き figure, or the source saying it's starting overall). Early or late parts go in `note`.
 
 **Visibility:**

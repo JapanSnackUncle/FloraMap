@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import type { DataDocs } from '../scripts/build-data.ts';
+import type { Source } from '../src/lib/schema.ts';
+import { fakeProvider } from './llm/fake.ts';
+import { geminiSchema } from './llm/gemini.ts';
+import {
+  answerSchema,
+  isDate,
+  readPage,
+  squash,
+  subjectsFor,
+  type Subject,
+} from './read-pages-llm.ts';
+
+const docs = {
+  species: [
+    { id: 'ume', kind: 'bloom', name_ja: '梅' },
+    { id: 'momiji', kind: 'foliage', name_ja: 'もみじ' },
+  ],
+  places: [
+    {
+      id: 'kodokan',
+      name_ja: '弘道館',
+      plantings: [
+        { id: 'kodokan-ume', kind: 'bloom', species: 'ume' },
+        { id: 'kodokan-ume-late', kind: 'bloom', species: 'ume' },
+        {
+          id: 'kodokan-momiji',
+          kind: 'foliage',
+          species: 'momiji',
+          species_variety: 'イロハモミジ',
+        },
+      ],
+      illuminations: [{ id: 'kodokan-light', name_ja: '弘道館ライトアップ' }],
+    },
+  ],
+  festivals: [{ id: 'mito-ume-matsuri', name_ja: '水戸の梅まつり' }],
+  sources: [],
+} as unknown as DataDocs;
+
+const source = {
+  id: 'src',
+  planting_ids: ['kodokan-ume', 'kodokan-momiji'],
+  festival_ids: ['mito-ume-matsuri'],
+} as unknown as Source;
+
+const subjects = subjectsFor(source, docs);
+const UME = '弘道館 梅';
+const FEST = '水戸の梅まつり';
+const page = {
+  id: 'src',
+  url: 'https://example.jp/news/1',
+  text: '弘道館の梅の開花情報（第3回：1月30日）\n梅は 3分咲き です。\n水戸の梅まつりは2月11日〜3月22日',
+};
+
+async function read(answer: unknown, subs: Subject[] = subjects) {
+  return readPage(page, subs, fakeProvider(answer), '2027-01-31');
+}
+
+const ume = (over: object = {}) => ({
+  subject: UME,
+  evidence: [{ where: 'text', quote: '梅は3分咲きです' }],
+  date: '2027-01-30',
+  date_kind: 'as_of',
+  stage_words: '3分咲き',
+  level: 1,
+  ...over,
+});
+
+describe('subjectsFor', () => {
+  it('labels plantings by place and species, events by name, in that order', () => {
+    expect(subjects.map((s) => [s.label, s.type, s.scale])).toEqual([
+      [UME, 'planting', 'bloom'],
+      ['弘道館 もみじ（イロハモミジ）', 'planting', 'foliage'],
+      [FEST, 'festival', 'event'],
+    ]);
+  });
+  it('adds the ID when two subjects share a label', () => {
+    const both = subjectsFor(
+      { id: 's', planting_ids: ['kodokan-ume', 'kodokan-ume-late'] } as unknown as Source,
+      docs,
+    );
+    expect(both.map((s) => s.label)).toEqual([`${UME} [kodokan-ume]`, `${UME} [kodokan-ume-late]`]);
+  });
+  it('includes illuminations', () => {
+    const s = subjectsFor(
+      { id: 's', illumination_ids: ['kodokan-light'] } as unknown as Source,
+      docs,
+    );
+    expect(s).toEqual([
+      { label: '弘道館ライトアップ', type: 'illumination', id: 'kodokan-light', scale: 'event' },
+    ]);
+  });
+});
+
+describe('readPage', () => {
+  it('passes a finding whose text quote is on the page (whitespace ignored)', async () => {
+    const r = await read({ newest_update_date: '2027-01-30', findings: [ume()] });
+    expect(r.read).toBe(true);
+    expect(r.flags).toEqual([]);
+    expect(r.newestUpdateDate).toBe('2027-01-30');
+    expect(r.findings).toHaveLength(1);
+    expect(r.findings[0]!.subjectRef.id).toBe('kodokan-ume');
+    expect(r.findings[0]!.flags).toEqual([]);
+  });
+
+  it('sends the labels, the text, the screenshot and the source hint', async () => {
+    const p = fakeProvider({ findings: [] });
+    const hint = 'about 500 trees counted';
+    await readPage({ ...page, screenshot: Buffer.from('png'), hint }, subjects, p, '2027-01-31');
+    const req = p.requests[0]!;
+    expect(req.prompt).toContain('Today is 2027-01-31');
+    expect(req.prompt).toContain(`- ${UME} (flowers: level 0 開花前, 1 咲き始め`);
+    expect(req.prompt).toContain('梅は 3分咲き です');
+    expect(req.screenshot?.toString()).toBe('png');
+    expect(req.prompt).toContain(`Source note (ours, about how this source reports): ${hint}`);
+    expect(JSON.stringify(req.jsonSchema)).toContain(FEST);
+  });
+
+  it('leaves the source note out when there is none', async () => {
+    const p = fakeProvider({ findings: [] });
+    await readPage(page, subjects, p, '2027-01-31');
+    expect(p.requests[0]!.prompt).not.toContain('Source note');
+  });
+
+  it('drops and flags a finding whose text quote is not on the page', async () => {
+    const r = await read({ findings: [ume({ evidence: [{ where: 'text', quote: '5分咲き' }] })] });
+    expect(r.findings).toEqual([]);
+    expect(r.flags[0]!.text).toContain('quote not on the page');
+  });
+
+  it('keeps but flags an image-only finding, a conflict and an unsure finding', async () => {
+    const r = await read({
+      findings: [
+        {
+          subject: FEST,
+          evidence: [{ where: 'image', quote: '4/1〜4/11' }],
+          date_kind: 'none',
+          year: 2027,
+          from: '2027-04-01',
+          to: '2027-04-11',
+          announced: true,
+          conflict: { text_value: '4月3日から', image_value: '4/1〜4/11' },
+        },
+        ume({ unsure: 'stage only in a photo' }),
+      ],
+    });
+    expect(r.flags).toEqual([]);
+    expect(r.findings[0]!.flags).toEqual([
+      'from the image only',
+      'text says 「4月3日から」, image says 「4/1〜4/11」',
+    ]);
+    expect(r.findings[1]!.flags).toEqual(['unsure: stage only in a photo']);
+  });
+
+  it('drops findings with bad fields', async () => {
+    const cases: [object, string][] = [
+      [ume({ date: '2027-02-30' }), "isn't a YYYY-MM-DD date"],
+      [ume({ level: undefined }), 'no level'],
+      [ume({ from: '2027-02-11' }), 'event fields on a planting'],
+      [ume({ date: undefined }), 'date_kind as_of without a date'],
+      [
+        { subject: FEST, evidence: [{ where: 'image', quote: 'x' }], date_kind: 'none', level: 2 },
+        'a level on an event',
+      ],
+      [
+        { subject: FEST, evidence: [{ where: 'image', quote: 'x' }], date_kind: 'none' },
+        'no dates, hours or cancellation',
+      ],
+    ];
+    for (const [f, why] of cases) {
+      const r = await read({ findings: [f] });
+      expect(r.findings, why).toEqual([]);
+      expect(r.flags[0]?.text, why).toContain(why);
+    }
+  });
+
+  it('drops both findings when a subject comes twice', async () => {
+    const r = await read({ findings: [ume(), ume({ level: 2 })] });
+    expect(r.findings).toHaveLength(1);
+    expect(r.flags[0]!.text).toContain('more than one finding');
+  });
+
+  it('flags an unread page on a schema mismatch, an unknown subject or a failed call', async () => {
+    for (const answer of [
+      { findings: [ume({ subject: '偕楽園 梅' })] },
+      { nothing: true },
+      new Error('429 quota'),
+    ]) {
+      const r = await read(answer);
+      expect(r.read).toBe(false);
+      expect(r.flags).toHaveLength(1);
+    }
+    expect((await read(new Error('429 quota'))).flags[0]!.text).toContain('LLM call failed: 429');
+  });
+
+  it('accepts no findings (changed, nothing new)', async () => {
+    const r = await read({ findings: [] });
+    expect(r).toEqual({ read: true, newestUpdateDate: undefined, findings: [], flags: [] });
+  });
+});
+
+describe('helpers', () => {
+  it('squash ignores whitespace, width and tilde variants', () => {
+    expect(squash('２月１１日 ～ ３月\n２２日')).toBe(squash('2月11日〜3月22日'));
+  });
+  it('isDate rejects impossible dates', () => {
+    expect(isDate('2027-02-28')).toBe(true);
+    expect(isDate('2027-02-29')).toBe(false);
+    expect(isDate('2027-2-28')).toBe(false);
+  });
+  it('geminiSchema drops keywords Gemini rejects but keeps property names', () => {
+    const s = geminiSchema({
+      $schema: 'x',
+      type: 'object',
+      properties: { pattern: { type: 'string', pattern: '^a' } },
+      required: ['pattern'],
+    });
+    expect(s).toEqual({
+      type: 'object',
+      properties: { pattern: { type: 'string' } },
+      required: ['pattern'],
+    });
+  });
+  it('the answer schema converts to JSON Schema Gemini can take', () => {
+    const json = JSON.stringify(geminiSchema(answerSchema([UME]).toJSONSchema()));
+    expect(json).not.toContain('"pattern"');
+    expect(json).toContain(UME);
+  });
+});

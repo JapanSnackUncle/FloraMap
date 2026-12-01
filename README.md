@@ -47,6 +47,19 @@ Fetching renders each page in a headless Chromium (Playwright), as `KisetsuDoki/
 
 A dry run writes nothing. It reads `watcher/state.json` if there is one (each source's last check; for index sources, the links seen); without it, every weekly source counts as due. The cadence rules are in CLAUDE.md ("Check cadence") and the code in `watcher/schedule-checks.ts`.
 
+**LLM reading (stage 4, `watcher/read-pages-llm.ts`).** A changed page's text and screenshot go to an LLM, which returns findings (stage, dates, with the quote each came from); the code checks every text quote is really on the page. The model sits behind one interface (`watcher/llm/`): Gemini for now. It needs an API key: create one in Google AI Studio (aistudio.google.com, "Get API key"), copy `.env.example` to `.env` and paste it there. `.env` is git-ignored, so the key never reaches GitHub; the Actions run will get it from a GitHub secret.
+
+**The eval** checks how well a model reads real pages:
+
+```
+npm run eval                                   # every case, the default Gemini model
+npm run eval -- --model gemini-flash-lite-latest
+npm run eval -- --only hitachi-sakura-banner
+npm run eval:collect -- <case> <source-id> <url> [--today YYYY-MM-DD]   # save a page as a case
+```
+
+Cases live in `watcher/eval/pages/` (git-ignored: other sites' text and photos stay off the public repo), one folder each with `page.txt`, `page.png` and `case.json`, which holds the expected answers (format in `watcher/eval/cases.ts`). A case marked `"draft": true` has answers no one has checked yet; delete that line once you have. Each case is one LLM call, which counts against the free tier's daily limit.
+
 ## Photo tool
 
 A page for managing a place's photos: which files from its photo folder are listed in its YAML, their order (the place page's photo strip shows them in this order), `credit`, `license`, and where each photo's 2:1 strip is cut (`focus_y`).
