@@ -6,7 +6,9 @@ import { geminiSchema } from './llm/gemini.ts';
 import {
   answerSchema,
   isDate,
+  levelForShare,
   readPage,
+  shareOf,
   squash,
   subjectsFor,
   type Subject,
@@ -22,7 +24,7 @@ const docs = {
       id: 'kodokan',
       name_ja: '弘道館',
       plantings: [
-        { id: 'kodokan-ume', kind: 'bloom', species: 'ume' },
+        { id: 'kodokan-ume', kind: 'bloom', species: 'ume', tree_total: 500 },
         { id: 'kodokan-ume-late', kind: 'bloom', species: 'ume' },
         {
           id: 'kodokan-momiji',
@@ -175,10 +177,11 @@ describe('readPage', () => {
     }
   });
 
-  it('drops both findings when a subject comes twice', async () => {
+  it('keeps the first finding when a subject comes twice', async () => {
     const r = await read({ findings: [ume(), ume({ level: 2 })] });
     expect(r.findings).toHaveLength(1);
-    expect(r.flags[0]!.text).toContain('more than one finding');
+    expect(r.findings[0]!.level).toBe(1);
+    expect(r.flags[0]!.text).toContain('more than one finding, the first kept');
   });
 
   it('flags an unread page on a schema mismatch, an unknown subject or a failed call', async () => {
@@ -200,9 +203,67 @@ describe('readPage', () => {
   });
 });
 
+describe('a share of the planting in bloom', () => {
+  it('maps under 20% to 開花前, 20–69% to 咲き始め, 70% up to 見頃', () => {
+    expect([0, 19, 20, 69, 70, 100].map(levelForShare)).toEqual([0, 0, 1, 1, 2, 2]);
+  });
+
+  it("takes the page's % first, then a count over the page's total, then over tree_total", () => {
+    const planting = { treeTotal: 500 };
+    expect(shareOf({ share_pct: 30, trees_open: 55 }, planting)).toBe(30);
+    expect(shareOf({ trees_open: 55, trees_total: 100 }, planting)).toBe(55);
+    expect(shareOf({ trees_open: 107 }, planting)).toBe(21);
+    expect(shareOf({ trees_open: 55 }, {})).toBe('no total');
+    expect(shareOf({}, planting)).toBeUndefined();
+  });
+
+  it('sets the level from the share; the words win only at 見頃 or later', async () => {
+    const counts = (over: object) =>
+      ume({ evidence: [{ where: 'text', quote: '3分咲き' }], level: 0, ...over });
+    // 弘道館 2026-01-20: 55 of 500 trees (11%), words give nothing: 開花前.
+    let f = (await read({ findings: [counts({ trees_open: 55 })] })).findings[0]!;
+    expect([f.level, f.sharePct, f.wordsLevel]).toEqual([0, 11, 0]);
+    // ...even when the model calls a plain 「開花しています」 level 1 (the first Flash-Lite eval).
+    f = (await read({ findings: [counts({ trees_open: 55, level: 1 })] })).findings[0]!;
+    expect([f.level, f.wordsLevel]).toEqual([0, 1]);
+    // 1/30: 107 of 500 (21%): 咲き始め.
+    f = (await read({ findings: [counts({ trees_open: 107 })] })).findings[0]!;
+    expect([f.level, f.sharePct]).toEqual([1, 21]);
+    // 「見頃」 at 60% wins over the share; past-peak words beat a high share.
+    f = (await read({ findings: [counts({ share_pct: 60, level: 2 })] })).findings[0]!;
+    expect(f.level).toBe(2);
+    f = (await read({ findings: [counts({ share_pct: 98, level: 3 })] })).findings[0]!;
+    expect(f.level).toBe(3);
+  });
+
+  it('flags a count with no total, and leaves the level to the words', async () => {
+    const subs = subjects.map((s) => ({ ...s, treeTotal: undefined }));
+    const r = await read({ findings: [ume({ trees_open: 55, level: 0 })] }, subs);
+    expect(r.findings[0]!.level).toBe(0);
+    expect(r.findings[0]!.sharePct).toBeUndefined();
+    expect(r.findings[0]!.flags).toEqual(['counts 55本 but no tree total (page or tree_total)']);
+  });
+
+  it('drops a share on an event', async () => {
+    const r = await read({
+      findings: [
+        {
+          subject: FEST,
+          evidence: [{ where: 'image', quote: 'x' }],
+          date_kind: 'none',
+          from: '2027-02-11',
+          share_pct: 30,
+        },
+      ],
+    });
+    expect(r.flags[0]!.text).toContain('a bloom share or tree count on an event');
+  });
+});
+
 describe('helpers', () => {
   it('squash ignores whitespace, width and tilde variants', () => {
     expect(squash('２月１１日 ～ ３月\n２２日')).toBe(squash('2月11日〜3月22日'));
+    expect(squash('55本です。\\nうち')).toBe(squash('55本です。\nうち'));
   });
   it('isDate rejects impossible dates', () => {
     expect(isDate('2027-02-28')).toBe(true);

@@ -45,6 +45,8 @@ export const PRIVATE_KEYS = [
   'geocode_precision',
   'point_note',
   'format',
+  // Plantings: what a source's tree counts are out of (the watcher only).
+  'tree_total',
   // Sources: R's hand check of the page, and how the watcher fetches it.
   'vetted',
   'index',
@@ -129,6 +131,11 @@ export const planting = z.strictObject({
   provisional: z.boolean().optional(),
   window_raw: text.optional(),
   official_urls: z.array(url).optional(),
+  /**
+   * How many trees a source's bloom counts are out of (弘道館: "55本" of ~500), for a count with no
+   * total on the page. Private: the watcher turns counts into a share of the planting with it.
+   */
+  tree_total: z.number().int().positive().optional(),
   /** Pin image override when the species close-up doesn't fit (e.g. 河津桜). */
   pin_photo: pinPhoto.optional(),
   /** Place-specific photos, for the place page. */

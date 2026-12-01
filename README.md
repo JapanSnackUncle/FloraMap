@@ -53,7 +53,7 @@ A dry run writes nothing. It reads `watcher/state.json` if there is one (each so
 
 ```
 npm run eval                                   # every case, the default Gemini model
-npm run eval -- --model gemini-flash-lite-latest
+npm run eval -- --model gemini-3.8-flash
 npm run eval -- --only hitachi-sakura-banner
 npm run eval:collect -- <case> <source-id> <url> [--today YYYY-MM-DD]   # save a page as a case
 ```

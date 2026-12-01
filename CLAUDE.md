@@ -74,7 +74,7 @@ GLOSSARY.md                   # project terms
 
 - **IDs:** readable, permanent slugs, e.g. `kairakuen`, `kairakuen-ume`, `mito-ume-matsuri`. Never rename one once it's live.
 - **`data/` is the master copy** (since 2026-11-25). Edit the YAML/CSV directly; the staging sheet is an archive. Open data to-dos live in `reference/staging/import-report.md`.
-- **Private fields:** `editor_notes`, `vetted_against` and `window_raw` are for R and the build checks only; never show them in the app. The full list of fields kept out of `places.json` is `PRIVATE_KEYS` in `src/lib/schema.ts` (also `pin_photo`, `provisional`, statuses' `note` and `date_basis`, closures' `reason` and `source`). Every other field is published, shown or not, so public free text (`note_ja`, `*_ja`) is written for visitors only.
+- **Private fields:** `editor_notes`, `vetted_against` and `window_raw` are for R and the build checks only; never show them in the app. The full list of fields kept out of `places.json` is `PRIVATE_KEYS` in `src/lib/schema.ts` (also `pin_photo`, `provisional`, plantings' `tree_total`, statuses' `note` and `date_basis`, closures' `reason` and `source`). Every other field is published, shown or not, so public free text (`note_ja`, `*_ja`) is written for visitors only.
 - **Hierarchy:** a place file nests what belongs only to that place: plantings (with photos), illuminations (with editions) and closures. Festivals, sources and statuses are separate and link by ID: a festival lists `place_ids` and the `planting_ids` it celebrates (required: 開催中のイベント goes by them), a source lists the plantings, festivals and illuminations it covers (`planting_ids`, `festival_ids`, `illumination_ids`: each optional, at least one), and status rows use `planting_id`.
 - **Folders:** prefecture and municipality folders use romaji slugs (`ibaraki/mito/`); the Japanese name lives in the file (`municipality: 水戸市`). The build fails if the folder and the file's `prefecture`/`municipality` disagree. The folder is not part of the ID: if a municipality merges or is renamed, move the file (and its photo folder) and keep the ID.
 - **Place IDs are unique across all prefectures** (build fails on duplicates).
@@ -113,7 +113,7 @@ GLOSSARY.md                   # project terms
 - **Level 0 names a state, never a promise** (開花前, 青葉). Flowers used まもなく until 2026-12-01: it read as "見頃 soon", when 咲き始め comes next and 見頃 can be weeks away (3–5 for plum). まもなく stays for illuminations only, where "soon" is literally true.
 
 - Mapping rule: anything before 7分 = 咲き始め; 7分 to 満開 = 見頃; 散り始め / 見頃後半 / 色あせ = 見頃過ぎ.
-- A source that counts trees in bloom (弘道館) instead of giving 分: under 20% of trees = 開花前, 20–69% = 咲き始め, 70% and up = 見頃; the source's own words win when clearer (見頃, 盛り). A count with no % is divided by the tree total written in the source's `format`.
+- A share of the planting in bloom instead of 分 (約30%, 約2割, or a tree count like 弘道館's 55本): under 20% = 開花前, 20–69% = 咲き始め, 70% and up = 見頃; the source's words win only when they say 見頃 or later (a count post's 「開花しています」 isn't a stage). A count is divided by the total the page gives, else the planting's private `tree_total`. The model only copies the numbers; the watcher's code does the division and the mapping.
 - The level is for the planting as a whole. A report of a few flowers or one early tree (一輪咲きました, 早咲きの八重寒紅が開花) is 開花前; 咲き始め needs the planting itself to have started (a 分咲き figure, or the source saying it's starting overall). Early or late parts go in `note`.
 
 **Visibility:**

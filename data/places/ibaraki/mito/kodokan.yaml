@@ -39,3 +39,5 @@ plantings:
     provisional: true
     window_raw: "2月下旬〜3月上旬"
     official_urls: ["https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260205.html"]
+    tree_total: 500
+    editor_notes: "tree_total 500 (R, 2026-12-01): what 弘道館's bloom counts are out of, from 2025's posts (150本 = 約30%, 444本 = 約80%, so about 500–555 trees surveyed). Not the garden's total, about 800 by a web search: with 800 their own percentages don't add up. 500 keeps 1/30 2026 (107本, 21%) as the first 咲き始め, which ume's starting_days 21 is tuned to."

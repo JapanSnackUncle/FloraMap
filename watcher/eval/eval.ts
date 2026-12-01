@@ -2,7 +2,7 @@
 // against R's answers (cases.ts). Each case is one LLM call, so mind the free tier's daily limit.
 //
 //   npm run eval                          Gemini, DEFAULT_GEMINI_MODEL (or GEMINI_MODEL)
-//   npm run eval -- --model gemini-flash-lite-latest
+//   npm run eval -- --model gemini-3.8-flash
 //   npm run eval -- --only hitachi-sakura-banner
 //
 // Prints one line per expected or unexpected finding, then the score. Draft cases (answers not
@@ -80,6 +80,7 @@ if (score.draft[1])
 function valueText(f: Parameters<typeof judge>[1][number]): string {
   const parts = [
     f.level !== undefined && `level ${f.level}${f.stage_words ? ` (${f.stage_words})` : ''}`,
+    f.sharePct !== undefined && `share ${f.sharePct}% (words: level ${f.wordsLevel ?? '-'})`,
     f.date && `${f.date_kind} ${f.date}`,
     (f.from || f.to) && `${f.from ?? '?'}〜${f.to ?? '?'}`,
     f.hours?.length && `${f.hours.length} hours row(s)`,

@@ -5,8 +5,8 @@
 import { ApiError, GoogleGenAI } from '@google/genai';
 import type { LlmProvider, LlmRequest } from '../read-pages-llm.ts';
 
-/** Google's alias for its current Flash model; pin a dated name here if answers drift. */
-export const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
+/** Chosen by the eval (2026-12-01): 500 calls a day free; 3.8 Flash only 20. Names: the key's model list. */
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 /** A rate-limited or failed call is retried once after this long (free tier: per-minute limits). */
 export const RETRY_AFTER_MS = 30_000;
 
