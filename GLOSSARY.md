@@ -144,7 +144,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **LLM provider** | The model service behind the watcher's one reading interface: Gemini first; a fake provider in tests. |
 | **eval** | A test of the reader on real past posts whose levels R has confirmed, reporting how many it gets right. |
 | **proposal** | A status row or edition date change the watcher drafted. Published only when R merges the watcher PR. |
-| **flag** | Anything in the digest that needs R but isn't a ready proposal: a source problem (404, redirect, empty, blocked, last season's page), a row problem (dated before its season, fails check-data, `raw_text` not found on the page) or a planting problem (stale in season, 3 weeks with no update). Each names its source or planting and the reason; the digest groups flags by place. |
+| **flag** | Anything in the digest that needs R but isn't a ready proposal: a source problem (404, redirect, empty, blocked, last season's page), a row problem (dated before its season, fails check-data, `raw_text` not found on the page) or a planting problem (stale in season, 3 weeks with no update, no report yet by the usual 咲き始め start). Each names its source or planting and the reason; the digest groups flags by place. |
 | **watcher PR** | The single open pull request holding every proposal not yet approved; each run adds to it, merging publishes them. |
 | **watcher branch** | The `watcher` git branch behind the watcher PR. After a merge, the next run starts it again from `main`. |
 | **watcher log** | A file in `watcher/` with one line per source per run (fetched, unchanged, changed, failed, proposed). Committed to the watcher branch; kept across seasons. |
@@ -165,7 +165,7 @@ The whole flow from source to published status (plan.md's Phase 2 track A). Each
 | **4. read-pages-llm** | The only LLM stage: one call per changed page, returning findings. Never sees our files or IDs. |
 | **5. make-drafts** | Code, no LLM: turns findings into drafts in memory (writes no files): status rows, adding IDs, `kind`, `source_id`, `date_basis`, `detail`, `note`; and edition changes. An `unsure` finding becomes a flag. |
 | **6. validate-drafts** | Code: `raw_text` must appear verbatim on the page, no duplicate rows, not dated before its season, check-data passes. A passing draft becomes a proposal; a failing one, a flag. |
-| **7. assess-plantings** | Code: runs `status.ts` for every planting on today's date, proposals included, and flags those stale while in season or with no update for 3 weeks. Catches pages no one updates, which produce no drafts. |
+| **7. assess-plantings** | Code: runs `status.ts` for every planting on today's date, proposals included, and flags those stale while in season, with no update for 3 weeks, or with no report yet once their usual 咲き始め has started. Catches pages no one updates, which produce no drafts. |
 | **8. update-pr** | The only stage that writes files: appends proposed status rows to `statuses.csv`, writes proposed edition changes into the festival or illumination YAML, updates the watcher log and state, commits all of it to the watcher branch, and rewrites the digest. |
 
 ## Project and workflow
