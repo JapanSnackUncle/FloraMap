@@ -13,7 +13,6 @@ function planting(over: Partial<PlantingState>): PlantingState {
     level: 2,
     confirmed: false,
     basis: 'usual-window',
-    noRecentInfo: false,
     peakSoon: false,
     featured: false,
     window: W,
@@ -88,15 +87,11 @@ describe('rowText', () => {
     expect(rowText(s, today, 'ja').main).toBe('予想（2/24時点）');
   });
 
-  it('stale report, with no recent info', () => {
-    const s = planting({
-      basis: 'last-report',
-      report: report('2027-01-30'),
-      noRecentInfo: true,
-    });
-    expect(rowText(s, today, 'ja')).toMatchObject({ main: '最近の情報なし', sub: '最終確認 1/30' });
+  it('stale report: its last check date only', () => {
+    const s = planting({ basis: 'last-report', report: report('2027-01-30') });
+    expect(rowText(s, today, 'ja')).toMatchObject({ main: '', sub: '最終確認 1/30' });
     expect(rowText(s, today, 'en')).toMatchObject({
-      main: 'No recent info',
+      main: '',
       sub: 'Last checked 1/30',
     });
   });

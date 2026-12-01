@@ -42,7 +42,6 @@ export default function DebugPanel({ statuses, species, lang, onSelect }: Props)
                 {featureName(pin, ps, species, lang)} · {stageLabel(pin, lang)} ·{' '}
                 {pin.confirmed ? 'full ring' : 'thin ring'}
                 {pin.peakSoon ? ' · clock' : ''}
-                {pin.type === 'planting' && pin.noRecentInfo ? ' · no recent info' : ''}
                 <br />
                 <span className="debug-why">{pin.why}</span>
               </span>

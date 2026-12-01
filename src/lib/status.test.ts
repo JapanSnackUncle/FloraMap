@@ -300,13 +300,17 @@ describe('stale fallback', () => {
     expect(state(p, '2027-02-20')).toMatchObject({ level: 1, basis: 'forecast', confirmed: false });
   });
 
-  it('flags no recent info after 3 weeks of silence', () => {
+  it('a report silent for weeks stays an estimate at its level (no separate "no recent info")', () => {
     const p = planting({
       windows: [{ start: '02-1', end: '04-1' }],
       statuses: [{ date: '2027-02-10', level: 1 }],
     });
-    expect(state(p, '2027-03-03').noRecentInfo).toBe(false);
-    expect(state(p, '2027-03-04')).toMatchObject({ noRecentInfo: true, confirmed: false });
+    expect(state(p, '2027-03-04')).toMatchObject({
+      level: 1,
+      basis: 'last-report',
+      confirmed: false,
+      ageDays: 22,
+    });
   });
 
   describe('after the usual window, a stale 見頃 follows the window down', () => {
@@ -638,7 +642,6 @@ describe('pin choice', () => {
     level: 2,
     confirmed: false,
     basis: 'usual-window',
-    noRecentInfo: false,
     peakSoon: false,
     featured: false,
     why: '',

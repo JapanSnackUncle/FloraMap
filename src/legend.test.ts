@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { legendCells, legendRows } from './legend';
 import type { FeatureState } from './lib/status';
 
-const planting = (kind: 'bloom' | 'foliage', level: 0 | 1 | 2 | 3 | 4, noRecentInfo = false) =>
-  ({ type: 'planting', id: 'x', kind, level, noRecentInfo }) as FeatureState;
+const planting = (kind: 'bloom' | 'foliage', level: 0 | 1 | 2 | 3 | 4) =>
+  ({ type: 'planting', id: 'x', kind, level }) as FeatureState;
 const illumination = (state: 'soon' | 'lit' | 'off') =>
   ({ type: 'illumination', id: 'x', state }) as FeatureState;
 const place = (pin: FeatureState | undefined, festival = false) => ({
@@ -37,10 +37,6 @@ describe('legend rows', () => {
   it('counts an illumination before its start or lit for the illumination row', () => {
     expect(legendRows([place(illumination('soon'))]).has('illumination')).toBe(true);
     expect(legendRows([place(illumination('lit'))]).has('illumination')).toBe(true);
-  });
-
-  it('gives "no recent info" no row (its look is still to be designed)', () => {
-    expect(legendRows([place(planting('bloom', 2, true))]).size).toBe(0);
   });
 
   it('shows the festival row when some place has a festival on', () => {

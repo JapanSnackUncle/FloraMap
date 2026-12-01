@@ -119,32 +119,32 @@ export function rowText(s: FeatureState, today: string, lang: Lang): RowText {
     return line('');
   }
 
-  // With no recent info, that is the main part and whatever follows is secondary.
-  const stale = s.noRecentInfo ? (ja ? '最近の情報なし' : 'No recent info') : '';
-  const rest = (text: string) => (stale ? line(stale, text) : line(text));
   switch (s.basis) {
     case 'report': {
       const r = s.report!;
       const kind = REPORT_KIND[r.kind as keyof typeof REPORT_KIND]?.[lang] ?? r.kind;
       const age = ageText(s.ageDays ?? daysBetween(r.date, today), lang);
-      const main = [stale, r.detail].filter(Boolean).join(' ');
-      return line(main, ja ? `${kind}（${age}）` : `${kind} (${age})`, s.freshness === 'aging');
+      return line(
+        r.detail ?? '',
+        ja ? `${kind}（${age}）` : `${kind} (${age})`,
+        s.freshness === 'aging',
+      );
     }
     case 'forecast':
       if (s.report?.kind === 'forecast') {
-        return rest(ja ? `予想（${md(s.report.date)}時点）` : `Forecast for ${md(s.report.date)}`);
+        return line(ja ? `予想（${md(s.report.date)}時点）` : `Forecast for ${md(s.report.date)}`);
       }
-      return rest(s.window ? usualWindowText(s.window, lang) : '');
+      return line(s.window ? usualWindowText(s.window, lang) : '');
     case 'last-report': {
       const checked = ja ? `最終確認 ${md(s.report!.date)}` : `Last checked ${md(s.report!.date)}`;
-      return line(stale, checked);
+      return line('', checked);
     }
     case 'usual-window':
-      return rest(s.window ? usualWindowText(s.window, lang) : '');
+      return line(s.window ? usualWindowText(s.window, lang) : '');
     case 'off-season':
-      return rest(
+      return line(
         s.nextWindow ? `${ja ? '次回 ' : 'Next: '}${usualWindowText(s.nextWindow, lang)}` : '',
       );
   }
-  return line(stale);
+  return line('');
 }

@@ -30,7 +30,7 @@ export interface PinLook {
   ring: string;
   /** Colour of the taper under the circle: the stage colour (solid even while 咲き始め fills). */
   tip: string;
-  /** Photo treatment: grey for over (シーズン外, no recent info), part-faded for 見頃過ぎ. まもなく
+  /** Photo treatment: grey for over (シーズン外), part-faded for 見頃過ぎ. まもなく
    *  keeps its colour: grey would read as over, not soon. */
   photoFilter: 'none' | 'grey' | 'faded';
   /** Lit illumination: a soft glow in the ring's gold around the pin. */
@@ -61,16 +61,13 @@ export function featurePhoto(pin: FeatureState, ps: PlaceStatus): string {
 export function pinLook(ps: PlaceStatus, lang: Lang): PinLook | null {
   const pin = ps.pin;
   if (!pin) return null;
-  const noInfo = pin.type === 'planting' && pin.noRecentInfo;
-  const color = noInfo ? RING_COLORS.track : stageColor(pin);
+  const color = stageColor(pin);
   const pct =
-    pin.type === 'planting' && pin.level === 1 && !noInfo
-      ? (pin.bloomPct ?? DEFAULT_STARTING_PCT)
-      : null;
+    pin.type === 'planting' && pin.level === 1 ? (pin.bloomPct ?? DEFAULT_STARTING_PCT) : null;
   const ring =
     pct === null ? color : `conic-gradient(${color} 0 ${pct}%, ${RING_COLORS.track} ${pct}% 100%)`;
 
-  const greyed = pin.type === 'illumination' ? pin.state === 'off' : pin.level === 4 || noInfo;
+  const greyed = pin.type === 'illumination' ? pin.state === 'off' : pin.level === 4;
   const faded = pin.type === 'planting' && pin.level === 3;
   const name = (lang === 'en' && ps.place.name_en) || ps.place.name_ja;
 

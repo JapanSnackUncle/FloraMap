@@ -25,10 +25,9 @@ export const LEGEND_ROWS: readonly LegendRow[] = [
   'festival',
 ];
 
-/** The row a pin's look belongs to; none for "no recent info", which has no row yet. */
+/** The row a pin's look belongs to. */
 function rowOf(pin: FeatureState): LegendRow | null {
   if (pin.type === 'illumination') return pin.state === 'off' ? 'off' : 'illumination';
-  if (pin.noRecentInfo) return null;
   return pin.level === 4 ? 'off' : pin.kind;
 }
 
@@ -65,7 +64,6 @@ function planting(kind: 'bloom' | 'foliage', level: 0 | 1 | 2 | 3 | 4): FeatureS
     level,
     confirmed: true,
     basis: 'report',
-    noRecentInfo: false,
     peakSoon: false,
     featured: false,
     why: '',

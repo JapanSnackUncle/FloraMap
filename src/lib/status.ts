@@ -35,8 +35,6 @@ export const FRESHNESS: Record<0 | 1 | 2 | 3, { fresh: number; aging: number }> 
   2: { fresh: 4, aging: 8 },
   3: { fresh: 3, aging: 6 },
 };
-/** After this many days without a report, the pin shows "no recent info". */
-export const NO_RECENT_INFO_DAYS = 21;
 /** Statuses older than this never count. */
 export const MAX_STATUS_AGE = 60;
 /** A season runs from the 開花前 period before the usual window to this many days after it ("the following month"). */
@@ -112,8 +110,6 @@ export interface PlantingState {
   /** The report the level came from, when there is one. */
   report?: PublicStatus;
   ageDays?: number;
-  /** 3 weeks without a report: plain "no recent info" pin style. */
-  noRecentInfo: boolean;
   /** Ring fill for 咲き始め, 0–100. */
   bloomPct?: number;
   /** The usual window this season (or the next one when out of season). */
@@ -201,7 +197,6 @@ export function bloomPct(detail: string | undefined): number {
  *     stale -> a forecast dated after the report, else the report's level; thin ring.
  *       After the usual window, a stale 見頃 or 見頃過ぎ follows the usual window down
  *       (見頃過ぎ, then シーズン外).
- *     21+ days old -> also flagged "no recent info".
  *     Never lower than the highest confirmed level this season.
  *  3. No confirmed report this season -> latest forecast this season, else the usual window; thin ring.
  */
@@ -214,7 +209,6 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     species: planting.species,
     kind: planting.kind,
     featured: planting.featured === true,
-    noRecentInfo: false,
     peakSoon: false,
     nextWindow: next,
   };
@@ -280,7 +274,6 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
       };
     }
     const newerForecast = latest(estimateRows.filter((s) => s.date > lastReport.date));
-    const noRecentInfo = age > NO_RECENT_INFO_DAYS;
     // Once the usual window is over, a stale 見頃 or 見頃過ぎ follows the usual window down
     // (見頃過ぎ, then シーズン外) instead of lingering through the season's tail. Never raises:
     // a stale 開花前 or 咲き始め (a late year) is left alone, and fresh or aging reports win.
@@ -303,7 +296,6 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
         basis: 'forecast',
         report: newerForecast,
         ageDays: age,
-        noRecentInfo,
         bloomPct: fLevel === STARTING ? bloomPct(newerForecast.detail) : undefined,
         window,
         why: `report ${lastReport.date} is stale (${age} days); forecast for ${newerForecast.date} is newer`,
@@ -316,10 +308,9 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
       basis: 'last-report',
       report: lastReport,
       ageDays: age,
-      noRecentInfo,
       bloomPct: shown === STARTING ? pct : undefined,
       window,
-      why: `report ${lastReport.date} is stale (${age} days); showing ${shown === level ? 'it' : 'the usual window'} thin${noRecentInfo ? ', no recent info' : ''}`,
+      why: `report ${lastReport.date} is stale (${age} days); showing ${shown === level ? 'it' : 'the usual window'} thin`,
     };
   }
 

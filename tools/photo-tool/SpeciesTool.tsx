@@ -58,7 +58,6 @@ function previewPins(kind: ToolSpecies['kind']): { pin: FeatureState; label: str
       level,
       featured: false,
       basis: 'report',
-      noRecentInfo: false,
     },
     label: STAGE_LABELS[kind][level].ja,
   }));
