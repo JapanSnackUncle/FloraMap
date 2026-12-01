@@ -29,7 +29,7 @@ import {
   type PublicPlace,
   type StatusRow,
 } from '../src/lib/schema.ts';
-import { isSpeciesPhotoName } from '../src/lib/photos.ts';
+import { ILLUMINATION_SPECIES, isSpeciesPhotoName } from '../src/lib/photos.ts';
 import {
   HEADER_URL_DIR,
   PIN_URL_DIR,
@@ -232,7 +232,18 @@ export function buildData(
         `${s.id}: pin_photo file must be named after the species ("${s.id}.jpg", .jpeg, .png or .webp), not "${s.pin_photo.file}"`,
       );
     speciesPinSrc.set(s.id, pinSrc(s.pin_photo, 'species.yaml', s.id));
+    // The illumination entry only carries the illuminations' pin photo (schema.ts).
+    if ((s.kind === 'illumination') !== (s.id === ILLUMINATION_SPECIES))
+      err(
+        'species.yaml',
+        `${s.id}: only "${ILLUMINATION_SPECIES}" may have, and it must have, kind illumination`,
+      );
+    if (s.kind === 'illumination' && s.starting_days !== undefined)
+      err('species.yaml', `${s.id}: an illumination has no starting_days`);
+    if (s.kind !== 'illumination' && s.starting_days === undefined)
+      err('species.yaml', `${s.id}: starting_days is required`);
   }
+  const illuminationPinSrc = speciesPinSrc.get(ILLUMINATION_SPECIES);
 
   // ---------- places
 
@@ -266,6 +277,8 @@ export function buildData(
     for (const p of doc.plantings ?? []) {
       if (speciesDoc && !speciesIds.has(p.species))
         err(file, `planting ${p.id}: unknown species "${p.species}"`);
+      if (p.species === ILLUMINATION_SPECIES)
+        err(file, `planting ${p.id}: "${ILLUMINATION_SPECIES}" is not a species for plantings`);
     }
     for (const il of doc.illuminations ?? []) {
       for (const ed of il.editions) {
@@ -447,11 +460,11 @@ export function buildData(
         photos: stripPhotos.get(doc.id),
         plantings: plantings.map((p) => ({
           ...p,
-          starting_days: speciesById.get(p.species)!.starting_days,
+          starting_days: speciesById.get(p.species)!.starting_days!,
           pin_src: plantingPinSrc.get(p.id),
           statuses: statuses.filter((s) => s.planting_id === p.id).sort(byDate),
         })),
-        illuminations,
+        illuminations: illuminations.map((il) => ({ ...il, pin_src: illuminationPinSrc })),
         one_off_closures: oneOffClosures
           .filter((c) => c.place_id === doc.id)
           .sort(byDate)

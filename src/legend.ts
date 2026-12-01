@@ -10,6 +10,7 @@ import {
   type FeatureState,
   type PlaceStatus,
 } from './lib/status';
+import { ILLUMINATION_SPECIES } from './lib/photos';
 import { pinLook, type PinLook } from './pins';
 
 export type LegendRow = 'bloom' | 'foliage' | 'illumination' | 'off' | 'festival';
@@ -84,8 +85,9 @@ function illumination(state: 'soon' | 'lit'): FeatureState {
 }
 
 /**
- * The pins of one row. `pinSrc` maps a species to its pin close-up (the build's crop), so the
- * legend shows the same photos as the map; without one, the drawn placeholder.
+ * The pins of one row. `pinSrc` maps a species to its pin close-up (the build's crop; illuminations
+ * under ILLUMINATION_SPECIES), so the legend shows the same photos as the map; without one, the
+ * drawn placeholder.
  */
 export function legendCells(
   row: LegendRow,
@@ -93,12 +95,12 @@ export function legendCells(
   lang: Lang,
 ): LegendCell[] {
   const look = (pin: FeatureState, festival = false): PinLook => {
-    const species = pin.type === 'planting' ? LEGEND_SPECIES[pin.kind] : '';
+    const species = pin.type === 'planting' ? LEGEND_SPECIES[pin.kind] : ILLUMINATION_SPECIES;
     const ps = {
       place: {
         name_ja: '',
         plantings: [{ id: pin.id, species, pin_src: pinSrc[species] }],
-        illuminations: [],
+        illuminations: [{ id: pin.id, pin_src: pinSrc[species] }],
       },
       pin,
       features: [pin],

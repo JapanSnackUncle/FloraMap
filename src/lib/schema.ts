@@ -161,7 +161,8 @@ export const illumination = z.strictObject({
   name_ja: text,
   name_en: text.optional(),
   official_urls: z.array(url).optional(),
-  /** On-location photos; the first is the pin image. */
+  /** On-location photos, for the place page. Not the pin image: see
+   *  ILLUMINATION_SPECIES (photos.ts). */
   photos: z.array(photo).optional(),
   editions: z.array(illuminationEdition).min(1),
 });
@@ -272,10 +273,14 @@ export const sourcesFile = z.strictObject({
 
 export const species = z.strictObject({
   id: slug,
-  kind: z.enum(['bloom', 'foliage']),
-  /** Days of 咲き始め (色づき始め for leaves) shown before the usual window when there's no report. */
-  starting_days: z.number().int().min(0).max(60),
-  /** Close-up used as the pin image for this species' plantings. Never in a place's photo strip. */
+  kind: z.enum(['bloom', 'foliage', 'illumination']),
+  /**
+   * Days of 咲き始め (色づき始め for leaves) shown before the usual window when there's no report.
+   * Required for bloom and foliage, absent for the illumination entry (checked in build-data).
+   */
+  starting_days: z.number().int().min(0).max(60).optional(),
+  /** Close-up used as the pin image for this species' plantings (the illumination entry: for every
+   *  illumination). Never in a place's photo strip. */
   pin_photo: pinPhoto.optional(),
   name_ja: text,
   name_en: text,
@@ -348,7 +353,10 @@ export type PublicPlanting = Public<Planting> & {
   /** URL of the resized pin square (planting override, else species close-up); none → placeholder. */
   pin_src?: string;
 };
-export type PublicPlace = Omit<Public<PlaceFile>, 'plantings' | 'municipality_slug' | 'photos'> & {
+export type PublicPlace = Omit<
+  Public<PlaceFile>,
+  'plantings' | 'illuminations' | 'municipality_slug' | 'photos'
+> & {
   plantings: PublicPlanting[];
   /**
    * The place's `photos` in order, each cut by build-data to a HEADER_ASPECT strip around its own
@@ -357,7 +365,10 @@ export type PublicPlace = Omit<Public<PlaceFile>, 'plantings' | 'municipality_sl
    * published.
    */
   photos?: { src: string; credit?: string }[];
-  illuminations: Public<Illumination>[];
+  illuminations: (Public<Illumination> & {
+    /** URL of the illumination pin square (ILLUMINATION_SPECIES' close-up); none → placeholder. */
+    pin_src?: string;
+  })[];
   one_off_closures: Public<Omit<ClosureRow, 'place_id'>>[];
   festival_ids: string[];
 };

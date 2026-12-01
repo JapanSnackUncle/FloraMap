@@ -44,11 +44,15 @@ export interface PinLook {
 
 /**
  * A feature's pin/row photo: the planting's pin_photo override, else its species close-up (both
- * resolved by build-data into `pin_src`), else the drawn placeholder. Illuminations: placeholder
- * until they have on-location photos.
+ * resolved by build-data into `pin_src`), else the drawn placeholder. Illuminations: the one
+ * illumination close-up (species.yaml's `illumination` entry, also in `pin_src`), else the
+ * placeholder.
  */
 export function featurePhoto(pin: FeatureState, ps: PlaceStatus): string {
-  if (pin.type === 'illumination') return placeholderPhoto({ type: 'illumination' });
+  if (pin.type === 'illumination') {
+    const il = ps.place.illuminations.find((x) => x.id === pin.id);
+    return il?.pin_src ? siteUrl(il.pin_src) : placeholderPhoto({ type: 'illumination' });
+  }
   const planting = ps.place.plantings.find((p) => p.id === pin.id);
   if (planting?.pin_src) return siteUrl(planting.pin_src);
   return placeholderPhoto({ type: 'planting', species: planting?.species ?? '', kind: pin.kind });

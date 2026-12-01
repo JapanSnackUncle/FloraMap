@@ -132,7 +132,7 @@ function listSpecies(): SpeciesResponse {
     const p = sp.pin_photo as Partial<SpeciesPhoto> | undefined;
     return {
       id,
-      kind: sp.kind === 'foliage' ? 'foliage' : 'bloom',
+      kind: sp.kind === 'foliage' || sp.kind === 'illumination' ? sp.kind : 'bloom',
       name_ja: String(sp.name_ja ?? ''),
       name_en: String(sp.name_en ?? ''),
       // An own photo has no credit in the YAML; the page works with "".

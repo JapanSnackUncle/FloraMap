@@ -15,6 +15,8 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { basemapStyle, registerPmtiles } from '../../src/basemap.ts';
 import { FESTIVAL_COLOR, PHONE_PIN, PIN, PIN_RING_PX, type PinSize } from '../../src/config.ts';
+import { ILLUMINATION_SPECIES } from '../../src/lib/photos.ts';
+import type { PublicData } from '../../src/lib/schema.ts';
 import { RING_COLORS } from '../../src/lib/status.ts';
 import { drawPin, pinStyle, type PinLook } from '../../src/pins.ts';
 import { placeholderPhoto } from '../../src/placeholders.ts';
@@ -291,11 +293,14 @@ export function PinsTool({ tabs }: { tabs: ReactNode }) {
     // Each species' pin close-up as the app shows it (the build's 192 px crops).
     fetch('/data/places.json')
       .then((r) => r.json())
-      .then((d: { places: { plantings: { species: string; pin_src?: string }[] }[] }) => {
+      .then((d: PublicData) => {
         const out: Record<string, string> = {};
-        for (const p of d.places)
+        for (const p of d.places) {
           for (const pl of p.plantings)
             if (pl.pin_src && !out[pl.species]) out[pl.species] = pl.pin_src;
+          for (const il of p.illuminations)
+            if (il.pin_src) out[ILLUMINATION_SPECIES] ??= il.pin_src;
+        }
         setPinSrc(out);
       })
       .catch(() => {});
@@ -306,7 +311,7 @@ export function PinsTool({ tabs }: { tabs: ReactNode }) {
       pinSrc[bloomSp] ?? placeholderPhoto({ type: 'planting', species: bloomSp, kind: 'bloom' }),
     foliage:
       pinSrc[leafSp] ?? placeholderPhoto({ type: 'planting', species: leafSp, kind: 'foliage' }),
-    illumination: placeholderPhoto({ type: 'illumination' }),
+    illumination: pinSrc[ILLUMINATION_SPECIES] ?? placeholderPhoto({ type: 'illumination' }),
   };
   const set = <K extends keyof Look>(k: K, v: Look[K]) => setLook((l) => ({ ...l, [k]: v }));
   const size = phone ? PHONE_PIN : PIN;

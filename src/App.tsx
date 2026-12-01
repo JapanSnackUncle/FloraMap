@@ -23,6 +23,7 @@ import {
   type Filters,
 } from './lib/status';
 import { legendRows } from './legend';
+import { ILLUMINATION_SPECIES } from './lib/photos';
 import { listCountText, listedPlaces } from './listText';
 import { pinStyle } from './pins';
 import { OPENED_WITH_PLACE, useSelectedPlace } from './selectedPlace';
@@ -126,8 +127,10 @@ export default function App() {
   };
   const pinSrc = useMemo(() => {
     const out: Record<string, string> = {};
-    for (const p of data?.places ?? [])
+    for (const p of data?.places ?? []) {
       for (const pl of p.plantings) if (pl.pin_src) out[pl.species] ??= pl.pin_src;
+      for (const il of p.illuminations) if (il.pin_src) out[ILLUMINATION_SPECIES] ??= il.pin_src;
+    }
     return out;
   }, [data]);
 

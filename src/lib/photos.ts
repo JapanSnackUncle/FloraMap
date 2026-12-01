@@ -40,6 +40,13 @@ export interface Crop {
   size: number;
 }
 
+/**
+ * The species.yaml entry whose `pin_photo` is every illumination's pin image (kind
+ * `illumination`, no `starting_days`; no planting may use it; checked in build-data).
+ * Illuminations have no species of their own.
+ */
+export const ILLUMINATION_SPECIES = 'illumination';
+
 /** A species' pin photo is named after the species: `<id>.<one of IMAGE_EXTENSIONS>`. */
 export function isSpeciesPhotoName(speciesId: string, file: string): boolean {
   return IMAGE_EXTENSIONS.some((ext) => file === `${speciesId}${ext}`);

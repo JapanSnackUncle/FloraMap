@@ -10,10 +10,11 @@ import { PHONE_PIN, PIN, type PinSize } from '../../src/config.ts';
 import { cropBox, fitCrop, PIN_SIZE, type Crop } from '../../src/lib/photos.ts';
 import { OWN_LICENSE } from '../../src/lib/schema.ts';
 import {
+  ILLUMINATION_LABELS,
   STAGE_LABELS,
+  type FeatureState,
   type Level,
   type PlaceStatus,
-  type PlantingState,
 } from '../../src/lib/status.ts';
 import { drawPin, pinLook, pinStyle } from '../../src/pins.ts';
 import {
@@ -39,6 +40,29 @@ import { CreditLicenseFields, SaveBar } from './fields.tsx';
 const DEFAULT_CIRCLE: Crop = { x: 50, y: 50, size: 100 };
 /** The stages a pin preview shows (シーズン外 looks the same as まもなく). */
 const PREVIEW_LEVELS: Level[] = [0, 1, 2, 3];
+
+/** The pins previewed for a species of `kind`, each with its stage name. */
+function previewPins(kind: ToolSpecies['kind']): { pin: FeatureState; label: string }[] {
+  const shared = { id: 'preview', confirmed: true, peakSoon: false, why: '' };
+  if (kind === 'illumination')
+    return (['soon', 'lit'] as const).map((state) => ({
+      pin: { ...shared, type: 'illumination', state, featured: false },
+      label: ILLUMINATION_LABELS[state].ja,
+    }));
+  return PREVIEW_LEVELS.map((level) => ({
+    pin: {
+      ...shared,
+      type: 'planting',
+      species: 'preview',
+      kind,
+      level,
+      featured: false,
+      basis: 'report',
+      noRecentInfo: false,
+    },
+    label: STAGE_LABELS[kind][level].ja,
+  }));
+}
 /** Where the resize handle sits on the circle: its lower right, 45° (50% + 50%·cos 45°). */
 const HANDLE_AT = `${50 + 50 * Math.SQRT1_2}%`;
 
@@ -364,7 +388,7 @@ function CircleEditor(props: {
   dims?: Dims;
   onDims: (d: Dims) => void;
   onCrop: (crop: Crop) => void;
-  kind: 'bloom' | 'foliage';
+  kind: ToolSpecies['kind'];
 }) {
   const { src, dims } = props;
   const wrap = useRef<HTMLDivElement>(null);
@@ -465,12 +489,10 @@ function CircleEditor(props: {
             {[PIN, PHONE_PIN].map((size) => (
               <div key={size.size} className="pin-preview-row">
                 <span className="muted small">{size === PIN ? 'desktop' : 'phone'}</span>
-                {PREVIEW_LEVELS.map((level) => (
-                  <figure key={level}>
-                    <PinPreview photo={pinImage} kind={props.kind} level={level} size={size} />
-                    <figcaption className="small muted">
-                      {STAGE_LABELS[props.kind][level].ja}
-                    </figcaption>
+                {previewPins(props.kind).map(({ pin, label }) => (
+                  <figure key={label}>
+                    <PinPreview photo={pinImage} pin={pin} size={size} />
+                    <figcaption className="small muted">{label}</figcaption>
                   </figure>
                 ))}
               </div>
@@ -482,32 +504,14 @@ function CircleEditor(props: {
   );
 }
 
-/** One pin drawn by the app's own code (pinLook, drawPin), for a planting at `level`. */
-function PinPreview(props: {
-  photo: string;
-  kind: 'bloom' | 'foliage';
-  level: Level;
-  size: PinSize;
-}) {
+/** One pin drawn by the app's own code (pinLook, drawPin), for a made-up status. */
+function PinPreview(props: { photo: string; pin: FeatureState; size: PinSize }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { photo, kind, level } = props;
+  const { photo, pin } = props;
   useLayoutEffect(() => {
-    const pin: PlantingState = {
-      type: 'planting',
-      id: 'preview',
-      species: 'preview',
-      kind,
-      level,
-      confirmed: true,
-      basis: 'report',
-      noRecentInfo: false,
-      peakSoon: false,
-      featured: false,
-      why: '',
-    };
     // pinLook only reads the pin, the place's name and plantings, and festivals.
     const ps = {
-      place: { name_ja: '', plantings: [] },
+      place: { name_ja: '', plantings: [], illuminations: [] },
       pin,
       features: [pin],
       festivals: [],
@@ -515,6 +519,6 @@ function PinPreview(props: {
     } as unknown as PlaceStatus;
     const look = pinLook(ps, 'ja');
     if (look && ref.current) drawPin(ref.current, { ...look, photo }, '');
-  }, [photo, kind, level]);
+  }, [photo, pin]);
   return <div ref={ref} style={pinStyle(props.size)} />;
 }

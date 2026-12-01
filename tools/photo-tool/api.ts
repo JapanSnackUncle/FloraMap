@@ -58,7 +58,7 @@ export interface SpeciesPhoto {
 
 export interface ToolSpecies {
   id: string;
-  kind: 'bloom' | 'foliage';
+  kind: 'bloom' | 'foliage' | 'illumination';
   name_ja: string;
   name_en: string;
   /** The YAML's `pin_photo` as it is on disk. */

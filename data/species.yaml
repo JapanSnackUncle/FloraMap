@@ -235,3 +235,12 @@ species:
       credit: "いばらき観光キャンペーン推進協議会"
       license: "ibaraki-photo-library"
       crop: { x: 81, y: 49, size: 7 }
+  - id: illumination
+    kind: illumination
+    name_ja: "イルミネーション"
+    name_en: "Illumination"
+    pin_photo:
+      file: "illumination.jpg"
+      credit: "いばらき観光キャンペーン推進協議会"
+      license: "ibaraki-photo-library"
+      crop: { x: 34, y: 39, size: 14 }

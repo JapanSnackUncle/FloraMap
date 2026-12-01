@@ -534,7 +534,69 @@ describe('pin photos', () => {
     const none = buildData(dataset(), photos);
     expect(none.data!.places[0]!.plantings[0]!.pin_src).toBeUndefined();
   });
+
+  it('every illumination uses the illumination entry’s close-up; none → no pin_src', () => {
+    const d = dataset({ 'species.yaml': SPECIES + ILLUMINATION_ENTRY });
+    const photos = join(d, 'photos');
+    mkdirSync(photos);
+    writeFileSync(join(photos, 'illumination.jpg'), 'lights');
+    const built = buildData(d, photos);
+    expect(built.errors).toEqual([]);
+    expect(built.data!.places[0]!.illuminations[0]!.pin_src).toMatch(
+      /^\/photos\/pins\/illumination-[0-9a-f]{10}\.webp$/,
+    );
+    expect(buildData(dataset(), photos).data!.places[0]!.illuminations[0]!.pin_src).toBeUndefined();
+  });
+
+  it('the illumination entry: only id illumination, no starting_days, no plantings', () => {
+    const species = (entry: string) => ({ 'species.yaml': SPECIES + entry });
+    const fails = (overrides: Record<string, string>, fragment: string) =>
+      expect(errorsFor(overrides).join('\n')).toContain(fragment);
+    fails(
+      species(ILLUMINATION_ENTRY.replace('id: illumination', 'id: lights')),
+      'only "illumination" may have, and it must have, kind illumination',
+    );
+    fails(
+      species(
+        ILLUMINATION_ENTRY.replace('kind: illumination', 'kind: bloom\n    starting_days: 7'),
+      ),
+      'only "illumination" may have, and it must have, kind illumination',
+    );
+    fails(
+      species(
+        ILLUMINATION_ENTRY.replace(
+          'kind: illumination',
+          'kind: illumination\n    starting_days: 7',
+        ),
+      ),
+      'illumination: an illumination has no starting_days',
+    );
+    fails(
+      { 'species.yaml': SPECIES.replace('    starting_days: 7\n', '') },
+      'ume: starting_days is required',
+    );
+    fails(
+      {
+        'species.yaml': SPECIES + ILLUMINATION_ENTRY,
+        'places/ibaraki/mito/test-park.yaml': PLACE.replace(
+          'species: ume',
+          'species: illumination',
+        ),
+      },
+      'planting test-park-ume: "illumination" is not a species for plantings',
+    );
+  });
 });
+
+/** The illumination entry (its pin_photo is every illumination's pin), to append to SPECIES. */
+const ILLUMINATION_ENTRY = `  - id: illumination
+    kind: illumination
+    name_ja: "イルミネーション"
+    name_en: "Illumination"
+    pin_photo:
+      file: "illumination.jpg"
+      license: "own"
+`;
 
 // ---------- place photos
 
