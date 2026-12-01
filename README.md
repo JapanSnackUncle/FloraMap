@@ -38,16 +38,18 @@ npm run watch -- --dry-run --date 2027-01-17  # the same for any other day
 npm run watch -- --fetch                      # fetch the sources due today
 npm run watch -- --fetch --all                # fetch every source (checks every URL still works)
 npm run watch -- --fetch --only kodokan-ume-status
-npm run watch -- --run                        # schedule, fetch, compare; write state and log
+npm run watch -- --read mito-kanko-ume        # fetch one source now, print what the LLM finds
+npm run watch -- --read kodokan-ume-status --url https://kodokan-ibaraki.jp/news/detail?id=2270
+npm run watch -- --run                        # schedule, fetch, compare, read; write state and log
 ```
 
-`--run` is a whole run so far (stages 1–3): it fetches the due sources, marks each changed, unchanged or failed, and appends one line per source to the log. For an index source (`index: true`) it also follows the new links in the page's main content and logs one line per page followed (CLAUDE.md, "Index sources"); a source's first run only marks the links it finds as seen. Locally it writes its state and log to `watcher/out/state.json` and `watcher/out/log.csv`, so trying it never touches the real ones; only `--run --live` (the GitHub Actions run) writes `watcher/state.json` and `watcher/log.csv`. Delete `watcher/out/` to start over.
+`--run` is a whole run so far (stages 1–4): it fetches the due sources, marks each changed, unchanged or failed, reads the changed ones with the LLM (printing each finding), and appends one line per source to the log, with the number of findings. A page that couldn't be read (no API key, a failed call) is read again on the next run. Each page read also leaves its raw LLM answer in `watcher/out/<date>/<source>.llm.json` (followed posts `<source>+1.llm.json`…), beside the page's `.txt` and `.png`: the model's answer before any check, so you can tell a wrong reading from one our checks changed. For an index source (`index: true`) it also follows the new links in the page's main content and logs one line per page followed (CLAUDE.md, "Index sources"); a source's first run only marks the links it finds as seen. Locally it writes its state and log to `watcher/out/state.json` and `watcher/out/log.csv`, so trying it never touches the real ones; only `--run --live` (the GitHub Actions run) writes `watcher/state.json` and `watcher/log.csv`. Delete `watcher/out/` to start over.
 
 Fetching renders each page in a headless Chromium (Playwright), as `KisetsuDoki/1.0`, obeying robots.txt and waiting 5 seconds between pages on the same site. One-time setup on a new PC: `npx playwright install chromium` (about 125 MB). Each source ends as ok, redirect, not-found, empty, blocked or error; `--fetch` saves each page's text and screenshot in `watcher/out/<date>/` (git-ignored) so you can see what the watcher saw (pages followed from an index source as `<source id>+1`, `+2`…), and lists what each index source would do with its links.
 
 A dry run writes nothing. It reads `watcher/state.json` if there is one (each source's last check; for index sources, the links seen); without it, every weekly source counts as due. The cadence rules are in CLAUDE.md ("Check cadence") and the code in `watcher/schedule-checks.ts`.
 
-**LLM reading (stage 4, `watcher/read-pages-llm.ts`).** A changed page's text and screenshot go to an LLM, which returns findings (stage, dates, with the quote each came from); the code checks every text quote is really on the page. The model sits behind one interface (`watcher/llm/`): Gemini for now. It needs an API key: create one in Google AI Studio (aistudio.google.com, "Get API key"), copy `.env.example` to `.env` and paste it there. `.env` is git-ignored, so the key never reaches GitHub; the Actions run will get it from a GitHub secret.
+**LLM reading (stage 4, `watcher/read-pages-llm.ts`).** A changed page's text and screenshot go to an LLM, which returns findings (stage, dates, with the quote each came from); the code checks every text quote is really on the page. The model sits behind one interface (`watcher/llm/`): Gemini for now. It needs an API key: create one in Google AI Studio (aistudio.google.com, "Get API key"), copy `.env.example` to `.env` and paste it there. `.env` is git-ignored, so the key never reaches GitHub; the Actions run will get it from a GitHub secret. `--read <source-id>` tries it on one live source and writes nothing; on an index source it reads what the next run would follow, or the post you give with `--url`.
 
 **The eval** checks how well a model reads real pages:
 
@@ -58,7 +60,7 @@ npm run eval -- --only hitachi-sakura-banner
 npm run eval:collect -- <case> <source-id> <url> [--today YYYY-MM-DD]   # save a page as a case
 ```
 
-Cases live in `watcher/eval/pages/` (git-ignored: other sites' text and photos stay off the public repo), one folder each with `page.txt`, `page.png` and `case.json`, which holds the expected answers (format in `watcher/eval/cases.ts`). A case marked `"draft": true` has answers no one has checked yet; delete that line once you have. Each case is one LLM call, which counts against the free tier's daily limit.
+Cases live in `watcher/eval/pages/` (git-ignored: other sites' text and photos stay off the public repo), one folder each with `page.txt`, `page.png` and `case.json`, which holds the expected answers (format in `watcher/eval/cases.ts`). A case marked `"draft": true` has answers no one has checked yet; delete that line once you have. Each case is one LLM call, which counts against the free tier's daily limit. Each case's raw answer goes to `watcher/eval/results/<model>/<case>.json` (git-ignored), replaced by the next run of the same model.
 
 ## Photo tool
 

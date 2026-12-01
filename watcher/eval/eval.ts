@@ -6,13 +6,18 @@
 //   npm run eval -- --only hitachi-sakura-banner
 //
 // Prints one line per expected or unexpected finding, then the score. Draft cases (answers not
-// yet checked by R) are scored separately. Needs GEMINI_API_KEY in .env.
+// yet checked by R) are scored separately. Each case's raw LLM answer is saved in
+// watcher/eval/results/<model>/<case>.json (git-ignored), replaced on the next run of that model.
+// Needs GEMINI_API_KEY in .env.
 
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { buildData } from '../../scripts/build-data.ts';
 import { geminiProvider } from '../llm/gemini.ts';
-import { readPage, subjectsFor } from '../read-pages-llm.ts';
+import { describeFinding, rawRecord, readPage, subjectsFor } from '../read-pages-llm.ts';
 import { judge, loadCases, PAGES_DIR } from './cases.ts';
+
+const RESULTS_DIR = join(dirname(PAGES_DIR), 'results');
 
 /** Pause between calls: the free tier also limits calls per minute. */
 const GAP_MS = Number(process.env.EVAL_GAP_MS ?? 5000);
@@ -35,6 +40,9 @@ if (!cases.length) {
   process.exit(1);
 }
 const provider = geminiProvider(arg('--model'));
+// "gemini:gemini-3.5-flash-lite" -> folder "gemini-gemini-3.5-flash-lite" (no ":" on Windows).
+const resultsDir = join(RESULTS_DIR, provider.name.replace(/[^\w.-]+/g, '-'));
+mkdirSync(resultsDir, { recursive: true });
 console.log(`${provider.name}: ${cases.length} case(s)\n`);
 
 const score: Record<'checked' | 'draft', [number, number]> = { checked: [0, 0], draft: [0, 0] };
@@ -55,16 +63,16 @@ for (const [n, c] of cases.entries()) {
   const started = Date.now();
   const r = await readPage(page, subjectsFor(source, docs), provider, c.data.today);
   const secs = ((Date.now() - started) / 1000).toFixed(1);
+  writeFileSync(
+    join(resultsDir, `${c.name}.json`),
+    rawRecord(provider.name, c.data.url, c.data.today, r),
+  );
   console.log(`${c.name}${c.data.draft ? ' (draft)' : ''}  ${secs}s`);
   for (const f of r.flags) console.log(`  flag: ${f.text}`);
   const judged = r.read ? judge(c.data, r.findings) : [];
   for (const j of judged)
     console.log(`  ${j.ok ? 'ok  ' : 'MISS'} ${j.id}${j.why ? `: ${j.why}` : ''}`);
-  for (const f of r.findings) {
-    const quotes = f.evidence.map((e) => `${e.where}「${e.quote}」`).join(' ');
-    const flags = f.flags.length ? ` [${f.flags.join('; ')}]` : '';
-    console.log(`       ${f.subjectRef.id}: ${valueText(f)} ${quotes}${flags}`);
-  }
+  for (const f of r.findings) console.log(`       ${describeFinding(f)}`);
   const s = c.data.draft ? score.draft : score.checked;
   // An unread page, or a page expected to give nothing that gave nothing, counts as one item.
   const items = judged.length || 1;
@@ -76,17 +84,3 @@ for (const [n, c] of cases.entries()) {
 console.log(`Checked cases: ${score.checked[0]}/${score.checked[1]} right`);
 if (score.draft[1])
   console.log(`Draft cases:   ${score.draft[0]}/${score.draft[1]} match the draft answers`);
-
-function valueText(f: Parameters<typeof judge>[1][number]): string {
-  const parts = [
-    f.level !== undefined && `level ${f.level}${f.stage_words ? ` (${f.stage_words})` : ''}`,
-    f.sharePct !== undefined && `share ${f.sharePct}% (words: level ${f.wordsLevel ?? '-'})`,
-    f.date && `${f.date_kind} ${f.date}`,
-    (f.from || f.to) && `${f.from ?? '?'}〜${f.to ?? '?'}`,
-    f.hours?.length && `${f.hours.length} hours row(s)`,
-    f.announced !== undefined && (f.announced ? 'announced' : 'not announced'),
-    f.cancelled && 'cancelled',
-    f.parts && `parts: ${f.parts}`,
-  ];
-  return parts.filter(Boolean).join(', ');
-}

@@ -38,3 +38,4 @@ public/photos/
 
 # LLM eval pages and answers (other sites' content; see watcher/eval/cases.ts)
 watcher/eval/pages/
+watcher/eval/results/

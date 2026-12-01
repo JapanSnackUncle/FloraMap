@@ -293,6 +293,8 @@ export interface PageReading {
   newestUpdateDate?: string;
   findings: CheckedFinding[];
   flags: Flag[];
+  /** The model's answer as it came back, before any check (none when the call failed). */
+  raw?: unknown;
 }
 
 export async function readPage(
@@ -316,7 +318,7 @@ export async function readPage(
   } catch (e) {
     return { read: false, findings: [], flags: [flag(`LLM call failed: ${errorText(e)}`)] };
   }
-  return checkAnswer(raw, schema, page, subjects, flag);
+  return { ...checkAnswer(raw, schema, page, subjects, flag), raw };
 }
 
 /** The checks on the model's answer (pure; exported for tests). */
@@ -425,4 +427,37 @@ export function isDate(s: string): boolean {
 function errorText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
   return m.length > 200 ? `${m.slice(0, 200)}…` : m;
+}
+
+/**
+ * What local runs and the eval save per page read (git-ignored), for debugging: the model's answer
+ * before any check, next to what the checks made of it.
+ */
+export function rawRecord(model: string, url: string, today: string, r: PageReading): string {
+  const record = {
+    model,
+    url,
+    today,
+    read: r.read,
+    flags: r.flags.map((f) => f.text),
+    raw: r.raw ?? null,
+  };
+  return `${JSON.stringify(record, null, 2)}\n`;
+}
+
+/** One line for a finding, for the terminal (eval, --read, --run): ID, values, quotes, flags. */
+export function describeFinding(f: CheckedFinding): string {
+  const values = [
+    f.level !== undefined && `level ${f.level}${f.stage_words ? ` (${f.stage_words})` : ''}`,
+    f.sharePct !== undefined && `share ${f.sharePct}% (words: level ${f.wordsLevel ?? '-'})`,
+    f.date && `${f.date_kind} ${f.date}`,
+    (f.from || f.to) && `${f.from ?? '?'}〜${f.to ?? '?'}`,
+    f.hours?.length && `${f.hours.length} hours row(s)`,
+    f.announced !== undefined && (f.announced ? 'announced' : 'not announced'),
+    f.cancelled && 'cancelled',
+    f.parts && `parts: ${f.parts}`,
+  ].filter(Boolean);
+  const quotes = f.evidence.map((e) => `${e.where}「${e.quote}」`).join(' ');
+  const flags = f.flags.length ? ` [${f.flags.join('; ')}]` : '';
+  return `${f.subjectRef.id}: ${values.join(', ')} ${quotes}${flags}`;
 }

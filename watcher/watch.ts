@@ -1,13 +1,20 @@
-// The watcher (CLAUDE.md, "Status pipeline"). Stages 1–3 exist so far, with index sources' links
-// followed (follow-index.ts):
+// The watcher (CLAUDE.md, "Status pipeline"). Stages 1–4 exist so far, with index sources' links
+// followed (follow-index.ts) and changed pages read by the LLM (read-stage.ts):
 //
 //   npm run watch -- --dry-run                    sources due today, and why
 //   npm run watch -- --dry-run --date 2027-01-15  the same for another day
 //   npm run watch -- --fetch                      fetch the sources due today
 //   npm run watch -- --fetch --all                fetch every source, due or not
 //   npm run watch -- --fetch --only kodokan-ume-status   one source
-//   npm run watch -- --run                        schedule, fetch, compare; write state and log
+//   npm run watch -- --read mito-kanko-ume        fetch one source now and read it with the LLM
+//   npm run watch -- --read kodokan-ume-status --url https://kodokan-ibaraki.jp/news/detail?id=2269
+//   npm run watch -- --run                        schedule, fetch, compare, read; write state and log
 //
+// --read writes no state or log: it prints the findings, and saves the page and the raw LLM answer
+// in watcher/out/<date>/ like a local --run (<name>.txt, .png, .llm.json). On an index source it
+// reads what the next run would (new links, the last page with findings), or the --url page.
+// The LLM needs GEMINI_API_KEY (.env locally, a secret in Actions); without it --run reads
+// nothing, and the pages it would have read are retried next run.
 // --dry-run and --fetch only read the state. --fetch saves each page's text and screenshot in
 // watcher/out/<date>/ (git-ignored) for R to look at, pages followed from an index source as
 // <source id>+1, +2…, and lists what each index source would do with its links; the real run
@@ -15,7 +22,7 @@
 // --run writes its state and log to watcher/out/ (git-ignored) so local tries don't touch the
 // real ones; --run --live writes watcher/state.json and watcher/log.csv (the GitHub Actions run).
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildData } from '../scripts/build-data.ts';
@@ -29,27 +36,47 @@ import {
   type Flag,
   type IndexPlan,
 } from './follow-index.ts';
+import { geminiProvider } from './llm/gemini.ts';
 import { appendLog, logLines, runStamp } from './log.ts';
+import {
+  describeFinding,
+  rawRecord,
+  readPage,
+  subjectsFor,
+  type LlmProvider,
+  type PageReading,
+} from './read-pages-llm.ts';
+import { readChanged, settleReads } from './read-stage.ts';
 import { scheduleChecks } from './schedule-checks.ts';
 import { loadState, saveState } from './state.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, 'out');
+const ENV_FILE = join(HERE, '..', '.env');
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 const args = process.argv.slice(2);
 const arg = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const dateArg = arg('--date');
 const only = arg('--only');
 const live = args.includes('--live');
+const readId = arg('--read');
+const urlArg = arg('--url');
 const mode = args.includes('--run')
   ? 'run'
-  : args.includes('--fetch')
-    ? 'fetch'
-    : args.includes('--dry-run')
-      ? 'dry-run'
-      : null;
+  : args.includes('--read')
+    ? 'read'
+    : args.includes('--fetch')
+      ? 'fetch'
+      : args.includes('--dry-run')
+        ? 'dry-run'
+        : null;
 if (!mode) {
-  console.error('Use --dry-run, --fetch or --run (see the top of watcher/watch.ts).');
+  console.error('Use --dry-run, --fetch, --read or --run (see the top of watcher/watch.ts).');
+  process.exit(1);
+}
+if (mode === 'read' && !readId) {
+  console.error('Use --read <source-id> [--url <page>]');
   process.exit(1);
 }
 if (dateArg !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) {
@@ -58,7 +85,9 @@ if (dateArg !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) {
 }
 const today = dateArg ?? todayJst();
 // A local --run keeps its own state next to its output; only --live uses the real one.
-const stateFile = mode === 'run' && !live ? join(OUT, 'state.json') : join(HERE, 'state.json');
+// --read looks at the same state a local --run would use, read only.
+const stateFile =
+  (mode === 'run' || mode === 'read') && !live ? join(OUT, 'state.json') : join(HERE, 'state.json');
 const logFile = live ? join(HERE, 'log.csv') : join(OUT, 'log.csv');
 
 const { docs, errors } = buildData();
@@ -82,6 +111,8 @@ if (mode === 'dry-run') {
     console.log(`${d.source.id}${tags}`);
     for (const r of d.reasons) console.log(`  - ${r.text}`);
   }
+} else if (mode === 'read') {
+  await readOne(readId!, urlArg);
 } else {
   const sources =
     mode === 'fetch' && only
@@ -111,8 +142,11 @@ if (mode === 'dry-run') {
   const followed = requests.length ? await fetchPages(requests) : [];
 
   mkdirSync(join(OUT, today), { recursive: true });
-  for (const p of pages) save(join(OUT, today), p, p.id);
-  followed.forEach((p, i) => save(join(OUT, today), p, `${p.id}+${i + 1}`));
+  // Each page's file name in watcher/out/<date>/ (its text, screenshot and raw LLM answer).
+  const names = new Map<FetchedPage, string>();
+  for (const p of pages) names.set(p, p.id);
+  followed.forEach((p, i) => names.set(p, `${p.id}+${i + 1}`));
+  for (const [p, name] of names) save(join(OUT, today), p, name);
 
   if (mode === 'fetch') {
     const width = Math.max(...pages.map((p) => p.id.length));
@@ -150,15 +184,33 @@ ${countText([...pages, ...followed].map((p) => p.status))}. Pages: ${join(OUT, t
       checks.push({ ...c, note: r.note }, ...r.checks);
       flags.push(...r.flags);
     }
-    saveState(stateFile, next);
-    const lines = logLines(runAt, checks);
+    // Stage 4: read the changed pages (read-stage.ts); a page not read keeps its old state.
+    const toRead = checks.filter((c) => c.read).length;
+    const provider = toRead ? makeProvider() : null;
+    if (toRead) console.log(`Reading ${toRead} page${toRead === 1 ? '' : 's'}…\n`);
+    const results = await readChanged(checks, pages, followed, docs, provider, today);
+    if (provider)
+      for (const r of results)
+        saveRaw(join(OUT, today), names.get(r.page)!, provider.name, r.page.url, r.reading);
+    const settled = settleReads(results, state, next);
+    const logged = checks.map((c) => settled.checks.get(c) ?? c);
+    flags.push(...settled.flags);
+
+    saveState(stateFile, settled.state);
+    const lines = logLines(runAt, logged);
     appendLog(logFile, lines);
     for (const l of lines) console.log(l);
+    for (const r of results)
+      for (const f of r.reading.findings)
+        console.log(
+          `FINDING ${r.check.id}${r.check.page ? ` ${r.check.page}` : ''}: ${describeFinding(f)}`,
+        );
     for (const f of flags) console.log(`FLAG ${f.source_id}: ${f.text}`);
-    const read = checks.filter((c) => c.read).length;
+    const read = results.filter((r) => r.reading.read).length;
+    const findings = results.reduce((n, r) => n + r.reading.findings.length, 0);
     console.log(
       `
-${countText(checks.map((c) => c.outcome))}; ${read} to read; ${flags.length} flagged.` +
+${countText(logged.map((c) => c.outcome))}; ${read} of ${toRead} read, ${findings} findings; ${flags.length} flagged.` +
         `
 State: ${stateFile}
 Log: ${logFile}`,
@@ -182,10 +234,77 @@ function printPlan(plan: IndexPlan, followed: FetchedPage[]) {
   for (const f of followed) console.log(`${pad}  ${f.status.padEnd(9)} ${f.url}`);
 }
 
+/** The LLM, or null (with a warning) when there's no API key: pages are then retried next run. */
+function makeProvider(): LlmProvider | null {
+  try {
+    return geminiProvider();
+  } catch (e) {
+    console.warn(`Not reading pages: ${e instanceof Error ? e.message : e}\n`);
+    return null;
+  }
+}
+
+/** --read: fetch one source's page(s) now and print what the LLM finds. Writes nothing. */
+async function readOne(id: string, url: string | undefined) {
+  const source = docs!.sources.find((s) => s.id === id);
+  if (!source) {
+    console.error(`No source "${id}" in sources.yaml`);
+    process.exit(1);
+  }
+  let targets = [{ id, url: url ?? source.url, screenshot: true }];
+  if (source.index && !url) {
+    // The index page is never read itself: read what the next run would follow from it.
+    const [index] = await fetchPages([{ id, url: source.url, screenshot: false }]);
+    if (!index || !READABLE.includes(index.status)) {
+      console.error(`${id}: index page ${index?.status ?? 'not fetched'} ${index?.detail ?? ''}`);
+      process.exit(1);
+    }
+    const plan = planIndex(id, index, state.index[id]);
+    targets = plan.firstRun ? [] : followRequests(plan);
+    if (!targets.length) {
+      console.log(
+        `${id} is an index source with ${plan.firstRun ? 'no state yet' : 'nothing new'} (${stateFile}).` +
+          ` Read one of its posts with --url, e.g.:`,
+      );
+      for (const l of plan.candidates.slice(0, 5)) console.log(`  ${l}`);
+      return;
+    }
+    await new Promise((ok) => setTimeout(ok, HOST_GAP_MS));
+  }
+  const provider = makeProvider();
+  if (!provider) process.exit(1);
+  const fetched = await fetchPages(targets);
+  const subjects = subjectsFor(source, docs!);
+  console.log(
+    `${provider.name}, today ${today}; ${id} covers: ${subjects.map((s) => s.id).join(', ')}\n`,
+  );
+  const dir = join(OUT, today);
+  mkdirSync(dir, { recursive: true });
+  for (const [i, p] of fetched.entries()) {
+    console.log(`${p.url}  ${p.status}${p.detail ? ` (${p.detail})` : ''}`);
+    if (!READABLE.includes(p.status)) continue;
+    const name = source.index && !url ? `${id}+${i + 1}` : id;
+    const r = await readPage({ ...p, hint: source.format }, subjects, provider, today);
+    save(dir, p, name);
+    saveRaw(dir, name, provider.name, p.url, r);
+    if (!r.read) console.log('  not read');
+    else if (!r.findings.length) console.log('  no findings');
+    if (r.newestUpdateDate) console.log(`  newest update on the page: ${r.newestUpdateDate}`);
+    for (const f of r.findings) console.log(`  ${describeFinding(f)}`);
+    for (const f of r.flags) console.log(`  FLAG: ${f.text}`);
+    console.log();
+  }
+}
+
 function countText(values: string[]): string {
   const n = new Map<string, number>();
   for (const v of values) n.set(v, (n.get(v) ?? 0) + 1);
   return [...n].map(([v, c]) => `${c} ${v}`).join(', ') || 'nothing';
+}
+
+/** The LLM's raw answer beside the page's copy: <name>.llm.json (rawRecord). */
+function saveRaw(dir: string, name: string, model: string, url: string, r: PageReading) {
+  writeFileSync(join(dir, `${name}.llm.json`), rawRecord(model, url, today, r));
 }
 
 function save(dir: string, p: FetchedPage, name: string) {

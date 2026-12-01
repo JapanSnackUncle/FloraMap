@@ -6,6 +6,7 @@ import { geminiSchema } from './llm/gemini.ts';
 import {
   answerSchema,
   isDate,
+  rawRecord,
   levelForShare,
   readPage,
   shareOf,
@@ -199,7 +200,31 @@ describe('readPage', () => {
 
   it('accepts no findings (changed, nothing new)', async () => {
     const r = await read({ findings: [] });
-    expect(r).toEqual({ read: true, newestUpdateDate: undefined, findings: [], flags: [] });
+    expect(r).toEqual({
+      read: true,
+      newestUpdateDate: undefined,
+      findings: [],
+      flags: [],
+      raw: { findings: [] },
+    });
+  });
+
+  it('keeps the raw answer, even one the checks threw away, for rawRecord', async () => {
+    const answer = { findings: [ume({ evidence: [{ where: 'text', quote: '5分咲き' }] })] };
+    const r = await read(answer);
+    expect(r.findings).toEqual([]);
+    expect(r.raw).toEqual(answer);
+    const rec = JSON.parse(rawRecord('fake', page.url, '2027-01-31', r));
+    expect(rec).toMatchObject({
+      model: 'fake',
+      url: page.url,
+      today: '2027-01-31',
+      read: true,
+      raw: answer,
+    });
+    expect(rec.flags[0]).toContain('quote not on the page');
+    const failed = await read(new Error('429'));
+    expect(JSON.parse(rawRecord('fake', page.url, '2027-01-31', failed)).raw).toBeNull();
   });
 });
 
