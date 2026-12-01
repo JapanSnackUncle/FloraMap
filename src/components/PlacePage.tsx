@@ -47,6 +47,12 @@ function Links({ urls }: { urls?: string[] }) {
   );
 }
 
+const EVENT_TAG = {
+  on: 'eventOn',
+  upcoming: 'eventUpcoming',
+  cancelled: 'eventCancelled',
+} as const;
+
 function Info({ label, children }: { label: string; children: ReactNode }) {
   if (!children) return null;
   return (
@@ -109,7 +115,7 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
 
 /** The place page (CLAUDE.md, "Place page"): status first, practical info, シーズン外 last. */
 export default function PlacePage(props: Props) {
-  const { ps, today, lang, onBack, onClose } = props;
+  const { ps, lang, onBack, onClose } = props;
   const p = ps.place;
   const current = ps.features.filter((s) => !isOff(s));
   const off = ps.features.filter(isOff);
@@ -175,33 +181,48 @@ export default function PlacePage(props: Props) {
         </section>
       )}
 
-      {ps.festivals.length > 0 && (
+      {/* イベント: 開催中, 開催予定, 中止 (CLAUDE.md, "イベント / Events section"). A cancelled
+          festival shows only its name, tag, year line and links: fees and the rest describe an
+          event that isn't happening. */}
+      {ps.events.length > 0 && (
         <section>
-          <h3>{t('filterFestivals', lang)}</h3>
+          <h3>{t('events', lang)}</h3>
           <ul className="page-features">
-            {ps.festivals.map((f) => {
-              const ed = f.editions.find((e) => e.from && e.to && e.from <= today && today <= e.to);
-              return (
-                <li key={f.id} className="page-feature no-photo">
-                  <span className="list-fest">
-                    <strong>{pick(lang, f.name_ja, f.name_en)}</strong>
+            {ps.events.map(({ festival: f, status, from, to, year }) => (
+              <li key={f.id} className="page-feature no-photo">
+                <span className={`list-fest${status === 'on' ? ' on' : ''}`}>
+                  <strong>{pick(lang, f.name_ja, f.name_en)}</strong>
+                  <span
+                    className={`stage-tag ${status === 'upcoming' ? 'muted' : `event-${status}`}`}
+                  >
+                    {t(EVENT_TAG[status], lang)}
                   </span>
-                  {ed && (
-                    <span className="list-status">
-                      {md(ed.from!)}〜{md(ed.to!)}
-                    </span>
-                  )}
-                  <dl className="page-info">
-                    <Info label={t('fees', lang)}>{pick(lang, f.fee_ja, f.fee_en)}</Info>
-                    <Info label={t('parking', lang)}>{pick(lang, f.parking_ja, f.parking_en)}</Info>
-                    <Info label={t('nightEvents', lang)}>
-                      {pick(lang, f.night_events_ja, f.night_events_en)}
-                    </Info>
-                  </dl>
-                  <Links urls={f.official_urls} />
-                </li>
-              );
-            })}
+                </span>
+                {status === 'cancelled' ? (
+                  <span className="list-status">
+                    {t('cancelledYear', lang).replace('{y}', String(year))}
+                  </span>
+                ) : (
+                  <>
+                    {from && to && (
+                      <span className="list-status">
+                        {md(from)}〜{md(to)}
+                      </span>
+                    )}
+                    <dl className="page-info">
+                      <Info label={t('fees', lang)}>{pick(lang, f.fee_ja, f.fee_en)}</Info>
+                      <Info label={t('parking', lang)}>
+                        {pick(lang, f.parking_ja, f.parking_en)}
+                      </Info>
+                      <Info label={t('nightEvents', lang)}>
+                        {pick(lang, f.night_events_ja, f.night_events_en)}
+                      </Info>
+                    </dl>
+                  </>
+                )}
+                <Links urls={f.official_urls} />
+              </li>
+            ))}
           </ul>
         </section>
       )}

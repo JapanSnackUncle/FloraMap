@@ -115,6 +115,7 @@ export function rowText(s: FeatureState, today: string, lang: Lang): RowText {
       const n = s.countdownDays;
       return line(ja ? `点灯まで あと${n}日` : `Lights on in ${n} day${n === 1 ? '' : 's'}`);
     }
+    if (s.cancelled) return line(ja ? '今シーズンは中止' : 'Cancelled this season');
     return line('');
   }
 

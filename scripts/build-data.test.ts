@@ -165,6 +165,50 @@ describe('a valid dataset', () => {
   });
 });
 
+// test-park-ume: window 2/21〜3/10, ume starting_days 7 -> season 2027-01-31〜2027-04-09.
+// The fixture's own row is 2027-02-20, level 1, official.
+describe('status rows against seasons (A4)', () => {
+  const withRows = (...rows: string[]) =>
+    buildData(dataset({ 'statuses.csv': STATUSES + rows.join('\n') + '\n' }));
+
+  it('the fixture has no warnings', () => {
+    expect(buildData(dataset()).warnings).toEqual([]);
+  });
+
+  it('fails on a report lower than an earlier report in the same season', () => {
+    const { errors } = withRows('test-park-ume,2027-02-25,as_of,0,official,test-source,,,');
+    expect(errors.join('\n')).toContain('level 0 is lower than level 1 reported on 2027-02-20');
+  });
+
+  it('goes by date, not CSV order', () => {
+    const { errors } = withRows('test-park-ume,2027-02-10,as_of,0,admin,,,,');
+    expect(errors).toEqual([]);
+  });
+
+  it('accepts a lower report in the next season, and a lower forecast', () => {
+    const { errors } = withRows(
+      'test-park-ume,2028-02-10,as_of,0,official,test-source,,,',
+      'test-park-ume,2027-02-25,,0,forecast,,,,',
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it('warns, without failing, on a row outside every season', () => {
+    const { errors, warnings } = withRows(
+      'test-park-ume,2027-01-10,as_of,0,official,test-source,,,',
+    );
+    expect(errors).toEqual([]);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('outside every season of this planting, saved but not used');
+    expect(warnings[0]).toContain('next season opens 2027-01-31');
+  });
+
+  it('counts a report the day the season opens as in season', () => {
+    const { warnings } = withRows('test-park-ume,2027-01-31,as_of,0,official,test-source,,,');
+    expect(warnings).toEqual([]);
+  });
+});
+
 describe('the build fails on', () => {
   const fails = (overrides: Record<string, string | null>, ...fragments: string[]) => {
     const errors = errorsFor(overrides);
@@ -254,6 +298,38 @@ describe('the build fails on', () => {
       },
       'planting_ids',
     );
+  });
+
+  it('a festival edition ID that does not end in its year', () => {
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'test-ume-matsuri-2027',
+          'test-ume-matsuri-next',
+        ),
+      },
+      'the ID must end in its year',
+    );
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'test-ume-matsuri-2027',
+          'test-ume-matsuri-2026',
+        ),
+      },
+      'the ID says 2026 but from is 2027-02-11',
+    );
+  });
+
+  it('but accepts a cancelled edition with no dates', () => {
+    expect(
+      errorsFor({
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          '    from: "2027-02-11"\n    to: "2027-03-22"\n    dates_announced: true',
+          '    dates_announced: false\n    cancelled: true',
+        ),
+      }),
+    ).toEqual([]);
   });
 
   it('announced dates with no dates', () => {

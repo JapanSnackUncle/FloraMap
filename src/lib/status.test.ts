@@ -38,7 +38,7 @@ function planting(
     kind: 'bloom',
     species: 'ume',
     windows: [{ start: '02-3', end: '03-1' }], // 2/21 – 3/10
-    starting_days: 7, // 咲き始め 2/14 – 2/20, まもなく 1/31 – 2/13
+    starting_days: 7, // 咲き始め 2/14 – 2/20, 開花前 1/31 – 2/13
     statuses: statuses.map((s) => ({ ...defaults, ...s })),
     ...rest,
   } as PublicPlanting;
@@ -102,11 +102,11 @@ describe('dates', () => {
 describe('usual window only (no reports)', () => {
   const p = planting(); // window 2/21 – 3/10
 
-  it('is シーズン外 before the まもなく period', () => {
+  it('is シーズン外 before the 開花前 period', () => {
     expect(state(p, '2027-01-30')).toMatchObject({ level: 4, basis: 'off-season' });
   });
 
-  it('is まもなく for 14 days before 咲き始め, as an estimate', () => {
+  it('is 開花前 for 14 days before 咲き始め, as an estimate', () => {
     expect(state(p, '2027-01-31')).toMatchObject({
       level: 0,
       confirmed: false,
@@ -309,6 +309,47 @@ describe('stale fallback', () => {
     expect(state(p, '2027-03-04')).toMatchObject({ noRecentInfo: true, confirmed: false });
   });
 
+  describe('after the usual window, a stale 見頃 follows the window down', () => {
+    // 弘道館 2026: last post 2/25 (about 見頃), nothing after. Window 2/21 – 3/10, season to 4/9.
+    const kodokan = (statuses: Status[]) => planting({ starting_days: 21, statuses });
+    const peak = { date: '2027-02-25', level: 2 as const };
+
+    it('stays 見頃 (thin) while the window lasts', () => {
+      expect(state(kodokan([peak]), '2027-03-08')).toMatchObject({
+        level: 2,
+        basis: 'last-report',
+      });
+    });
+
+    it('is 見頃過ぎ for 10 days after the window, then シーズン外', () => {
+      expect(state(kodokan([peak]), '2027-03-11')).toMatchObject({
+        level: 3,
+        confirmed: false,
+        basis: 'last-report',
+      });
+      expect(state(kodokan([peak]), '2027-03-20').level).toBe(3);
+      expect(state(kodokan([peak]), '2027-03-21')).toMatchObject({
+        level: 4,
+        basis: 'off-season',
+      });
+    });
+
+    it('does the same to a stale forecast', () => {
+      const p = kodokan([peak, { date: '2027-03-01', level: 2, kind: 'forecast' }]);
+      expect(state(p, '2027-03-15')).toMatchObject({ level: 3, basis: 'forecast' });
+    });
+
+    it('never raises a stale 開花前 or 咲き始め (a late year)', () => {
+      const p = kodokan([{ date: '2027-03-05', level: 1 }]);
+      expect(state(p, '2027-03-25')).toMatchObject({ level: 1, basis: 'last-report' });
+    });
+
+    it('leaves a fresh or aging report alone (a late year)', () => {
+      const p = kodokan([{ date: '2027-03-25', level: 2 }]);
+      expect(state(p, '2027-03-28')).toMatchObject({ level: 2, confirmed: true });
+    });
+  });
+
   it('ignores statuses older than 60 days', () => {
     const p = planting({
       windows: [{ start: '01-1', end: '04-3' }],
@@ -425,6 +466,55 @@ describe('illuminations', () => {
       state: 'lit',
       confirmed: false,
       hoursJa: '16:30〜20:30',
+    });
+  });
+
+  describe('cancelled', () => {
+    const lastSeason = {
+      season: '2025-26',
+      from: '2025-11-28',
+      to: '2025-12-25',
+      dates_announced: true,
+    };
+
+    it('is シーズン外 all season, even with dates: no gold pin', () => {
+      const il = illumination([
+        {
+          season: '2026-27',
+          from: '2026-11-07',
+          to: '2027-01-31',
+          dates_announced: true,
+          cancelled: true,
+        },
+      ]);
+      expect(illuminationState(il, '2026-11-25')).toMatchObject({ state: 'off', cancelled: true });
+      expect(illuminationState(il, '2026-11-01')).toMatchObject({ state: 'off', cancelled: true });
+    });
+
+    it("doesn't borrow last season's dates", () => {
+      const il = illumination([
+        lastSeason,
+        { season: '2026-27', dates_announced: false, cancelled: true },
+      ]);
+      expect(illuminationState(il, '2026-12-01')).toMatchObject({ state: 'off', cancelled: true });
+    });
+
+    it("lends its real dates to next season's placeholder", () => {
+      const il = illumination([
+        {
+          season: '2026-27',
+          from: '2026-11-07',
+          to: '2027-01-31',
+          dates_announced: true,
+          cancelled: true,
+        },
+        { season: '2027-28', dates_announced: false },
+      ]);
+      expect(illuminationState(il, '2027-11-20')).toMatchObject({
+        state: 'lit',
+        confirmed: false,
+        from: '2027-11-07',
+      });
     });
   });
 });
@@ -687,6 +777,71 @@ describe('festivals and filters', () => {
     expect(festivalsOn([fest], 'p', '2027-02-10')).toEqual([]);
     expect(festivalsOn([fest], 'p', '2027-02-11')).toEqual([fest]);
     expect(festivalsOn([fest], 'other', '2027-02-11')).toEqual([]);
+  });
+
+  // p-ume: 開花前 1/31–2/13, 咲き始め 2/14–2/20, 見頃 2/21–3/10, 見頃過ぎ 3/11–3/20.
+  describe('the イベント section', () => {
+    const events = (f: PublicFestival, today: string) =>
+      placeStatus(p, [f], today).events.map((e) => ({
+        status: e.status,
+        from: e.from,
+        year: e.year,
+      }));
+    const cancelled2027 = {
+      ...fest,
+      editions: [{ id: 'f-2027', dates_announced: false, cancelled: true as const }],
+    } as PublicFestival;
+
+    it('is 開催中 between its dates, with the dot', () => {
+      expect(events(fest, '2027-02-11')).toEqual([
+        { status: 'on', from: '2027-02-11', year: undefined },
+      ]);
+      expect(placeStatus(p, [fest], '2027-02-11').festivals).toEqual([fest]);
+    });
+
+    it('is 開催予定 before them while the planting is in season, without the dot', () => {
+      expect(events(fest, '2027-02-01')).toEqual([
+        { status: 'upcoming', from: '2027-02-11', year: undefined },
+      ]);
+      expect(placeStatus(p, [fest], '2027-02-01').festivals).toEqual([]);
+      expect(events(fest, '2027-01-20')).toEqual([]); // planting シーズン外
+    });
+
+    it('is 中止 from the season start until the planting passes 見頃', () => {
+      expect(events(cancelled2027, '2027-01-31')).toEqual([
+        { status: 'cancelled', from: undefined, year: 2027 },
+      ]);
+      expect(events(cancelled2027, '2027-03-10')[0]?.status).toBe('cancelled'); // 見頃
+      expect(events(cancelled2027, '2027-03-11')).toEqual([]); // 見頃過ぎ
+      expect(events(cancelled2027, '2027-01-30')).toEqual([]); // before the season
+    });
+
+    it('ignores a cancelled edition’s dates: no dot, not 開催中', () => {
+      const f = {
+        ...fest,
+        editions: [
+          {
+            id: 'f-2027',
+            from: '2027-02-11',
+            to: '2027-03-22',
+            dates_announced: true,
+            cancelled: true as const,
+          },
+        ],
+      } as PublicFestival;
+      expect(placeStatus(p, [f], '2027-02-15').festivals).toEqual([]);
+      expect(events(f, '2027-02-15')).toEqual([
+        { status: 'cancelled', from: undefined, year: 2027 },
+      ]);
+    });
+
+    it("ignores another year's cancellation", () => {
+      const f = {
+        ...fest,
+        editions: [{ id: 'f-2028', dates_announced: false, cancelled: true as const }],
+      } as PublicFestival;
+      expect(events(f, '2027-02-01')).toEqual([]);
+    });
   });
 
   it('シーズン中 hides シーズン外 places; すべての時期 shows them', () => {

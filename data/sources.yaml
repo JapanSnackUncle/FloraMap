@@ -7,7 +7,7 @@ sources:
     fetch: browser
     format: "HTML list per flower: 状態 (e.g. 咲いています), 場所, 撮影日 with a photo"
     vetted: "yes"
-    planting_ids: [hitachi-seaside-cosmos, hitachi-seaside-kochia-green, hitachi-seaside-kochia-red, hitachi-seaside-narcissus, hitachi-seaside-nemophila, hitachi-seaside-poppy, hitachi-seaside-rose, hitachi-seaside-sunflower, hitachi-seaside-tulip, hitachi-seaside-ume]
+    planting_ids: [hitachi-seaside-cosmos, hitachi-seaside-kochia-green, hitachi-seaside-kochia-red, hitachi-seaside-narcissus, hitachi-seaside-nemophila, hitachi-seaside-poppy, hitachi-seaside-rose, hitachi-seaside-sunflower, hitachi-seaside-tulip]
     editor_notes: "checked 2026-11-25 in a browser (plain fetchers get an empty page). The old forecast-nemophila URL is a 404. Status words are coarse (咲いています), so the 撮影日 photo matters; per-flower forecast pages may reappear in spring. Renamed from hitachi-seaside-forecast (R, 2026-11-25)."
   - id: mito-kanko-ume
     name_ja: "水戸の梅まつり（偕楽園・弘道館）"
@@ -16,11 +16,13 @@ sources:
     format: "HTML section on the festival page"
     vetted: "yes"
     planting_ids: [kairakuen-ume, kodokan-ume]
+    festival_ids: [mito-ume-matsuri]
     editor_notes: "梅 only, one status for the whole festival (checked 2026-11-25). Says status updates start late January. Also confirms 2027 festival 2/11–3/22."
   - id: kodokan-ume-status
     name_ja: "弘道館の梅の開花情報"
     publisher: "茨城県水戸土木事務所 偕楽園公園課 弘道館事務所"
     url: "https://kodokan-ibaraki.jp/news/"
+    index: true
     format: "HTML news list; 見頃情報 posts titled 弘道館の梅の開花情報 (第N回：date), every 1–2 weeks from late December"
     vetted: "yes"
     planting_ids: [kodokan-ume]
@@ -28,15 +30,18 @@ sources:
   - id: tsukubasan-umematsuri
     name_ja: "筑波山梅まつり"
     publisher: "筑波山梅まつり実行委員会（つくば観光コンベンション協会）"
-    url: "https://umematsuri.jp/?p=2962"
-    format: "HTML post: dated heading + photo"
+    url: "https://umematsuri.jp/"
+    index: true
+    format: "Top page lists the latest posts (最新情報); 開花情報 posts are a dated heading + photo"
     vetted: "yes"
     planting_ids: [tsukubasan-bairin-ume]
-    editor_notes: "開花情報 category; last post 2026-03-05. Little text, so the stage may be in the image."
+    festival_ids: [tsukubasan-ume-matsuri]
+    editor_notes: "Little text, so the stage may be in the image. URL changed 2026-12-01 (approved by R): the old post ?p=2962 is a 404 after the site was reset for the new season (2026 site moved to /ume2026/). 第54回 post (?p=2982, 2026-11-19) gives 令和8年2/7〜3/15, apparently last year's dates copied; their job ad says 令和9年2/6〜3/7. Don't enter until the post is fixed."
   - id: flowerpark-news
     name_ja: "いばらきフラワーパーク"
     publisher: "いばらきフラワーパーク"
     url: "https://www.flowerpark.or.jp/news-column_category/flowerring/"
+    index: true
     format: "HTML article list (title, date, 開花状況 tag)"
     vetted: "yes"
     planting_ids: [ibaraki-flower-park-hydrangea, ibaraki-flower-park-kawazu-zakura, ibaraki-flower-park-rose, ibaraki-flower-park-sunflower]
@@ -45,6 +50,7 @@ sources:
     name_ja: "笠間つつじまつり"
     publisher: "笠間観光協会"
     url: "https://www.kasama-kankou.jp/page/dir000128.html"
+    index: true
     format: "HTML list of dated posts; each title gives 開花状況 and the day's 入園料"
     vetted: "yes"
     planting_ids: [kasama-tsutsuji-azalea]
@@ -52,19 +58,22 @@ sources:
   - id: itako-ayame-status
     name_ja: "水郷潮来あやめまつり"
     publisher: "潮来市観光商工課"
-    url: "https://www.city.itako.lg.jp/kankou/kankou-ayame-kaika/page005229.html"
-    format: "HTML page per season (令和8年) with dated status lines"
+    url: "https://www.city.itako.lg.jp/kankou/kankou-ayame-kaika/"
+    index: true
+    format: "Index page linking one page per season (令和8年 page005229.html), each with dated status lines"
     vetted: "yes"
     planting_ids: [itako-ayame-hanashobu]
-    editor_notes: "checked: Yes (2026 page) Reports the garden as a whole (あやめ/花菖蒲 used interchangeably), not アヤメ or カキツバタ separately, so it covers 花菖蒲 only (checked 2026-11-25)."
+    editor_notes: "checked: Yes (2026 page) Reports the garden as a whole (あやめ/花菖蒲 used interchangeably), not アヤメ or カキツバタ separately, so it covers 花菖蒲 only (checked 2026-11-25). URL changed 2026-12-01 from the 令和8年 page to its index (approved by R)."
   - id: kitaibaraki-ajisai-status
     name_ja: "北茨城あじさいの森"
     publisher: "北茨城あじさいの森（そば道場）"
-    url: "http://www.ajisainomori.com/"
-    format: "Official site + official blog https://ameblo.jp/ajisai-no-mori/ (posts updates)"
+    url: "http://www.ajisainomori.com/blog/"
+    index: true
+    format: "Blog list on the official site (since the July 2026 renewal); status posts like 「あじさいの森の状況」, festival posts 「あじさい祭りのご案内」"
     vetted: partly
     planting_ids: [kitaibaraki-ajisai-hydrangea]
-    editor_notes: "Free entry before 5分咲き, so status is published somewhere."
+    festival_ids: [kitaibaraki-ajisai-matsuri]
+    editor_notes: "Free entry before 5分咲き, so status is published somewhere. URL changed 2026-12-01 (approved by R): the ameblo blog stopped with 「ウェブサイトをリニューアルしました」 (2026-07-07); the new site's blog had 6/22 状況 and 6/9 祭り posts. /blog/ itself not opened yet."
   - id: hitachi-sakura-status
     name_ja: "日立さくらまつり"
     publisher: "日立市観光物産協会"
@@ -87,3 +96,171 @@ sources:
     vetted: "yes"
     planting_ids: [isobe-sakuragawa-yamazakura]
     editor_notes: "Approved by R 2026-11-25. URL changed 2026-11-25 from the city page (page003402) to the page it links to; the 桜川市観光協会 桜の開花情報 page links to the same site. Covers 磯部桜川公園, 櫻川磯部稲村神社 and 高峯, not 雨引観音."
+  # Festival and illumination sources, approved by R 2026-12-01 (A8-3). "Seen" = what Claude saw on the page that day.
+  - id: daigo-light
+    name_ja: "大子来人〜ダイゴライト〜 袋田の滝ライトアップ"
+    publisher: "大子町観光協会"
+    url: "https://www.daigo-kanko.jp/fukuroda-falls/daigolight.html"
+    format: "HTML event page, updated in place: dates, hours by date range, fee"
+    vetted: "yes"
+    illumination_ids: [fukuroda-illumination]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和8年11月7日〜令和9年1月31日 and both hours rows, matching our data."
+  - id: flowerpark-news-events
+    name_ja: "いばらきフラワーパーク ニュース"
+    publisher: "いばらきフラワーパーク"
+    url: "https://www.flowerpark.or.jp/news-column_category/news/"
+    index: true
+    format: "HTML article list (ニュース category); a new post per event each year"
+    vetted: partly
+    illumination_ids: [ibaraki-flower-park-illumination]
+    festival_ids: [flower-park-spring-rose]
+    editor_notes: "Approved by R 2026-12-01. Seen: Moonlight Rose Garden 2026 第2部 posts (11/18, 11/29). Spring rose festival post not seen in this category yet (its 2026 page is news-column/springrose2026/)."
+  - id: tsuchiura-suigo-illumination
+    name_ja: "水郷桜イルミネーション"
+    publisher: "土浦市産業文化事業団"
+    url: "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sangyobunkajigyodan/event-info/suigosakura-illumination/"
+    index: true
+    format: "Index page linking one page per season (第15回 令和8年度)"
+    vetted: "yes"
+    illumination_ids: [kasumigaura-park-illumination]
+    editor_notes: "Approved by R 2026-12-01. Seen: link to 第15回光がつくる“Art”水郷桜イルミネーション(令和8年度)."
+  - id: kirakuyama-illumination-news
+    name_ja: "つくばみらい市社会福祉協議会 お知らせ"
+    publisher: "つくばみらい市社会福祉協議会"
+    url: "https://www2.tm-shakyo.jp/info/"
+    index: true
+    format: "Blog-style お知らせ list (mostly welfare news); one illumination post per year"
+    vetted: "yes"
+    illumination_ids: [kirakuyama-illumination]
+    editor_notes: "Approved by R 2026-12-01. Seen: 「きらくやまイルミネーション ２０２６」 (2026-10-23): 12/1〜12/25, 16:30〜20:30, 「休館日及び雨天時は、点灯を行いません」. Noisy list (473 posts), so some irrelevant posts get read."
+  - id: itako-ayame-matsuri-page
+    name_ja: "水郷潮来あやめまつり"
+    publisher: "潮来市"
+    url: "https://www.city.itako.lg.jp/kankou/kankou-event/kankou-mainevent/kankou-ayamefes/"
+    index: true
+    format: "Festival page linking the 開催 and 終了 posts for the current edition"
+    vetted: "yes"
+    festival_ids: [itako-ayame-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: links to 『第75回水郷潮来あやめまつり』開催のお知らせ and 終了のお知らせ."
+  - id: kasama-tsutsuji-matsuri-page
+    name_ja: "笠間つつじまつり"
+    publisher: "笠間観光協会"
+    url: "https://www.kasama-kankou.jp/page/dir000126.html"
+    index: true
+    format: "Festival top page: headline with dates, dated posts"
+    vetted: "yes"
+    festival_ids: [kasama-tsutsuji-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 「第55回笠間つつじまつり」 post (2026-04-11). Its headline says 4月13日〜5月6日 while our 2026 edition has 4/11; probably an old headline, check."
+  - id: mito-sakura-matsuri-page
+    name_ja: "水戸の桜まつり"
+    publisher: "水戸観光コンベンション協会"
+    url: "https://mitokoumon.com/festival/sakura.html"
+    format: "HTML festival page, updated in place; has a 桜の開花状況 section"
+    vetted: partly
+    festival_ids: [mito-sakura-matsuri]
+    planting_ids: [senbako-sakura]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和8年3月28日〜4月12日 and events. The 桜の開花状況 section was empty off-season, so the planting part is unconfirmed."
+  - id: kairakuen-news
+    name_ja: "偕楽園 新着情報"
+    publisher: "茨城県水戸土木事務所 偕楽園公園課"
+    url: "https://ibaraki-kairakuen.jp/news/"
+    index: true
+    format: "HTML news list (news/detail?id=N)"
+    vetted: "yes"
+    festival_ids: [kairakuen-momiji-lightup]
+    editor_notes: "Approved by R 2026-12-01. Seen: もみじ谷 ライトアップのお知らせ【令和8年11月7日(土)〜29日(日)】 (2026-09-27). May also carry status posts for 偕楽園's plantings; not checked."
+  - id: koga-momo-matsuri-page
+    name_ja: "古河桃まつり"
+    publisher: "古河市観光協会"
+    url: "https://www.kogakanko.jp/momo"
+    format: "HTML festival page, updated in place"
+    vetted: "yes"
+    festival_ids: [koga-momo-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和9年（2027年）3月13日（土）〜3月28日（日）. Also lists each variety's bloom time (矢口 3月中旬〜3月下旬, the main one)."
+  - id: hitachi-fudoki-news
+    name_ja: "常陸風土記の丘 お知らせ"
+    publisher: "石岡市常陸風土記の丘"
+    url: "https://hitachifudoki.jp/"
+    index: true
+    format: "Top page lists the latest お知らせ posts"
+    vetted: "yes"
+    festival_ids: [hitachi-fudoki-sakura-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen (site search): 「今年もさくらまつり開催」 posted 2025-02-23 and 2026-02-11; 「さくらまつり終了について」 2025-04-22."
+  - id: mirai-kankou-news
+    name_ja: "つくばみらい市観光協会 お知らせ"
+    publisher: "つくばみらい市観光協会"
+    url: "https://mirai-kankou.com/news"
+    index: true
+    format: "HTML news list, a few posts a month"
+    vetted: "yes"
+    festival_ids: [fukuokazeki-sakura-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和8年「福岡堰さくらまつり」を開催します (2026-02-05)."
+  - id: akeno-himawari-page
+    name_ja: "あけのひまわりフェスティバル"
+    publisher: "筑西市観光協会"
+    url: "https://www.chikuseikanko.jp/sightseeing/events-festivals/himawari/"
+    index: true
+    format: "Festival folder listing its pages"
+    vetted: "yes"
+    festival_ids: [akeno-himawari-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: page000572 「あけのひまわりフェスティバル2026」 令和8年8月26日〜30日, plus Q&A and volunteer pages."
+  - id: hananuki-momiji-matsuri-page
+    name_ja: "高萩市 イベント情報"
+    publisher: "高萩市"
+    url: "https://www.city.takahagi.ibaraki.jp/iju/event/"
+    index: true
+    format: "City event list; a new page per year (令和7年度, 令和8年度 花貫渓谷紅葉まつり)"
+    vetted: "yes"
+    festival_ids: [hananuki-momiji-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和8年度 page: 10/31〜11/30, light-up 11/7〜11/23 日没〜19時."
+  - id: kanko-hitachiota-news
+    name_ja: "常陸太田市観光物産協会 新着情報"
+    publisher: "常陸太田市観光物産協会"
+    url: "https://www.kanko-hitachiota.com/page/dir000007.html"
+    index: true
+    format: "HTML news list"
+    vetted: "yes"
+    festival_ids: [ryujin-momiji-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 第37回竜神峡紅葉まつり post (page002136) under お知らせ（新着情報）: 令和8年11月1日〜11月30日."
+  - id: amabiki-ajisai-matsuri-page
+    name_ja: "あじさい祭（雨引観音）"
+    publisher: "桜川市観光協会"
+    url: "https://www.kankou-sakuragawa.jp/page/page000684.html"
+    format: "HTML event page, updated in place"
+    vetted: "yes"
+    festival_ids: [amabiki-ajisai-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和8年6月10日〜7月20日, light-up 6/20〜7/12 (updated 2026-06-08)."
+  - id: sakuragawa-sakura-matsuri-page
+    name_ja: "桜川の桜まつり"
+    publisher: "桜川市観光協会"
+    url: "https://www.kankou-sakuragawa.jp/page/page000523.html"
+    format: "HTML event page, updated in place"
+    vetted: "yes"
+    festival_ids: [sakuragawa-sakura-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 3月5日〜4月25日, 令和8年 shuttle buses (updated 2026-03-12)."
+  - id: shizumine-yaezakura-matsuri-page
+    name_ja: "八重桜まつり"
+    publisher: "那珂市"
+    url: "https://www.city.naka.lg.jp/event-kankou/event-info/page006243.html"
+    format: "HTML event page; generic title, probably reused each year"
+    vetted: partly
+    festival_ids: [shizumine-yaezakura-matsuri]
+    editor_notes: "Approved by R 2026-12-01. Seen: 令和8年4月9日〜22日, 夜桜 4/14〜21 (updated 2026-02-02). Partly until we see it reused for 2027."
+  - id: kawachi-illumination-site
+    name_ja: "かわちイルミネーション 特設サイト"
+    publisher: "河内町"
+    url: "https://kawachi-illumination.lanitech.jp/"
+    format: "Single event page, updated in place: 期間, 点灯時間 by date range, parking"
+    vetted: "yes"
+    illumination_ids: [kawachi-fureai-illumination]
+    editor_notes: "Given by R 2026-12-01 (the town page links to an older host, kawachi-illumination.dhwschiba.com, that wouldn't open). Seen: 2026年11月3日〜2027年2月14日 毎日開催, 17:00〜21:00 to 1/12 and 17:30〜21:30 from 1/13, matching our data. Parking paid from 11/7; 12/19 クリスマスイルミネーション changes layout and fees."
+  - id: hitachi-sakura-matsuri-page
+    name_ja: "日立さくらまつり"
+    publisher: "日立市観光物産協会"
+    url: "https://www.kankou-hitachi.jp/sakura/"
+    index: true
+    format: "Festival site: 開催期間 line, news list (開催のお知らせ, ライトアップ) and 開花状況 posts"
+    vetted: partly
+    festival_ids: [hitachi-sakura-matsuri]
+    planting_ids: [heiwa-dori-sakura]
+    editor_notes: "Given by R 2026-12-01. The banner image shows 2027.4.1(木)〜4.11(日), メインイベント 4.3(土)・4.4(日); its hidden text version wrongly says 「2027年4月3日から4月11日まで」, so a text-only read gets the wrong start: check the image. 開花状況 posts in 2026 (「平和通り・かみね公園の桜が開花しました」 3/25), so it covers the planting too; partly because they mix 平和通り with かみね公園."

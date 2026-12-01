@@ -48,7 +48,7 @@ plantings:
       - start: "03-2"
         end: "03-2"
     provisional: true
-    window_raw: "3月〜5月"
+    window_raw: "3月〜5月" # from source, split manually into 河津桜 and 八重桜 windows
     official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/look/page000371.html"]
     vetted_against: ["https://skyticket.jp/guide/467167/"]
     editor_notes: "split from 桜（河津桜〜八重桜）\n桜川市: 河津桜 3月中旬"
@@ -59,7 +59,7 @@ plantings:
       - start: "04-1"
         end: "04-2"
     provisional: true
-    window_raw: "3月〜5月"
+    window_raw: "3月〜5月" # from source, split manually into 河津桜 and 八重桜 windows
     official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/look/page000371.html"]
     vetted_against: ["https://skyticket.jp/guide/467167/"]
     editor_notes: "split from 桜（河津桜〜八重桜）: this row is the cherries other than 河津桜\n桜川市: 桜 4月上旬〜中旬（寺: 江戸彼岸桜・ソメイヨシノ・山桜・ぼたん桜が順次）"

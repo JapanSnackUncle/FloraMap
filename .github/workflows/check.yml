@@ -1,0 +1,37 @@
+# Checks on every pull request (plan.md A8-7): the data, the tests, types and lint. A red
+# result blocks nothing by itself; it tells R not to merge yet. The watcher's own pushes don't
+# trigger workflows (GitHub's rule for pushes made by Actions), so the watcher runs check-data
+# itself and says so in its digest.
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+# A new push to the same pull request cancels the older, now pointless run.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # Each check is its own step, so the PR page shows which one failed.
+      - name: Check data
+        run: npm run check-data
+      - name: Tests
+        run: npm test
+      - name: Types
+        run: npx tsc -b
+      - name: Lint
+        run: npm run lint

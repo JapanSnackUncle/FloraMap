@@ -5,8 +5,10 @@
 //   node scripts/build-data.ts --check   validate only
 //
 // Every problem is listed with its file and field; any problem fails the build,
-// so bad data never reaches the site. Private fields (schema.PRIVATE_KEYS) are
-// stripped from the output. No date logic here: stages are decided in the browser.
+// so bad data never reaches the site. Warnings are listed too but don't fail it.
+// Private fields (schema.PRIVATE_KEYS) are stripped from the output. Stages are
+// decided in the browser; the only date logic here is which season a status row
+// belongs to, taken from status.ts (windowForDate) so there is one definition.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -30,6 +32,13 @@ import {
   type StatusRow,
 } from '../src/lib/schema.ts';
 import { ILLUMINATION_SPECIES, isSpeciesPhotoName } from '../src/lib/photos.ts';
+import {
+  DEFAULT_STARTING_DAYS,
+  editionYear,
+  seasonOf,
+  windowForDate,
+  windowInstances,
+} from '../src/lib/status.ts';
 import {
   HEADER_URL_DIR,
   PIN_URL_DIR,
@@ -60,6 +69,8 @@ const CLOSURE_COLUMNS = ['place_id', 'date', 'reason', 'source'];
 export interface BuildResult {
   data: PublicData | null;
   errors: string[];
+  /** Problems that don't fail the build (a status row outside every season). */
+  warnings: string[];
   /** Pin squares to make from photos/species/ (see pin-photos.ts). */
   pinJobs: PhotoJob[];
   /** Place photo strips to make from photos/places/ (every photo of every place). */
@@ -72,6 +83,7 @@ export function buildData(
   placePhotoDir: string = join(dataDir, '..', 'photos', 'places'),
 ): BuildResult {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const rel = (p: string) => relative(dataDir, p).split(sep).join('/');
   const err = (file: string, msg: string) => errors.push(`${file}: ${msg}`);
 
@@ -349,6 +361,11 @@ export function buildData(
         err(file, `edition ${ed.id}: give both from and to, or neither`);
       if (ed.from && ed.to && ed.from > ed.to)
         err(file, `edition ${ed.id}: from ${ed.from} is after to ${ed.to}`);
+      // The year in 「2027年は中止」 comes from the ID (CLAUDE.md, "Festival edition IDs").
+      const year = editionYear(ed.id);
+      if (year === undefined) err(file, `edition ${ed.id}: the ID must end in its year (-2027)`);
+      else if (ed.from && +ed.from.slice(0, 4) !== year)
+        err(file, `edition ${ed.id}: the ID says ${year} but from is ${ed.from}`);
     }
   }
 
@@ -385,6 +402,48 @@ export function buildData(
       err(where, `${s.kind} rows need a date_basis (as_of, published or fetched)`);
     if (!isReport && s.date_basis) err(where, `${s.kind} rows take no date_basis`);
   });
+
+  // ---------- statuses against seasons (A4). Which season a row belongs to is status.ts's
+  // windowForDate, the same function the app uses. A row outside every season is kept but
+  // never used (warning); a report lower than an earlier report in the same season would be
+  // hidden by "never backwards", so it's almost always a misread (failure).
+
+  const plantingById = new Map(
+    places.flatMap(({ doc }) => (doc.plantings ?? []).map((p) => [p.id, p] as const)),
+  );
+  const startingDays = new Map(
+    (speciesDoc?.species ?? []).map((s) => [s.id, s.starting_days ?? DEFAULT_STARTING_DAYS]),
+  );
+  const highest = new Map<string, { level: number; date: string }>(); // planting + window start
+  statuses
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => a.s.date.localeCompare(b.s.date) || a.i - b.i) // same date: CSV order
+    .forEach(({ s, i }) => {
+      const p = plantingById.get(s.planting_id);
+      if (!p) return; // already an error above
+      const where = `statuses.csv row ${i + 1} (${s.planting_id} ${s.date})`;
+      const days = startingDays.get(p.species) ?? DEFAULT_STARTING_DAYS;
+      const w = windowForDate(p, s.date, days);
+      if (!w) {
+        const next = windowInstances(p, s.date)
+          .map((x) => seasonOf(x, days))
+          .find((x) => x.from > s.date);
+        warnings.push(
+          `${where}: outside every season of this planting, saved but not used` +
+            (next ? ` (next season opens ${next.from})` : ''),
+        );
+        return;
+      }
+      if (!['official', 'admin', 'user'].includes(s.kind)) return;
+      const key = `${p.id} ${w.start}`;
+      const top = highest.get(key);
+      if (top && s.level < top.level)
+        err(
+          where,
+          `level ${s.level} is lower than level ${top.level} reported on ${top.date} in the same season (never backwards: fix or delete the wrong row)`,
+        );
+      else if (!top || s.level > top.level) highest.set(key, { level: s.level, date: s.date });
+    });
   oneOffClosures.forEach((c, i) => {
     if (!placeIds.has(c.place_id))
       err(`closures.csv row ${i + 1}`, `unknown place "${c.place_id}"`);
@@ -432,7 +491,7 @@ export function buildData(
   }
 
   if (errors.length || !speciesDoc || !sourcesDoc)
-    return { data: null, errors, pinJobs: [], headerJobs: [] };
+    return { data: null, errors, warnings, pinJobs: [], headerJobs: [] };
 
   // ---------- assemble the public JSON
 
@@ -484,7 +543,7 @@ export function buildData(
   // stripPrivate removes schema_version everywhere; put the top-level one back.
   data.schema_version = SCHEMA_VERSION;
 
-  return { data, errors, pinJobs: [...pinJobs.values()], headerJobs };
+  return { data, errors, warnings, pinJobs: [...pinJobs.values()], headerJobs };
 }
 
 // ---------- helpers
@@ -591,7 +650,12 @@ export function parseCsv(text: string): string[][] {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const checkOnly = process.argv.includes('--check');
-  const { data, errors: dataErrors, pinJobs, headerJobs } = buildData();
+  const { data, errors: dataErrors, warnings, pinJobs, headerJobs } = buildData();
+  if (warnings.length) {
+    console.warn(`${warnings.length} warning${warnings.length === 1 ? '' : 's'} (not failing)\n`);
+    for (const w of warnings) console.warn(`  ${w}`);
+    console.warn('');
+  }
   const errors = dataErrors.length
     ? dataErrors
     : [

@@ -51,7 +51,7 @@ describe('legend rows', () => {
 describe('legend cells', () => {
   it('shows a whole sequence in each stage row', () => {
     expect(legendCells('bloom', {}, 'ja').map((c) => c.label)).toEqual([
-      'まもなく',
+      '開花前',
       '咲き始め',
       '見頃',
       '見頃過ぎ',
@@ -64,7 +64,7 @@ describe('legend cells', () => {
     ]);
   });
 
-  it('draws まもなく in colour and シーズン外 grey, like the map', () => {
+  it('draws 開花前 in colour and シーズン外 grey, like the map', () => {
     expect(legendCells('bloom', {}, 'ja')[0]!.look.photoFilter).toBe('none');
     expect(legendCells('off', {}, 'ja')[0]!.look.photoFilter).toBe('grey');
   });

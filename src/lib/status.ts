@@ -20,11 +20,11 @@ import {
   thirdEnd,
   thirdStart,
   weekdayOf,
-} from './dates';
+} from './dates.ts'; // with the extension: build-data.ts (plain Node) imports this file too
 
 // ---------- constants (CLAUDE.md)
 
-/** まもなく shows only this many days before a planting starts opening (or an illumination starts). */
+/** Level 0 (開花前 / 青葉) shows only this many days before a planting starts opening; まもなく this many before an illumination starts. */
 export const LEAD = 14;
 /** 咲き始め days before the usual window when a planting's species doesn't say (species.yaml starting_days). */
 export const DEFAULT_STARTING_DAYS = 7;
@@ -39,7 +39,7 @@ export const FRESHNESS: Record<0 | 1 | 2 | 3, { fresh: number; aging: number }> 
 export const NO_RECENT_INFO_DAYS = 21;
 /** Statuses older than this never count. */
 export const MAX_STATUS_AGE = 60;
-/** A season runs from the まもなく period before the usual window to this many days after it ("the following month"). */
+/** A season runs from the 開花前 period before the usual window to this many days after it ("the following month"). */
 export const SEASON_TAIL_DAYS = 30;
 /** Usual-window fallback: 見頃過ぎ for the first third of a month after the window. */
 export const USUAL_PAST_PEAK_DAYS = 10;
@@ -62,7 +62,7 @@ const ESTIMATE_KINDS = new Set(['forecast', 'usual']);
 
 export const STAGE_LABELS = {
   bloom: [
-    { ja: 'まもなく', en: 'Soon' },
+    { ja: '開花前', en: 'Before Bloom' }, // a state, not a promise (まもなく read as "見頃 soon")
     { ja: '咲き始め', en: 'Starting to Bloom' },
     { ja: '見頃', en: 'Peak' },
     { ja: '見頃過ぎ', en: 'Past Peak' },
@@ -127,7 +127,10 @@ export interface PlantingState {
 }
 
 /** Usual windows as dates, for the years around `today`, sorted by start. */
-export function windowInstances(planting: PublicPlanting, today: string): WindowInstance[] {
+export function windowInstances(
+  planting: Pick<PublicPlanting, 'windows'>,
+  today: string,
+): WindowInstance[] {
   const y = +today.slice(0, 4);
   const out: WindowInstance[] = [];
   for (const w of planting.windows ?? []) {
@@ -141,14 +144,32 @@ export function windowInstances(planting: PublicPlanting, today: string): Window
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/** The usual window is the typical 見頃 period; 咲き始め runs for `startingDays` before it, まもなく for LEAD before that. */
+/** The usual window is the typical 見頃 period; 咲き始め runs for `startingDays` before it, 開花前 for LEAD before that. */
 export function seasonOf(w: WindowInstance, startingDays = DEFAULT_STARTING_DAYS) {
   return { from: addDays(w.start, -(startingDays + LEAD)), to: addDays(w.end, SEASON_TAIL_DAYS) };
 }
 
 /**
+ * The usual window whose season contains `date` (the later one if two overlap), or none.
+ * The one definition of "which season": plantingState uses it for today, check-data for each
+ * status row's date.
+ */
+export function windowForDate(
+  planting: Pick<PublicPlanting, 'windows'>,
+  date: string,
+  startingDays = DEFAULT_STARTING_DAYS,
+): WindowInstance | undefined {
+  return windowInstances(planting, date)
+    .filter((w) => {
+      const s = seasonOf(w, startingDays);
+      return s.from <= date && date <= s.to;
+    })
+    .at(-1);
+}
+
+/**
  * Level from the usual window alone. Precedence: within `startingDays` before the window = 咲き始め,
- * LEAD days before that = まもなく, inside = 見頃, first third of a month after = 見頃過ぎ, else シーズン外.
+ * LEAD days before that = 開花前, inside = 見頃, first third of a month after = 見頃過ぎ, else シーズン外.
  */
 export function usualLevel(
   w: WindowInstance,
@@ -178,6 +199,8 @@ export function bloomPct(detail: string | undefined): number {
  *  2. Latest confirmed report this season (official/admin/user, ≤ 60 days old):
  *     fresh or aging -> that level, full ring.
  *     stale -> a forecast dated after the report, else the report's level; thin ring.
+ *       After the usual window, a stale 見頃 or 見頃過ぎ follows the usual window down
+ *       (見頃過ぎ, then シーズン外).
  *     21+ days old -> also flagged "no recent info".
  *     Never lower than the highest confirmed level this season.
  *  3. No confirmed report this season -> latest forecast this season, else the usual window; thin ring.
@@ -196,11 +219,7 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     nextWindow: next,
   };
   const startingDays = planting.starting_days ?? DEFAULT_STARTING_DAYS;
-  const current = instances.filter((w) => {
-    const s = seasonOf(w, startingDays);
-    return s.from <= today && today <= s.to;
-  });
-  const window = current.at(-1);
+  const window = windowForDate(planting, today, startingDays);
 
   if (!window) {
     return {
@@ -214,6 +233,17 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
         : 'off season; no usual window',
     };
   }
+
+  // Past the window's 見頃過ぎ days but still in its season's tail: the same シーズン外 as
+  // outside the season, pointing at the next window (次回 text, page order).
+  const windowOver = (why: string): PlantingState => ({
+    ...base,
+    level: OUT_OF_SEASON,
+    confirmed: false,
+    basis: 'off-season',
+    window: next,
+    why: `${why}; next starts ${next?.start ?? 'never'}`,
+  });
 
   const season = seasonOf(window, startingDays);
   const inSeason = (s: PublicStatus) =>
@@ -251,8 +281,21 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     }
     const newerForecast = latest(estimateRows.filter((s) => s.date > lastReport.date));
     const noRecentInfo = age > NO_RECENT_INFO_DAYS;
+    // Once the usual window is over, a stale 見頃 or 見頃過ぎ follows the usual window down
+    // (見頃過ぎ, then シーズン外) instead of lingering through the season's tail. Never raises:
+    // a stale 開花前 or 咲き始め (a late year) is left alone, and fresh or aging reports win.
+    const usualAfter = today > window.end ? usualLevel(window, today, startingDays) : undefined;
+    const followWindow = (l: Level): Level =>
+      usualAfter !== undefined && l >= PEAK ? (Math.max(l, usualAfter) as Level) : l;
+    const shown = followWindow(
+      newerForecast ? (Math.max(newerForecast.level, floor) as Level) : level,
+    );
+    if (shown === OUT_OF_SEASON && level < OUT_OF_SEASON)
+      return windowOver(
+        `report ${lastReport.date} is stale (${age} days) and the usual window ${window.start} to ${window.end} is over`,
+      );
     if (newerForecast) {
-      const fLevel = Math.max(newerForecast.level, floor) as Level;
+      const fLevel = shown;
       return {
         ...base,
         level: fLevel,
@@ -268,15 +311,15 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
     }
     return {
       ...base,
-      level,
+      level: shown,
       confirmed: false,
       basis: 'last-report',
       report: lastReport,
       ageDays: age,
       noRecentInfo,
-      bloomPct: pct,
+      bloomPct: shown === STARTING ? pct : undefined,
       window,
-      why: `report ${lastReport.date} is stale (${age} days); showing it thin${noRecentInfo ? ', no recent info' : ''}`,
+      why: `report ${lastReport.date} is stale (${age} days); showing ${shown === level ? 'it' : 'the usual window'} thin${noRecentInfo ? ', no recent info' : ''}`,
     };
   }
 
@@ -296,18 +339,8 @@ export function plantingState(planting: PublicPlanting, today: string): Planting
   }
 
   const level = usualLevel(window, today, startingDays);
-  // Past the window's 見頃過ぎ days but still in its season's tail: the same シーズン外 as
-  // outside the season, pointing at the next window (次回 text, page order).
-  if (level === OUT_OF_SEASON) {
-    return {
-      ...base,
-      level,
-      confirmed: false,
-      basis: 'off-season',
-      window: next,
-      why: `usual window ${window.start} to ${window.end} is over; next starts ${next?.start ?? 'never'}`,
-    };
-  }
+  if (level === OUT_OF_SEASON)
+    return windowOver(`usual window ${window.start} to ${window.end} is over`);
   return {
     ...base,
     level,
@@ -364,6 +397,8 @@ export interface IlluminationState {
   countdownDays?: number;
   /** Days to the start (for sorting まもなく; not for display unless announced). */
   daysToStart?: number;
+  /** This season's edition is cancelled: シーズン外, 「今シーズンは中止」. */
+  cancelled?: boolean;
   peakSoon: boolean;
   featured: false;
   why: string;
@@ -377,7 +412,11 @@ interface DatedEdition {
   season: string;
 }
 
-/** Editions with dates; this season's unannounced edition borrows last season's dates, one year on. */
+/**
+ * Editions that run, with dates; this season's unannounced edition borrows last season's dates,
+ * one year on. A cancelled edition never runs and never borrows (its own dates, if any, can still
+ * be the next season's placeholder: they were real dates).
+ */
 export function datedEditions(il: PublicIllumination, today: string): DatedEdition[] {
   const bySeason = new Map(il.editions.map((e) => [e.season, e]));
   const out: DatedEdition[] = [];
@@ -389,7 +428,7 @@ export function datedEditions(il: PublicIllumination, today: string): DatedEditi
     season,
   });
   for (const e of il.editions) {
-    if (e.from && e.to) {
+    if (e.from && e.to && !e.cancelled) {
       out.push({
         from: e.from,
         to: e.to,
@@ -409,7 +448,8 @@ export function datedEditions(il: PublicIllumination, today: string): DatedEditi
   ] as const) {
     const ed = bySeason.get(label);
     const before = bySeason.get(prev);
-    if (ed && !(ed.from && ed.to) && before?.from && before.to) out.push(shift(before, label));
+    if (ed && !ed.cancelled && !(ed.from && ed.to) && before?.from && before.to)
+      out.push(shift(before, label));
   }
   return out.sort((a, b) => a.from.localeCompare(b.from));
 }
@@ -428,11 +468,23 @@ export function hoursOn<H extends { from: string; to: string }>(
 }
 
 /**
- * Precedence: lit (today within an edition's dates) > soon (within LEAD days of the start) > out of season.
+ * Precedence: this season's edition cancelled -> out of season (「今シーズンは中止」) >
+ * lit (today within an edition's dates) > soon (within LEAD days of the start) > out of season.
  * Placeholder dates (not announced) give the same states with a thin ring and no countdown.
  */
 export function illuminationState(il: PublicIllumination, today: string): IlluminationState {
   const base = { type: 'illumination' as const, id: il.id, featured: false as const };
+  const season = seasonLabel(today);
+  if (il.editions.some((e) => e.season === season && e.cancelled)) {
+    return {
+      ...base,
+      state: 'off',
+      confirmed: false,
+      cancelled: true,
+      peakSoon: false,
+      why: `${season} edition cancelled`,
+    };
+  }
   const eds = datedEditions(il, today);
   const lit = eds.find((e) => e.from <= today && today <= e.to);
   if (lit) {
@@ -591,16 +643,87 @@ export function choosePin(states: FeatureState[]): FeatureState | undefined {
 
 // ---------- festivals, filters, page order
 
-/** Festivals at this place with an edition running today (dated editions only). */
+type PublicFestivalEdition = PublicFestival['editions'][number];
+
+/** A festival edition that runs today (dated, not cancelled). */
+const runsOn = (e: PublicFestivalEdition, today: string) =>
+  !e.cancelled && !!e.from && !!e.to && e.from <= today && today <= e.to;
+
+/** The year a festival edition ID ends in (`mito-ume-matsuri-2027` -> 2027); the build checks it. */
+export function editionYear(id: string): number | undefined {
+  const m = id.match(/-(\d{4})$/);
+  return m ? +m[1]! : undefined;
+}
+
+/** Festivals at this place with an edition running today: the map's blue dot. */
 export function festivalsOn(
   festivals: PublicFestival[],
   placeId: string,
   today: string,
 ): PublicFestival[] {
   return festivals.filter(
-    (f) =>
-      f.place_ids.includes(placeId) &&
-      f.editions.some((e) => e.from && e.to && e.from <= today && today <= e.to),
+    (f) => f.place_ids.includes(placeId) && f.editions.some((e) => runsOn(e, today)),
+  );
+}
+
+/** One row of the place page's イベント section. */
+export interface FestivalEvent {
+  festival: PublicFestival;
+  status: 'on' | 'upcoming' | 'cancelled';
+  /** The edition's dates (on, upcoming). */
+  from?: string;
+  to?: string;
+  /** The cancelled edition's year, for 「2027年は中止」. */
+  year?: number;
+}
+
+/**
+ * The イベント section (CLAUDE.md, "イベント / Events section", "Cancelled"). Per festival, the first
+ * that applies:
+ *  1. 開催中: an edition runs today.
+ *  2. 開催予定: a planting it celebrates here is in season, and an announced edition starts later.
+ *  3. 中止: a planting it celebrates here is in season and not yet past 見頃, and the edition for
+ *     that season's year (from its ID) is cancelled.
+ * Order: 開催中, then 開催予定 by start, then 中止.
+ */
+export function festivalEvents(
+  festivals: PublicFestival[],
+  placeId: string,
+  features: FeatureState[],
+  today: string,
+): FestivalEvent[] {
+  const out: FestivalEvent[] = [];
+  for (const f of festivals) {
+    if (!f.place_ids.includes(placeId)) continue;
+    const on = f.editions.find((e) => runsOn(e, today));
+    if (on) {
+      out.push({ festival: f, status: 'on', from: on.from, to: on.to });
+      continue;
+    }
+    const plantings = features.filter(
+      (s): s is PlantingState =>
+        s.type === 'planting' && f.planting_ids.includes(s.id) && s.level !== OUT_OF_SEASON,
+    );
+    if (!plantings.length) continue;
+    const upcoming = f.editions
+      .filter((e) => !e.cancelled && e.dates_announced && e.from && e.from > today)
+      .sort((a, b) => a.from!.localeCompare(b.from!))[0];
+    if (upcoming) {
+      out.push({ festival: f, status: 'upcoming', from: upcoming.from, to: upcoming.to });
+      continue;
+    }
+    const years = new Set(
+      plantings.filter((s) => s.level <= PEAK && s.window).map((s) => +s.window!.start.slice(0, 4)),
+    );
+    const cancelled = f.editions.find((e) => e.cancelled && years.has(editionYear(e.id)!));
+    if (cancelled) out.push({ festival: f, status: 'cancelled', year: editionYear(cancelled.id) });
+  }
+  const order = { on: 0, upcoming: 1, cancelled: 2 };
+  return out.sort(
+    (a, b) =>
+      order[a.status] - order[b.status] ||
+      (a.from ?? '').localeCompare(b.from ?? '') ||
+      a.festival.id.localeCompare(b.festival.id),
   );
 }
 
@@ -620,7 +743,10 @@ export interface PlaceStatus {
   place: PublicPlace;
   pin: FeatureState | undefined;
   features: FeatureState[];
+  /** Festivals running today (the blue dot, the 開催中のイベント filter). */
   festivals: PublicFestival[];
+  /** The place page's イベント section: 開催中, 開催予定, 中止. */
+  events: FestivalEvent[];
   closed: boolean;
 }
 
@@ -635,6 +761,7 @@ export function placeStatus(
     pin: choosePin(features),
     features: pageOrder(features),
     festivals: festivalsOn(festivals, place.id, today),
+    events: festivalEvents(festivals, place.id, features, today),
     closed: closedToday(place, today),
   };
 }
