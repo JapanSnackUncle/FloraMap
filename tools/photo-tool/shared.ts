@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { OWN_LICENSE } from '../../src/lib/schema.ts';
-import type { CreditPair } from './api.ts';
+import type { CreditPair, NewFileResponse } from './api.ts';
 
 /** Originals longer than this (px, either side) get a warning: they go into git. */
 export const MAX_SIDE = 2000;
@@ -91,3 +91,17 @@ export function saveResultText(res: { changed: boolean; check: { ok: boolean; ou
         : `\nData check failed:\n${res.check.output}`),
   };
 }
+
+// ---------- the New tab's forms
+
+export async function post(url: string, body: unknown): Promise<NewFileResponse> {
+  try {
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+    return (await r.json()) as NewFileResponse;
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+export const toggle = (xs: string[], x: string) =>
+  xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x];

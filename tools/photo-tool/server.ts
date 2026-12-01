@@ -8,19 +8,25 @@
 //   GET  /__photo-tool/species-img/<file>   an original from photos/species/
 //   POST /__photo-tool/save-species         {id, pin_photo}: rewrite that species' `pin_photo`
 //                                           (null removes it), then run the data check
-// Only the `photos` block of a place YAML, or one species' `pin_photo` block, is ever written
+//   GET  /__photo-tool/new-options          municipalities and places, for the New tab's forms
+//   POST /__photo-tool/new-place            a new place file (new-files.ts); kept only if the
+//   POST /__photo-tool/new-festival         data check passes with it, else removed again
+//   POST /__photo-tool/new-source           an entry appended to sources.yaml; put back the same way
+// Existing files: only the `photos` block of a place YAML, or one species' `pin_photo` block, is ever written
 // (see photo-data.ts).
 
 import { execFile } from 'node:child_process';
 import {
   createReadStream,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { extname, join, normalize, relative, sep } from 'node:path';
+import { dirname, extname, join, normalize, relative, sep } from 'node:path';
 import type { Connect, Plugin } from 'vite';
 import { parse } from 'yaml';
 import { isSpeciesPhotoName } from '../../src/lib/photos.ts';
@@ -34,6 +40,11 @@ import type {
   SpeciesSaveRequest,
   ToolPlace,
   ToolSpecies,
+  NewFestival,
+  NewFileResponse,
+  NewOptionsResponse,
+  NewPlace,
+  NewSource,
 } from './api.ts';
 import {
   collectCreditPairs,
@@ -43,6 +54,7 @@ import {
   setSpeciesPinPhoto,
   speciesPhotoProblems,
 } from './photo-data.ts';
+import { festivalYaml, placeYaml, schemaProblems, sourceYaml } from './new-files.ts';
 
 const ROOT = process.cwd();
 const DATA_DIR = join(ROOT, 'data');
@@ -247,6 +259,119 @@ async function save(req: Connect.IncomingMessage): Promise<SaveResponse> {
   return { ok: true, changed: after !== before, check: await runCheck() };
 }
 
+// ---------- the New tab: new place, festival and source files
+
+const FESTIVALS_DIR = join(DATA_DIR, 'festivals');
+const SOURCES_FILE = join(DATA_DIR, 'sources.yaml');
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function newOptions(): NewOptionsResponse {
+  const munis = new Map<string, NewOptionsResponse['municipalities'][number]>();
+  const places: NewOptionsResponse['places'] = [];
+  for (const file of yamlFilesIn(PLACES_DIR)) {
+    const doc = readYaml(file);
+    if (!doc) continue;
+    const prefecture = String(doc.prefecture ?? '');
+    const municipality = String(doc.municipality ?? '');
+    munis.set(`${prefecture}/${municipality}`, {
+      prefecture,
+      municipality,
+      slug: String(doc.municipality_slug ?? ''),
+    });
+    places.push({
+      id: String(doc.id ?? ''),
+      name_ja: String(doc.name_ja ?? ''),
+      enabled: doc.enabled !== false,
+      prefecture,
+      plantings: (Array.isArray(doc.plantings)
+        ? (doc.plantings as Record<string, unknown>[])
+        : []
+      ).map((p) => ({ id: String(p.id ?? ''), species: String(p.species ?? '') })),
+      illuminations: (Array.isArray(doc.illuminations)
+        ? (doc.illuminations as Record<string, unknown>[])
+        : []
+      ).map((il) => String(il.id ?? '')),
+    });
+  }
+  const festivals = yamlFilesIn(FESTIVALS_DIR)
+    .map(readYaml)
+    .filter((d): d is Record<string, unknown> => Boolean(d))
+    .map((d) => ({ id: String(d.id ?? ''), name_ja: String(d.name_ja ?? '') }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  return {
+    municipalities: [...munis.values()].sort((a, b) => a.slug.localeCompare(b.slug)),
+    places: places.sort((a, b) => a.id.localeCompare(b.id)),
+    festivals,
+  };
+}
+
+/** Append an entry to data/sources.yaml; put the file back as it was if the data check fails. */
+async function newSource(req: Connect.IncomingMessage): Promise<NewFileResponse> {
+  const s = JSON.parse(await readBody(req)) as NewSource;
+  if (typeof s.id !== 'string' || !SLUG.test(s.id))
+    return { ok: false, error: 'id must be lower-case letters, digits and hyphens' };
+  const entry = sourceYaml(s);
+  const problems = schemaProblems('source', entry);
+  if (problems.length) return { ok: false, error: problems.join('\n') };
+  const before = readFileSync(SOURCES_FILE, 'utf8');
+  writeFileSync(SOURCES_FILE, (before.endsWith('\n') ? before : before + '\n') + entry, 'utf8');
+  const check = await runCheck();
+  if (!check.ok) {
+    writeFileSync(SOURCES_FILE, before, 'utf8');
+    return {
+      ok: false,
+      error: `The data check failed with the new source, so sources.yaml was put back:\n${check.output}`,
+    };
+  }
+  return { ok: true, file: `data/sources.yaml (${s.id})`, check: check.output };
+}
+
+/** Write a new file, run the data check, and remove the file again if the check fails. */
+async function createFile(
+  file: string,
+  kind: 'place' | 'festival',
+  text: string,
+): Promise<NewFileResponse> {
+  const shown = relative(ROOT, file).split(sep).join('/');
+  if (existsSync(file)) return { ok: false, error: `${shown} already exists` };
+  const problems = schemaProblems(kind, text);
+  if (problems.length) return { ok: false, error: problems.join('\n') };
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text, 'utf8');
+  const check = await runCheck();
+  if (!check.ok) {
+    unlinkSync(file);
+    return {
+      ok: false,
+      error: `The data check failed with the new file, so it was removed again:\n${check.output}`,
+    };
+  }
+  return { ok: true, file: shown, check: check.output };
+}
+
+async function newPlace(req: Connect.IncomingMessage): Promise<NewFileResponse> {
+  const p = JSON.parse(await readBody(req)) as NewPlace;
+  for (const [k, v] of [
+    ['id', p.id],
+    ['prefecture', p.prefecture],
+    ['municipality_slug', p.municipality_slug],
+  ] as const)
+    if (typeof v !== 'string' || !SLUG.test(v))
+      return { ok: false, error: `${k} must be lower-case letters, digits and hyphens` };
+  const file = join(PLACES_DIR, p.prefecture, p.municipality_slug, `${p.id}.yaml`);
+  return createFile(file, 'place', placeYaml(p));
+}
+
+async function newFestival(req: Connect.IncomingMessage): Promise<NewFileResponse> {
+  const f = JSON.parse(await readBody(req)) as NewFestival;
+  if (typeof f.id !== 'string' || !SLUG.test(f.id))
+    return { ok: false, error: 'id must be lower-case letters, digits and hyphens' };
+  const place = newOptions().places.find((p) => p.id === f.place_ids?.[0]);
+  if (!place) return { ok: false, error: 'choose at least one place' };
+  const file = join(FESTIVALS_DIR, place.prefecture, `${f.id}.yaml`);
+  return createFile(file, 'festival', festivalYaml(f));
+}
+
 function sendJson(res: Parameters<Connect.NextHandleFunction>[1], value: unknown, status = 200) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -283,6 +408,21 @@ const handler: Connect.NextHandleFunction = (req, res, next) => {
   if (req.method === 'GET' && url === '/species') return sendJson(res, listSpecies());
   if (req.method === 'POST' && url === '/save') return sendSave(res, save(req));
   if (req.method === 'POST' && url === '/save-species') return sendSave(res, saveSpecies(req));
+  if (req.method === 'GET' && url === '/new-options') return sendJson(res, newOptions());
+  if (
+    req.method === 'POST' &&
+    (url === '/new-place' || url === '/new-festival' || url === '/new-source')
+  )
+    return void (
+      url === '/new-place'
+        ? newPlace(req)
+        : url === '/new-festival'
+          ? newFestival(req)
+          : newSource(req)
+    ).then(
+      (r) => sendJson(res, r),
+      (e: unknown) => sendJson(res, { ok: false, error: String(e) } satisfies NewFileResponse, 500),
+    );
   if (req.method === 'GET' && url.startsWith('/img/'))
     return sendImage(res, PHOTOS_DIR, url.slice('/img/'.length));
   if (req.method === 'GET' && url.startsWith('/species-img/'))

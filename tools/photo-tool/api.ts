@@ -86,3 +86,28 @@ export type SaveResponse =
 
 /** Event the dev server sends after it rebuilt the data (a file in data/ or photos/ changed). */
 export const DATA_REBUILT_EVENT = 'flora:data-rebuilt';
+
+// ---------- the New tab (new-files.ts)
+
+export type { NewFestival, NewPlace, NewSource } from './new-files.ts';
+
+/** What the New tab's forms choose from. */
+export interface NewOptionsResponse {
+  /** Every municipality already in data/places/, with its folder slug. */
+  municipalities: { prefecture: string; municipality: string; slug: string }[];
+  /** Every place (enabled or not) and its plantings, for a festival's place_ids/planting_ids. */
+  places: {
+    id: string;
+    name_ja: string;
+    enabled: boolean;
+    prefecture: string;
+    plantings: { id: string; species: string }[];
+    illuminations: string[];
+  }[];
+  /** Every festival, for a source's festival_ids. */
+  festivals: { id: string; name_ja: string }[];
+}
+
+/** A new file is kept only if the data check passes with it; otherwise it's removed again. */
+export type NewFileResponse =
+  { ok: true; file: string; check: string } | { ok: false; error: string };

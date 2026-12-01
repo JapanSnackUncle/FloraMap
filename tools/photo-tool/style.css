@@ -418,3 +418,45 @@ button.link {
 .cmp-frame .pin-fest {
   background: var(--cmp-fest);
 }
+
+/* New tab */
+.new-forms {
+  padding: 16px 20px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+.new-form {
+  flex: 1 1 420px;
+  max-width: 560px;
+}
+.new-form textarea {
+  width: 100%;
+  font: inherit;
+}
+.new-form > button {
+  margin-top: 12px;
+}
+.new-form pre {
+  white-space: pre-wrap;
+}
+.checklist {
+  display: flex;
+  flex-direction: column;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+}
+.new-form .field {
+  grid-template-columns: 140px 1fr;
+}
+.new-form .field > .small {
+  grid-column: 2;
+}
+.new-form .field input[type='checkbox'] {
+  min-width: 0;
+  justify-self: start;
+}

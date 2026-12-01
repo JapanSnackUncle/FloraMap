@@ -90,6 +90,8 @@ npm run photo-tool   #
 
 **Species tab:** the pin close-up for each species. A species' file must be named after its id (`photos/species/nemophila.jpg` for `nemophila`); the build checks this. Pick the species, **Add** its photo, set license and credit, then drag the circle to move it and its edge handle to resize it: the circle is exactly what the round pin shows, and the small pins beside it are real size in every stage. The `illumination` entry is the one pin photo every illumination uses (previewed as まもなく and 点灯中). Without a crop the build uses the largest centred square (**Use default**). **Save to YAML** rewrites only that species' `pin_photo:` block in `data/species.yaml`.
 
+**New tab:** forms that create a new place file (required fields plus the common text fields; starts `enabled: false`), a new festival file (places, the plantings it celebrates, and a first edition) or a new source (appended to `data/sources.yaml`; pick places to list their plantings and illuminations, plus festivals). It is written only if the schema accepts it and kept only if the data check then passes; otherwise the file is removed (or sources.yaml put back) and the errors shown. It never edits existing files: plantings, illuminations, closures and further editions are added to the YAML by hand.
+
 The tool never moves, renames or deletes image files. It only runs under the dev server: `tools/` isn't part of `npm run build`, and the save handler (`tools/photo-tool/server.ts`) exists only in `npm run dev`.
 
 ## Logo and name font
