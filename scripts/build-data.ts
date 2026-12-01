@@ -47,6 +47,7 @@ export const HEADER_OUT_DIR = join(ROOT, 'public', 'photos', 'places');
 const STATUS_COLUMNS = [
   'planting_id',
   'date',
+  'date_basis',
   'level',
   'kind',
   'source_id',
@@ -349,6 +350,10 @@ export function buildData(
     if (!plantingIds.has(s.planting_id)) err(where, `unknown planting "${s.planting_id}"`);
     if (s.source_id && !sourceIds.has(s.source_id)) err(where, `unknown source "${s.source_id}"`);
     if (s.kind === 'official' && !s.source_id) err(where, 'official rows need a source_id');
+    const isReport = s.kind === 'official' || s.kind === 'admin' || s.kind === 'user';
+    if (isReport && !s.date_basis)
+      err(where, `${s.kind} rows need a date_basis (as_of, published or fetched)`);
+    if (!isReport && s.date_basis) err(where, `${s.kind} rows take no date_basis`);
   });
   oneOffClosures.forEach((c, i) => {
     if (!placeIds.has(c.place_id))

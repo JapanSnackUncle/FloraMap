@@ -76,8 +76,8 @@ sources:
     planting_ids: [test-park-ume]
 `;
 
-const STATUSES = `planting_id,date,level,kind,source_id,raw_text,detail,note
-test-park-ume,2027-02-20,1,official,test-source,"全体の3分咲き, 紅梅は5分",3分,
+const STATUSES = `planting_id,date,date_basis,level,kind,source_id,raw_text,detail,note
+test-park-ume,2027-02-20,as_of,1,official,test-source,"全体の3分咲き, 紅梅は5分",3分,
 `;
 
 const CLOSURES = `place_id,date,reason,source\ntest-park,2027-02-25,台風,https://example.com/news\n`;
@@ -154,6 +154,7 @@ describe('a valid dataset', () => {
       '紅梅は5分',
       '"checked"',
       '"format"',
+      'as_of',
     ]) {
       expect(json, s).not.toContain(s);
     }
@@ -331,8 +332,8 @@ describe('the build fails on', () => {
     fails(
       {
         'statuses.csv': STATUSES.replace(
-          'test-park-ume,2027-02-20,1',
-          'test-park-sakura,2027-02-20,7',
+          'test-park-ume,2027-02-20,as_of,1',
+          'test-park-sakura,2027-02-20,as_of,7',
         ),
       },
       'statuses.csv line 2',
@@ -343,6 +344,36 @@ describe('the build fails on', () => {
     fails(
       { 'statuses.csv': STATUSES.replace(',test-source,', ',,') },
       'official rows need a source_id',
+    );
+  });
+
+  it('a report with no date_basis', () => {
+    fails({ 'statuses.csv': STATUSES.replace(',as_of,', ',,') }, 'official rows need a date_basis');
+  });
+
+  it('a date_basis that is not one of the three', () => {
+    fails({ 'statuses.csv': STATUSES.replace(',as_of,', ',asof,') }, 'statuses.csv line 2');
+  });
+
+  it('a forecast row with a date_basis', () => {
+    fails(
+      { 'statuses.csv': STATUSES.replace(',1,official,', ',2,forecast,') },
+      'forecast rows take no date_basis',
+    );
+  });
+
+  it('but accepts a forecast row without one', () => {
+    expect(
+      errorsFor({ 'statuses.csv': STATUSES.replace(',as_of,1,official,', ',,2,forecast,') }),
+    ).toEqual([]);
+  });
+
+  it('a status row missing the date_basis column', () => {
+    fails(
+      {
+        'statuses.csv': STATUSES.replace('date,date_basis,', 'date,').replace(',as_of,', ','),
+      },
+      'header must be exactly',
     );
   });
 

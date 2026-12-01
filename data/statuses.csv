@@ -1,1 +1,1 @@
-planting_id,date,level,kind,source_id,raw_text,detail,note
+planting_id,date,date_basis,level,kind,source_id,raw_text,detail,note

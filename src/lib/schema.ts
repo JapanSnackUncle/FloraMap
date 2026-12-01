@@ -50,8 +50,10 @@ export const PRIVATE_KEYS = [
   // Used only by the build: pin_photo becomes pin_src; provisional marks an unchecked window.
   'pin_photo',
   'provisional',
-  // CSV rows: statuses.csv `note`, closures.csv `reason` and `source`. Not shown in the app.
+  // CSV rows: statuses.csv `note` and `date_basis`, closures.csv `reason` and `source`.
+  // Not shown in the app.
   'note',
+  'date_basis',
   'reason',
   'source',
 ] as const;
@@ -280,9 +282,17 @@ const optionalText = z
   .transform((s) => (s.trim() === '' ? undefined : s.trim()))
   .pipe(text.optional());
 
+// Where a status row's `date` came from, in order of preference. Required on reports
+// (official / admin / user), empty on forecast and usual rows (checked in build-data).
+export const DATE_BASES = ['as_of', 'published', 'fetched'] as const;
+
 export const statusRow = z.strictObject({
   planting_id: slug,
   date: isoDate,
+  date_basis: z
+    .string()
+    .transform((s) => (s.trim() === '' ? undefined : s.trim()))
+    .pipe(z.enum(DATE_BASES).optional()),
   level: z.coerce.number().int().min(0).max(4),
   kind: z.enum(['official', 'admin', 'user', 'forecast', 'usual']),
   source_id: optionalText,
