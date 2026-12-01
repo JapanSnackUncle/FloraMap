@@ -47,7 +47,8 @@ const run = (...drafts: (RowDraft | EditionDraft)[]) =>
 describe('validateDrafts', () => {
   it('proposes a clean row and a clean edition change, and leaves data/ alone', () => {
     const before = readFileSync(join(DATA_DIR, 'statuses.csv'), 'utf8');
-    const r = run(row({}), edition({}));
+    // A day off the dates data/ holds (2/6), so it stays a change whatever gets announced.
+    const r = run(row({}), edition({ from: '2027-02-07', textQuotes: [] }));
     expect(r.flags).toEqual([]);
     expect(r.proposals.map((p) => p.file.replace(/\\/g, '/'))).toEqual([
       'statuses.csv',
