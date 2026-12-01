@@ -60,7 +60,7 @@ describe('legend cells', () => {
       'Green',
       'Turning Color',
       'Peak',
-      'Past Peak',
+      'Post-Peak',
     ]);
   });
 

@@ -62,17 +62,17 @@ const ESTIMATE_KINDS = new Set(['forecast', 'usual']);
 
 export const STAGE_LABELS = {
   bloom: [
-    { ja: '開花前', en: 'Before Bloom' }, // a state, not a promise (まもなく read as "見頃 soon")
-    { ja: '咲き始め', en: 'Starting to Bloom' },
+    { ja: '開花前', en: 'Pre-Bloom' }, // a state, not a promise (まもなく read as "見頃 soon")
+    { ja: '咲き始め', en: 'Bloom Started' },
     { ja: '見頃', en: 'Peak' },
-    { ja: '見頃過ぎ', en: 'Past Peak' },
+    { ja: '見頃過ぎ', en: 'Post-Peak' },
     { ja: 'シーズン外', en: 'Out of Season' },
   ],
   foliage: [
     { ja: '青葉', en: 'Green' },
     { ja: '色づき始め', en: 'Turning Color' },
     { ja: '見頃', en: 'Peak' },
-    { ja: '見頃過ぎ', en: 'Past Peak' },
+    { ja: '見頃過ぎ', en: 'Post-Peak' },
     { ja: 'シーズン外', en: 'Out of Season' },
   ],
 } as const;

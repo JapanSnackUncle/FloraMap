@@ -108,7 +108,7 @@ GLOSSARY.md                   # project terms
 
 ## Status and display logic (port from the prototype, then unit-test)
 
-**Bloom scale (levels 0–4):** 開花前 / 咲き始め / 見頃 / 見頃過ぎ / シーズン外. In English: Before Bloom / Starting to Bloom / Peak / Past Peak / Out of Season. Leaves use 青葉 / 色づき始め / 見頃 / 見頃過ぎ / シーズン外. In English: Green / Turning Color / Peak / Past Peak / Out of Season.
+**Bloom scale (levels 0–4):** 開花前 / 咲き始め / 見頃 / 見頃過ぎ / シーズン外. In English: Pre-Bloom / Bloom Started / Peak / Post-Peak / Out of Season. Leaves use 青葉 / 色づき始め / 見頃 / 見頃過ぎ / シーズン外. In English: Green / Turning Color / Peak / Post-Peak / Out of Season.
 
 - **Level 0 names a state, never a promise** (開花前, 青葉). Flowers used まもなく until 2026-12-01: it read as "見頃 soon", when 咲き始め comes next and 見頃 can be weeks away (3–5 for plum). まもなく stays for illuminations only, where "soon" is literally true.
 
