@@ -84,7 +84,7 @@ export function buildData(
 ): BuildResult {
   const errors: string[] = [];
   const warnings: string[] = [];
-  const rel =(p: string) => relative(dataDir, p).split(sep).join('/');
+  const rel = (p: string) => relative(dataDir, p).split(sep).join('/');
   const err = (file: string, msg: string) => errors.push(`${file}: ${msg}`);
 
   function validate<T extends z.ZodType>(
