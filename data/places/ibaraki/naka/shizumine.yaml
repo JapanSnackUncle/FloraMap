@@ -1,5 +1,6 @@
 schema_version: 1
 id: shizumine
+enabled: true
 name_ja: "静峰ふるさと公園"
 name_en: "Shizumine Furusato Park"
 name_kana: "しずみねふるさとこうえん"

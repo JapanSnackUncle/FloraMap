@@ -1,5 +1,6 @@
 schema_version: 1
 id: ibaraki-flower-park
+enabled: true
 name_ja: "いばらきフラワーパーク"
 name_en: "Ibaraki Flower Park"
 name_kana: "いばらきふらわーぱーく"

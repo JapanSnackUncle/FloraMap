@@ -1,5 +1,6 @@
 schema_version: 1
 id: amabiki-kannon
+enabled: true
 name_ja: "雨引観音（楽法寺）"
 name_en: "Amabiki Kannon"
 name_kana: "あまびきかんのん（らくほうじ）"

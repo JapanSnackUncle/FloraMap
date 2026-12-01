@@ -1,5 +1,6 @@
 schema_version: 1
 id: ryujin-otsuribashi
+enabled: true
 name_ja: "竜神大吊橋"
 name_en: "Ryujin Suspension Bridge"
 name_kana: "りゅうじんおおつりばし"

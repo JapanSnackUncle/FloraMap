@@ -1,5 +1,6 @@
 schema_version: 1
 id: hananuki
+enabled: true
 name_ja: "花貫渓谷"
 name_en: "Hananuki Gorge"
 name_kana: "はなぬきけいこく"

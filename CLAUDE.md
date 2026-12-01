@@ -52,6 +52,7 @@ watcher/                      # Phase 2
 tools/
   photo-tool/                 # dev-only page (npm run photo-tool): edits a place's `photos` list
                               # (order, credit, license, focus_y); writes only that YAML block.
+                              # New tab: creates new places, festivals and sources
                               # Phase 2: a Statuses tab (approve, edit or add status rows on the
                               # watcher branch, schema-checked before writing), then a broader name
 src/
@@ -79,6 +80,7 @@ GLOSSARY.md                   # project terms
 - **Folders:** prefecture and municipality folders use romaji slugs (`ibaraki/mito/`); the Japanese name lives in the file (`municipality: 水戸市`). The build fails if the folder and the file's `prefecture`/`municipality` disagree. The folder is not part of the ID: if a municipality merges or is renamed, move the file (and its photo folder) and keep the ID.
 - **Place IDs are unique across all prefectures** (build fails on duplicates).
 - **Every place** has `prefecture` and `municipality` from day one.
+- **`enabled`** (required, `true`/`false`) on every place. `false` = as if the place didn't exist, on the site and in the watcher: the build drops it, its status and closure rows, its IDs from festivals and sources, and any festival or source left covering nothing. The file is still schema-checked and its IDs stay reserved. New places start disabled.
 - **Coordinates:** one point per place (main entrance or viewing area). `geocode_precision` is `lot` or `block` (from the GSI geocoder), `manual` (placed by hand by R) or `approximate` (neighbourhood only, still to place). Optional free-text `point_note` says where the point is ("entrance", "parking lot").
 - **A planting goes in only if a visitor could reasonably make a trip for it:** the venue holds a festival or event for it, posts status reports for it, or lists it as a highlight of that season (not one line in a full list), or guides list the place as a spot for that flower. Occasional social-media posts don't count (a slow-season filler post isn't promotion). Why: a minor planting alone in season fronts the pin and suggests an outing that isn't there (ひたち海浜公園's 梅, removed 2026-12-01; git history keeps it).
 - **Features have a `kind`:** `bloom`, `foliage` or `illumination`. A place can hold several.

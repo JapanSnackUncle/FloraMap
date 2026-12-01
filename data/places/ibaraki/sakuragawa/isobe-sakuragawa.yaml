@@ -1,5 +1,6 @@
 schema_version: 1
 id: isobe-sakuragawa
+enabled: true
 name_ja: "磯部桜川公園"
 name_en: "Isobe Sakuragawa Park"
 name_kana: "いそべさくらがわこうえん"

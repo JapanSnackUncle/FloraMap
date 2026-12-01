@@ -1,5 +1,6 @@
 schema_version: 1
 id: fukuokazeki
+enabled: true
 name_ja: "福岡堰"
 name_en: "Fukuokazeki"
 name_kana: "ふくおかぜき"

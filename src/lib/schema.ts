@@ -43,6 +43,8 @@ export const PRIVATE_KEYS = [
   'window_raw',
   'raw_text',
   'geocode_precision',
+  // Places: only enabled places reach the JSON, so the flag is always true there.
+  'enabled',
   'point_note',
   'format',
   // Plantings: what a source's tree counts are out of (the watcher only).
@@ -189,6 +191,12 @@ export const closures = z.strictObject({
 export const placeFile = z.strictObject({
   schema_version: z.literal(SCHEMA_VERSION),
   id: slug,
+  /**
+   * false: the place is left out of the site and the watcher, as if it didn't exist
+   * (build-data.ts drops it and quietly prunes festivals, sources, statuses and closures
+   * that point at it). Its ID stays reserved.
+   */
+  enabled: z.boolean(),
   name_ja: text,
   name_en: text.optional(),
   name_kana: text.optional(),

@@ -1,5 +1,6 @@
 schema_version: 1
 id: hitachi-fudoki
+enabled: true
 name_ja: "常陸風土記の丘"
 name_en: "Hitachi Fudokinooka"
 name_kana: "ひたちふどきのおか"

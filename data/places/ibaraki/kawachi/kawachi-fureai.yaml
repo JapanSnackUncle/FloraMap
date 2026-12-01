@@ -1,5 +1,6 @@
 schema_version: 1
 id: kawachi-fureai
+enabled: true
 name_ja: "水と緑のふれあい公園"
 name_en: "Water and Green Fureai Park"
 name_kana: "みずとみどりのふれあいこうえん"

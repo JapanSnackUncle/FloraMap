@@ -1,5 +1,6 @@
 schema_version: 1
 id: itako-ayame
+enabled: true
 name_ja: "水郷潮来あやめ園"
 name_en: "Itako Iris Garden"
 name_kana: "すいごういたこあやめえん"

@@ -1,5 +1,6 @@
 schema_version: 1
 id: senbako
+enabled: true
 name_ja: "千波湖"
 name_en: "Lake Senba"
 name_kana: "せんばこ"

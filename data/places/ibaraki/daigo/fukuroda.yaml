@@ -1,5 +1,6 @@
 schema_version: 1
 id: fukuroda
+enabled: true
 name_ja: "袋田の滝"
 name_en: "Fukuroda Falls"
 name_kana: "ふくろだのたき"

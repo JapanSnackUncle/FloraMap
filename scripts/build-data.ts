@@ -230,6 +230,57 @@ export function buildData(
   );
   const plantingIds = new Set([...plantingPlace.keys()].filter((id) => featureIds.has(id)));
 
+  // ---------- disabled places (`enabled: false`): from here on, as if they didn't exist.
+  // Their file is schema-checked above and their IDs stay reserved (the uniqueness checks
+  // ran over every file); everything else drops out quietly: their status and closure rows,
+  // their IDs in festivals and sources, and any festival or source left covering nothing.
+
+  const disabledPlaces = places.filter(({ doc }) => !doc.enabled).map(({ doc }) => doc);
+  const gonePlaces = new Set(disabledPlaces.map((d) => d.id));
+  const goneFeatures = new Set(
+    disabledPlaces.flatMap((d) => [
+      ...(d.plantings ?? []).map((p) => p.id),
+      ...(d.illuminations ?? []).map((il) => il.id),
+    ]),
+  );
+  const drop = <T>(list: T[], gone: (x: T) => boolean) => {
+    for (let i = list.length - 1; i >= 0; i--) if (gone(list[i])) list.splice(i, 1);
+  };
+  drop(places, ({ doc }) => !doc.enabled);
+  for (const id of gonePlaces) placeIds.delete(id);
+  for (const id of goneFeatures) {
+    featureIds.delete(id);
+    plantingIds.delete(id);
+    plantingPlace.delete(id);
+  }
+  const goneFestivals = new Set<string>();
+  for (const f of festivals) {
+    f.doc.place_ids = f.doc.place_ids.filter((id) => !gonePlaces.has(id));
+    f.doc.planting_ids = f.doc.planting_ids.filter((id) => !goneFeatures.has(id));
+    if (!f.doc.place_ids.length || !f.doc.planting_ids.length) goneFestivals.add(f.doc.id);
+  }
+  drop(festivals, ({ doc }) => goneFestivals.has(doc.id));
+  for (const id of goneFestivals) festivalIds.delete(id);
+  const goneSources = new Set<string>();
+  if (sourcesDoc) {
+    for (const s of sourcesDoc.sources) {
+      const keep = (ids: string[] | undefined, gone: Set<string>) => {
+        const left = ids?.filter((id) => !gone.has(id));
+        return left?.length ? left : undefined;
+      };
+      const before = [s.planting_ids, s.festival_ids, s.illumination_ids].some((l) => l?.length);
+      s.planting_ids = keep(s.planting_ids, goneFeatures);
+      s.illumination_ids = keep(s.illumination_ids, goneFeatures);
+      s.festival_ids = keep(s.festival_ids, goneFestivals);
+      const after = [s.planting_ids, s.festival_ids, s.illumination_ids].some((l) => l?.length);
+      if (before && !after) goneSources.add(s.id);
+    }
+    sourcesDoc.sources = sourcesDoc.sources.filter((s) => !goneSources.has(s.id));
+    for (const id of goneSources) sourceIds.delete(id);
+  }
+  drop(statuses, (s) => goneFeatures.has(s.planting_id) || goneSources.has(s.source_id ?? ''));
+  drop(oneOffClosures, (c) => gonePlaces.has(c.place_id));
+
   // ---------- pin photos: every pin_photo file must exist in photos/species/
 
   const pinJobs = new Map<string, PhotoJob>();
@@ -473,7 +524,10 @@ export function buildData(
   // place moved municipality, or a typo) fails the build.
 
   const photoFolder = (doc: PlaceFile) => `${doc.prefecture}/${doc.municipality_slug}/${doc.id}`;
-  const expectedFolders = new Set(places.map(({ doc }) => photoFolder(doc)));
+  // A disabled place keeps its photo folder (ready for when it's enabled again).
+  const expectedFolders = new Set(
+    [...places.map(({ doc }) => doc), ...disabledPlaces].map(photoFolder),
+  );
   for (const folder of subfolders(placePhotoDir, 3))
     if (!expectedFolders.has(folder))
       err(

@@ -1,5 +1,6 @@
 schema_version: 1
 id: akeno-himawari
+enabled: true
 name_ja: "明野ひまわりの里"
 name_en: "Akeno Himawari Village"
 name_kana: "あけのひまわりのさと"

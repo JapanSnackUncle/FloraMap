@@ -1,5 +1,6 @@
 schema_version: 1
 id: koga-kubo-park
+enabled: true
 name_ja: "古河公方公園"
 name_en: "Koga Kubo Park"
 name_kana: "こがくぼうこうえん"

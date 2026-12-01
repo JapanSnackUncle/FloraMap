@@ -1,5 +1,6 @@
 schema_version: 1
 id: kodokan
+enabled: true
 name_ja: "弘道館"
 name_en: "Kodokan"
 name_kana: "こうどうかん"

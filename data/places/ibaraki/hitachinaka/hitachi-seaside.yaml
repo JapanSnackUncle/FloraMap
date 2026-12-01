@@ -1,5 +1,6 @@
 schema_version: 1
 id: hitachi-seaside
+enabled: true
 name_ja: "国営ひたち海浜公園"
 name_en: "Hitachi Seaside Park"
 name_kana: "こくえいひたちかいひんこうえん"

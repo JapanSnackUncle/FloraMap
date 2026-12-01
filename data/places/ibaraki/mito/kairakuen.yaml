@@ -1,5 +1,6 @@
 schema_version: 1
 id: kairakuen
+enabled: true
 name_ja: "偕楽園"
 name_en: "Kairakuen"
 name_kana: "かいらくえん"

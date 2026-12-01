@@ -1,5 +1,6 @@
 schema_version: 1
 id: heiwa-dori
+enabled: true
 name_ja: "平和通り"
 name_en: "Heiwa Street"
 name_kana: "へいわどおり"

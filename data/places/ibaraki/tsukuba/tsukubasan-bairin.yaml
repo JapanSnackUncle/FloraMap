@@ -1,5 +1,6 @@
 schema_version: 1
 id: tsukubasan-bairin
+enabled: true
 name_ja: "筑波山梅林"
 name_en: "Mt. Tsukuba Plum Garden"
 name_kana: "つくばさんばいりん"

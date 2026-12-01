@@ -9,6 +9,7 @@ import { buildData, parseCsv } from './build-data.ts';
 
 const PLACE = `schema_version: 1
 id: test-park
+enabled: true
 name_ja: "テスト公園"
 prefecture: ibaraki
 municipality: "水戸市"
@@ -206,6 +207,54 @@ describe('status rows against seasons (A4)', () => {
   it('counts a report the day the season opens as in season', () => {
     const { warnings } = withRows('test-park-ume,2027-01-31,as_of,0,official,test-source,,,');
     expect(warnings).toEqual([]);
+  });
+});
+
+describe('a disabled place (enabled: false)', () => {
+  const OTHER = PLACE.replace(/test-park/g, 'other-park').replace(/illuminations:[\s\S]*$/, '');
+  const off = PLACE.replace('enabled: true', 'enabled: false');
+
+  it('is left out with everything that points only at it, without errors', () => {
+    const { data, docs, errors } = buildData(
+      dataset({ 'places/ibaraki/mito/test-park.yaml': off }),
+    );
+    expect(errors).toEqual([]);
+    expect(data!.places).toEqual([]);
+    expect(data!.festivals).toEqual([]); // its only place is gone
+    expect(data!.sources).toEqual([]); // covered only its planting
+    expect(docs!.places).toEqual([]);
+  });
+
+  it('is pruned from a festival or source that also covers an enabled place', () => {
+    const festival = FESTIVAL.replace('[test-park]', '[test-park, other-park]').replace(
+      '[test-park-ume]',
+      '[test-park-ume, other-park-ume]',
+    );
+    const sources = SOURCES.replace('[test-park-ume]', '[test-park-ume, other-park-ume]');
+    const { data, errors } = buildData(
+      dataset({
+        'places/ibaraki/mito/test-park.yaml': off,
+        'places/ibaraki/mito/other-park.yaml': OTHER,
+        'festivals/ibaraki/test-ume-matsuri.yaml': festival,
+        'sources.yaml': sources,
+      }),
+    );
+    expect(errors).toEqual([]);
+    expect(data!.places.map((p) => p.id)).toEqual(['other-park']);
+    expect(data!.festivals[0]!.place_ids).toEqual(['other-park']);
+    expect(data!.festivals[0]!.planting_ids).toEqual(['other-park-ume']);
+    expect(data!.sources[0]!.planting_ids).toEqual(['other-park-ume']);
+    expect(JSON.stringify(data)).not.toContain('"enabled"');
+  });
+
+  it('keeps its ID reserved', () => {
+    const dup = OTHER.replace(/other-park/g, 'test-park');
+    expect(
+      errorsFor({
+        'places/ibaraki/mito/test-park.yaml': off,
+        'places/ibaraki/hitachi/test-park.yaml': dup.replace(/mito/g, 'hitachi'),
+      }).join('\n'),
+    ).toContain('duplicate place id "test-park"');
   });
 });
 

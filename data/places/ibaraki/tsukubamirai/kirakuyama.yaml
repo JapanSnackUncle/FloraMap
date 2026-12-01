@@ -1,5 +1,6 @@
 schema_version: 1
 id: kirakuyama
+enabled: true
 name_ja: "きらくやまふれあいの丘"
 name_en: "Kirakuyama Fureai-no-Oka"
 name_kana: "きらくやまふれあいのおか"

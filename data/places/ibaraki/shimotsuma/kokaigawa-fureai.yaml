@@ -1,5 +1,6 @@
 schema_version: 1
 id: kokaigawa-fureai
+enabled: true
 name_ja: "小貝川ふれあい公園"
 name_en: "Kokai River Fureai Park"
 name_kana: "こかいがわふれあいこうえん"

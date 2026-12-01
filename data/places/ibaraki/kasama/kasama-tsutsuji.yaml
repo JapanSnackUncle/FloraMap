@@ -1,5 +1,6 @@
 schema_version: 1
 id: kasama-tsutsuji
+enabled: true
 name_ja: "笠間つつじ公園"
 name_en: "Kasama Azalea Park"
 name_kana: "かさまつつじこうえん"
