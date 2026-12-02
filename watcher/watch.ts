@@ -5,9 +5,9 @@
 //   npm run watch -- --dry-run --date 2027-01-15  the same for another day
 //   npm run watch -- --fetch                      fetch the sources due today
 //   npm run watch -- --fetch --all                fetch every source, due or not
-//   npm run watch -- --fetch --only kodokan-ume-status   one source
-//   npm run watch -- --read mito-kanko-ume        fetch one source now and read it with the LLM
-//   npm run watch -- --read kodokan-ume-status --url https://kodokan-ibaraki.jp/news/detail?id=2269
+//   npm run watch -- --fetch --only kodokan-status   one source
+//   npm run watch -- --read mito-ume-matsuri-status        fetch one source now and read it with the LLM
+//   npm run watch -- --read kodokan-status --url https://kodokan-ibaraki.jp/news/detail?id=2269
 //   npm run watch -- --run                        schedule, fetch, compare, read; write state and log
 //
 // --read writes no state or log: it prints the findings, and saves the page and the raw LLM answer

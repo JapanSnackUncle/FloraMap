@@ -1,5 +1,5 @@
 schema_version: 1
-id: flower-park-spring-rose
+id: ibaraki-flower-park-bara-matsuri
 name_ja: "春バラに魅せられる時間"
 place_ids: [ibaraki-flower-park]
 planting_ids: [ibaraki-flower-park-rose]
@@ -8,5 +8,5 @@ parking_ja: "1,200台、無料"
 official_urls: ["https://www.flowerpark.or.jp/news-column/springrose2026/"]
 vetted_against: ["https://www.walkerplus.com/event/ar0308e304893/price.html"]
 editions:
-  - id: flower-park-spring-rose-2027
+  - id: ibaraki-flower-park-bara-matsuri-2027
     dates_announced: false

@@ -15,14 +15,14 @@ const due = (today: string, state: WatcherState = EMPTY_STATE) =>
 
 describe('plantings, on real dates', () => {
   it('弘道館 plum: not due on 2027-01-16, due from 1/17 (season = window 2/21 − 21 − 14)', () => {
-    expect(due('2027-01-16').has('kodokan-ume-status')).toBe(false);
-    const d = due('2027-01-17').get('kodokan-ume-status')!;
+    expect(due('2027-01-16').has('kodokan-status')).toBe(false);
+    const d = due('2027-01-17').get('kodokan-status')!;
     expect(d.reasons.map((r) => r.text)).toEqual(['kodokan-ume in season (1/17〜4/9)']);
   });
 
   it('is due every run to the season’s end (4/9), not after', () => {
-    expect(due('2027-04-09').has('kodokan-ume-status')).toBe(true);
-    expect(due('2027-04-10').has('kodokan-ume-status')).toBe(false);
+    expect(due('2027-04-09').has('kodokan-status')).toBe(true);
+    expect(due('2027-04-10').has('kodokan-status')).toBe(false);
   });
 });
 
@@ -30,20 +30,20 @@ describe('festivals and illuminations, on real dates', () => {
   it('an announced festival is weekly: due if not checked for 7 days', () => {
     const checked = (last: string) => ({
       ...EMPTY_STATE,
-      sources: { 'mito-kanko-ume': { last_checked: last } },
+      sources: { 'mito-ume-matsuri-status': { last_checked: last } },
     });
     // 12/1: 梅まつり 2027 announced; no plum planting in season yet, so weekly only.
-    expect(due('2026-12-01', checked('2026-11-25')).has('mito-kanko-ume')).toBe(false);
-    expect(due('2026-12-01', checked('2026-11-24')).has('mito-kanko-ume')).toBe(true);
-    expect(due('2026-12-01').has('mito-kanko-ume')).toBe(true); // never checked
+    expect(due('2026-12-01', checked('2026-11-25')).has('mito-ume-matsuri-status')).toBe(false);
+    expect(due('2026-12-01', checked('2026-11-24')).has('mito-ume-matsuri-status')).toBe(true);
+    expect(due('2026-12-01').has('mito-ume-matsuri-status')).toBe(true); // never checked
   });
 
   it('a festival with no dated edition expects its plantings’ season (春バラ: rose season start)', () => {
     const r = due('2027-03-01')
-      .get('flowerpark-news-events')!
+      .get('ibaraki-flower-park-event')!
       .reasons.map((x) => x.text);
     expect(r).toContain(
-      'flower-park-spring-rose flower-park-spring-rose-2027 not announced, expected 2027-04-20 (50 days): weekly',
+      'ibaraki-flower-park-bara-matsuri ibaraki-flower-park-bara-matsuri-2027 not announced, expected 2027-04-20 (50 days): weekly',
     );
   });
 });

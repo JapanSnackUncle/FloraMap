@@ -84,7 +84,7 @@ export function SourceForm({
         Added to the end of data/sources.yaml. It must cover at least one planting, festival or
         illumination.
       </p>
-      {text('id', 'permanent slug, e.g. kodokan-ume-status')}
+      {text('id', 'permanent slug, e.g. kodokan-status')}
       {text('name_ja')}
       {text('publisher')}
       {text('url', 'the page the watcher reads')}

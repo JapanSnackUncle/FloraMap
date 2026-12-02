@@ -230,6 +230,18 @@ export function buildData(
   );
   const plantingIds = new Set([...plantingPlace.keys()].filter((id) => featureIds.has(id)));
 
+  // ---------- ID naming rules (CLAUDE.md, "IDs"), the parts code can check: forms that stay
+  // true whatever is added later. Run before disabled places drop out: their IDs are reserved too.
+
+  for (const { file, doc } of places) {
+    for (const p of doc.plantings ?? [])
+      if (!p.id.startsWith(`${doc.id}-`))
+        err(file, `planting ${p.id}: the ID must be "${doc.id}-<species or variety>"`);
+    for (const il of doc.illuminations ?? [])
+      if (!il.id.startsWith(`${doc.id}-`) || !il.id.endsWith('-illumination'))
+        err(file, `illumination ${il.id}: the ID must be "${doc.id}-illumination"`);
+  }
+
   // ---------- disabled places (`enabled: false`): from here on, as if they didn't exist.
   // Their file is schema-checked above and their IDs stay reserved (the uniqueness checks
   // ran over every file); everything else drops out quietly: their status and closure rows,

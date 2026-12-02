@@ -32,7 +32,7 @@ plantings:
     provisional: true
     window_raw: "2月下旬〜3月上旬"
 illuminations:
-  - id: test-park-lights
+  - id: test-park-illumination
     kind: illumination
     name_ja: "テストイルミ"
     editions:
@@ -69,7 +69,7 @@ species:
 
 const SOURCES = `schema_version: 1
 sources:
-  - id: test-source
+  - id: test-park-status
     name_ja: "テスト開花情報"
     url: "https://example.com/status"
     format: "HTML"
@@ -80,7 +80,7 @@ sources:
 `;
 
 const STATUSES = `planting_id,date,date_basis,level,kind,source_id,raw_text,detail,note
-test-park-ume,2027-02-20,as_of,1,official,test-source,"全体の3分咲き, 紅梅は5分",3分,
+test-park-ume,2027-02-20,as_of,1,official,test-park-status,"全体の3分咲き, 紅梅は5分",3分,
 `;
 
 const CLOSURES = `place_id,date,reason,source\ntest-park,2027-02-25,台風,https://example.com/news\n`;
@@ -146,7 +146,7 @@ describe('a valid dataset', () => {
       date: '2027-02-20',
       level: 1,
       kind: 'official',
-      source_id: 'test-source',
+      source_id: 'test-park-status',
       detail: '3分',
     });
     const json = JSON.stringify(data);
@@ -177,7 +177,7 @@ describe('status rows against seasons (A4)', () => {
   });
 
   it('fails on a report lower than an earlier report in the same season', () => {
-    const { errors } = withRows('test-park-ume,2027-02-25,as_of,0,official,test-source,,,');
+    const { errors } = withRows('test-park-ume,2027-02-25,as_of,0,official,test-park-status,,,');
     expect(errors.join('\n')).toContain('level 0 is lower than level 1 reported on 2027-02-20');
   });
 
@@ -188,7 +188,7 @@ describe('status rows against seasons (A4)', () => {
 
   it('accepts a lower report in the next season, and a lower forecast', () => {
     const { errors } = withRows(
-      'test-park-ume,2028-02-10,as_of,0,official,test-source,,,',
+      'test-park-ume,2028-02-10,as_of,0,official,test-park-status,,,',
       'test-park-ume,2027-02-25,,0,forecast,,,,',
     );
     expect(errors).toEqual([]);
@@ -196,7 +196,7 @@ describe('status rows against seasons (A4)', () => {
 
   it('warns, without failing, on a row outside every season', () => {
     const { errors, warnings } = withRows(
-      'test-park-ume,2027-01-10,as_of,0,official,test-source,,,',
+      'test-park-ume,2027-01-10,as_of,0,official,test-park-status,,,',
     );
     expect(errors).toEqual([]);
     expect(warnings).toHaveLength(1);
@@ -205,7 +205,7 @@ describe('status rows against seasons (A4)', () => {
   });
 
   it('counts a report the day the season opens as in season', () => {
-    const { warnings } = withRows('test-park-ume,2027-01-31,as_of,0,official,test-source,,,');
+    const { warnings } = withRows('test-park-ume,2027-01-31,as_of,0,official,test-park-status,,,');
     expect(warnings).toEqual([]);
   });
 });
@@ -471,7 +471,7 @@ describe('the build fails on', () => {
 
   it('an official status with no source', () => {
     fails(
-      { 'statuses.csv': STATUSES.replace(',test-source,', ',,') },
+      { 'statuses.csv': STATUSES.replace(',test-park-status,', ',,') },
       'official rows need a source_id',
     );
   });
@@ -520,9 +520,9 @@ describe('the build fails on', () => {
           '    planting_ids: [test-park-sakura]\n    festival_ids: [no-matsuri]\n    illumination_ids: [no-lights]\n',
         ),
       },
-      'test-source: unknown planting "test-park-sakura"',
-      'test-source: unknown festival "no-matsuri"',
-      'test-source: unknown illumination "no-lights"',
+      'test-park-status: unknown planting "test-park-sakura"',
+      'test-park-status: unknown festival "no-matsuri"',
+      'test-park-status: unknown illumination "no-lights"',
     );
   });
 
@@ -530,16 +530,16 @@ describe('the build fails on', () => {
     fails(
       {
         'sources.yaml': sourceWith(
-          '    planting_ids: [test-park-lights]\n    illumination_ids: [test-park-ume]\n',
+          '    planting_ids: [test-park-illumination]\n    illumination_ids: [test-park-ume]\n',
         ),
       },
-      'unknown planting "test-park-lights"',
+      'unknown planting "test-park-illumination"',
       'unknown illumination "test-park-ume"',
     );
   });
 
   it('a source that covers nothing', () => {
-    fails({ 'sources.yaml': sourceWith('') }, 'test-source: covers nothing');
+    fails({ 'sources.yaml': sourceWith('') }, 'test-park-status: covers nothing');
     fails({ 'sources.yaml': sourceWith('    planting_ids: []\n') }, 'covers nothing');
   });
 
@@ -562,7 +562,7 @@ describe('the build fails on', () => {
     expect(
       errorsFor({
         'sources.yaml': sourceWith(
-          '    index: true\n    fetch: browser\n    festival_ids: [test-ume-matsuri]\n    illumination_ids: [test-park-lights]\n',
+          '    index: true\n    fetch: browser\n    festival_ids: [test-ume-matsuri]\n    illumination_ids: [test-park-illumination]\n',
         ),
       }),
     ).toEqual([]);
@@ -801,5 +801,29 @@ describe('parseCsv', () => {
 
   it('rejects an unclosed quote', () => {
     expect(() => parseCsv('"oops\n')).toThrow('unclosed quote');
+  });
+});
+
+describe('ID naming rules (CLAUDE.md, "IDs")', () => {
+  const errorsWith = (place: string) => errorsFor({ 'places/ibaraki/mito/test-park.yaml': place });
+
+  it('fail on a planting ID that does not start with its place ID', () => {
+    expect(errorsWith(PLACE.replace('- id: test-park-ume', '- id: ume-test')).join('\n')).toContain(
+      'planting ume-test: the ID must be "test-park-<species or variety>"',
+    );
+  });
+
+  it('fail on an illumination ID other than <place-id>-…-illumination', () => {
+    expect(
+      errorsWith(PLACE.replace(/test-park-illumination/g, 'test-park-lights')).join('\n'),
+    ).toContain('illumination test-park-lights: the ID must be "test-park-illumination"');
+  });
+
+  it('check a disabled place too (its IDs stay reserved)', () => {
+    const place = PLACE.replace('enabled: true', 'enabled: false').replace(
+      '- id: test-park-ume',
+      '- id: ume-test',
+    );
+    expect(errorsWith(place).join('\n')).toContain('planting ume-test');
   });
 });

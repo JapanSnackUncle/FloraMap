@@ -5,7 +5,7 @@ import { LOG_COLUMNS, logLines, runStamp } from './log.ts';
 import { EMPTY_STATE } from './state.ts';
 
 const page = (over: Partial<FetchedPage> = {}): FetchedPage => ({
-  id: 'kodokan-ume-status',
+  id: 'kodokan-status',
   url: 'https://kodokan-ibaraki.jp/news/',
   status: 'ok',
   detail: 'HTTP 200',
@@ -24,7 +24,7 @@ describe('comparePages', () => {
   it('a first fetch is changed, and read', () => {
     const { checks, state } = comparePages([page()], EMPTY_STATE, '2027-01-17');
     expect(checks[0]).toMatchObject({ outcome: 'changed', firstSeen: true, read: true });
-    expect(state.sources['kodokan-ume-status']).toMatchObject({
+    expect(state.sources['kodokan-status']).toMatchObject({
       last_checked: '2027-01-17',
       last_status: 'ok',
       text_hash: hash(page().text!),
@@ -34,7 +34,7 @@ describe('comparePages', () => {
   it('the same text and images are unchanged, and not read', () => {
     const { checks, state } = twice(page());
     expect(checks[0]).toMatchObject({ outcome: 'unchanged', read: false });
-    expect(state.sources['kodokan-ume-status']!.last_checked).toBe('2027-01-18');
+    expect(state.sources['kodokan-status']!.last_checked).toBe('2027-01-18');
   });
 
   it('new text is changed', () => {
@@ -52,7 +52,7 @@ describe('comparePages', () => {
       page({ status: 'not-found', detail: 'HTTP 404', text: undefined }),
     );
     expect(checks[0]).toMatchObject({ outcome: 'failed', status: 'not-found', read: false });
-    expect(state.sources['kodokan-ume-status']).toMatchObject({
+    expect(state.sources['kodokan-status']).toMatchObject({
       last_checked: '2027-01-18',
       last_status: 'not-found',
       text_hash: hash(page().text!),
@@ -81,7 +81,7 @@ describe('comparePages', () => {
   });
 
   it("an index source's own page is compared but never read", () => {
-    const index = new Set(['kodokan-ume-status']);
+    const index = new Set(['kodokan-status']);
     const first = comparePages([page()], EMPTY_STATE, '2027-01-17', index);
     expect(first.checks[0]).toMatchObject({ outcome: 'changed', firstSeen: true, read: false });
     const { checks } = comparePages([page({ text: 'new' })], first.state, '2027-01-18', index);
@@ -93,7 +93,7 @@ describe('the log', () => {
   it('writes one CSV line per source, with what changed', () => {
     const { checks } = twice(page({ text: 'new, with a comma' }));
     expect(logLines('2027-01-18T07:02', checks)).toEqual([
-      '2027-01-18T07:02,kodokan-ume-status,,changed,ok,HTTP 200; text changed,yes,',
+      '2027-01-18T07:02,kodokan-status,,changed,ok,HTTP 200; text changed,yes,',
     ]);
     expect(LOG_COLUMNS).toHaveLength(8);
   });
@@ -105,7 +105,7 @@ describe('the log', () => {
       page({ status: 'blocked', detail: 'robots.txt disallows it', text: undefined }),
     );
     expect(logLines('t', failed.checks)[0]).toBe(
-      't,kodokan-ume-status,,failed,blocked,robots.txt disallows it,,',
+      't,kodokan-status,,failed,blocked,robots.txt disallows it,,',
     );
   });
 

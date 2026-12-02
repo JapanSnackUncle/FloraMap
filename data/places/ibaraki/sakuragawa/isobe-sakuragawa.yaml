@@ -26,7 +26,7 @@ photos:
     license: "ibaraki-photo-library"
     focus_y: 81
 plantings:
-  - id: isobe-sakuragawa-yamazakura
+  - id: isobe-sakuragawa-sakura
     kind: bloom
     species: sakura
     species_variety: "ヤマザクラ"

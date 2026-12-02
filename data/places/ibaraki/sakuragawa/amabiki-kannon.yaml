@@ -41,10 +41,9 @@ plantings:
     official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/learn/page000450.html"]
     vetted_against: ["https://www.nta.co.jp/kokunai/special/eventinfo/10625055.htm"]
     editor_notes: "window start 06-2 → 06-1: 桜川市/寺 say 6月上旬〜7月中旬"
-  - id: amabiki-kannon-kawazu-zakura
+  - id: amabiki-kannon-sakura-kawazu
     kind: bloom
-    species: sakura
-    species_variety: "河津桜"
+    species: sakura-kawazu
     windows:
       - start: "03-2"
         end: "03-2"

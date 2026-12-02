@@ -19,6 +19,15 @@ species:
       file: "sakura.jpg"
       license: "own"
       crop: { x: 42, y: 51, size: 83 }
+  - id: sakura-kawazu
+    kind: bloom
+    starting_days: 7
+    name_ja: "河津桜"
+    name_en: "Kawazu Cherry"
+    pin_photo:
+      file: "sakura-kawazu.jpg"
+      license: "own"
+      crop: { x: 31, y: 27, size: 52 }
   - id: hanamomo
     kind: bloom
     starting_days: 7

@@ -9,9 +9,9 @@ What words mean **in this project**. Definitions only: the rules that use them a
 | **place**             | A venue with one map point: a park, temple, valley, avenue. Owns its plantings, illuminations and closures. ID e.g. `kairakuen`. The older word **spot** (plan.md history, prototype, sheet tab names) means the same thing.       |
 | **feature**           | Anything at a place that has a stage: a planting or an illumination. Each has a `kind`.                                                                                                                                            |
 | **feature kind**      | `bloom` (flowers), `foliage` (autumn leaves, `kochia-red`) or `illumination`. Not the same as *status kind*.                                                                                                                       |
-| **planting**          | One flower or leaf display at one place, with its own usual window and status. ID e.g. `kairakuen-ume`. Species-varieties that bloom weeks apart are separate plantings (`amabiki-kannon-kawazu-zakura`, `amabiki-kannon-sakura`). |
+| **planting**          | One flower or leaf display at one place, with its own usual window and status. ID e.g. `kairakuen-ume`. Species-varieties that bloom weeks apart are separate plantings (`amabiki-kannon-sakura-kawazu`, `amabiki-kannon-sakura`). |
 | **species**           | The broad kind of plant from `species.yaml` (`ume`, `sakura`, `momiji`…). About 20, fixed. Not strictly botanical: `momiji` covers several maples. Field: `species`. Formerly *type*.                                              |
-| **species-variety**   | Optional free text under a species (`河津桜`, `ヤマザクラ`). Never used for logic. Field: `species_variety`. Formerly *variety*.                                                                                                           |
+| **species-variety**   | Optional free text under a species (`八重桜`, `ヤマザクラ`). Never used for logic. Field: `species_variety`. Formerly *variety*.                                                                                                           |
 | **usual window**      | The typical 見頃 period of a planting (例年の見頃), as month + third. A list, so roses can have spring and autumn. In the sheet: `window_start`/`window_end`, `window2_start`/`window2_end`.                                              |
 | **month + third**     | `"MM-N"`: N is 1 = 上旬 (1–10), 2 = 中旬 (11–20), 3 = 下旬 (21–end). `"04-2"` = mid-April.                                                                                                                                               |
 | **provisional**       | A usual window converted from text or a placeholder and not yet checked against past data.                                                                                                                                         |
@@ -45,7 +45,7 @@ In this order. Private columns never reach `places.json`. The rules that use the
 | **date_basis** | Which of those `date` is: `as_of`, `published` or `fetched`. A record only. | `as_of` | private | on official / admin / user rows; empty on forecast / usual |
 | **level** | The stage, 0–4 (開花前 … シーズン外), for the planting as a whole. | `1` | yes | always |
 | **kind** | Status kind: `official`, `admin`, `user`, `forecast`, `usual`. | `official` | yes | always |
-| **source_id** | The `sources.yaml` ID the row came from. | `kodokan-ume-status` | yes | on official rows |
+| **source_id** | The `sources.yaml` ID the row came from. | `kodokan-status` | yes | on official rows |
 | **raw_text** | The source's exact words, copied verbatim (the watcher checks they're on the page). Empty for X and Instagram rows. | `全体として5分咲き程度です` | private | no |
 | **detail** | The 分咲き figure or similar. The app shows it in the status line and reads the % from it for the 咲き始め ring fill (`5分` → half). | `5分` | yes | no |
 | **note** | For R: parts and areas (早咲き/遅咲き, 紅梅/白梅), anything worth knowing about the row. | `早咲きの品種は見頃` | private | no |

@@ -2,7 +2,7 @@ schema_version: 1
 id: shizumine-yaezakura-matsuri
 name_ja: "八重桜まつり"
 place_ids: [shizumine]
-planting_ids: [shizumine-yaezakura]
+planting_ids: [shizumine-sakura]
 fee_ja: "無料"
 parking_ja: "普通車500円（通常は無料）"
 night_events_ja: "ライトアップ 2026-04-14〜21、18〜20時"

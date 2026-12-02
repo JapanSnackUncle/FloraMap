@@ -47,10 +47,9 @@ plantings:
     window_raw: "6月〜7月"
     official_urls: ["https://www.flowerpark.or.jp/wp-content/uploads/2026/03/IFP_SEASONAL-NEWS2026_Vol4_%E3%82%A2%E3%82%B8%E3%82%B5%E3%82%A4_0509%E5%9C%A7%E7%B8%AE.pdf"]
     editor_notes: "window 06-1–07-3 is a whole-month placeholder"
-  - id: ibaraki-flower-park-kawazu-zakura
+  - id: ibaraki-flower-park-sakura-kawazu
     kind: bloom
-    species: sakura
-    species_variety: "河津桜"
+    species: sakura-kawazu
     windows:
       - start: "02-3"
         end: "03-1"

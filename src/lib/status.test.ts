@@ -1020,8 +1020,8 @@ describe('real data', () => {
     return placeStatus(p, data!.festivals, today);
   };
 
-  it('on 2027-04-16, hitachi-seaside pin = ネモフィラ', () => {
-    expect(at('hitachi-seaside', '2027-04-16').pin?.id).toBe('hitachi-seaside-nemophila');
+  it('on 2027-04-16, hitachi-kaihin pin = ネモフィラ', () => {
+    expect(at('hitachi-kaihin', '2027-04-16').pin?.id).toBe('hitachi-kaihin-nemophila');
   });
 
   it('on 2027-02-25, kairakuen shows plum at 見頃 with 水戸の梅まつり on', () => {

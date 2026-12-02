@@ -37,9 +37,9 @@ npm run watch -- --dry-run                    # sources due today, and why
 npm run watch -- --dry-run --date 2027-01-17  # the same for any other day
 npm run watch -- --fetch                      # fetch the sources due today
 npm run watch -- --fetch --all                # fetch every source (checks every URL still works)
-npm run watch -- --fetch --only kodokan-ume-status
-npm run watch -- --read mito-kanko-ume        # fetch one source now, print what the LLM finds
-npm run watch -- --read kodokan-ume-status --url https://kodokan-ibaraki.jp/news/detail?id=2270
+npm run watch -- --fetch --only kodokan-status
+npm run watch -- --read mito-ume-matsuri-status        # fetch one source now, print what the LLM finds
+npm run watch -- --read kodokan-status --url https://kodokan-ibaraki.jp/news/detail?id=2270
 npm run watch -- --run                        # schedule, fetch, compare, read; write state and log
 ```
 
@@ -91,6 +91,19 @@ npm run photo-tool   #
 **Species tab:** the pin close-up for each species. A species' file must be named after its id (`photos/species/nemophila.jpg` for `nemophila`); the build checks this. Pick the species, **Add** its photo, set license and credit, then drag the circle to move it and its edge handle to resize it: the circle is exactly what the round pin shows, and the small pins beside it are real size in every stage. The `illumination` entry is the one pin photo every illumination uses (previewed as まもなく and 点灯中). Without a crop the build uses the largest centred square (**Use default**). **Save to YAML** rewrites only that species' `pin_photo:` block in `data/species.yaml`.
 
 **New tab:** forms that create a new place file (required fields plus the common text fields; starts `enabled: false`), a new festival file (places, the plantings it celebrates, and a first edition) or a new source (appended to `data/sources.yaml`; pick places to list their plantings and illuminations, plus festivals). It is written only if the schema accepts it and kept only if the data check then passes; otherwise the file is removed (or sources.yaml put back) and the errors shown. It never edits existing files: plantings, illuminations, closures and further editions are added to the YAML by hand.
+
+**ID naming rules** (for new IDs; a copy of CLAUDE.md's, which wins if they differ). IDs are permanent once live; place IDs are public (`?place=<id>` in every shared link).
+
+- **Spelling:** Hepburn without macrons, long vowels written once (`kodokan`, `kanko`, `ryujin`); hyphens between words, a proper name as one word (`kairakuen`, `tsukubasan`, `senbako`); の, brackets, 第N回 and years dropped; katakana loanwords in English (`flower-park`, `illumination`, `lightup`).
+- **Prefecture and municipality folders:** the name without 県/市/町/村, one word (`hitachiota`, `tsukubamirai`).
+- **Place:** its Japanese name, with generic words (国営, 公園, 園, の滝, の丘, の森, 渓谷) dropped while what's left stays recognisable and unique; otherwise keep `park` or put the town first (`kasumigaura-park`, `kawachi-fureai`).
+- **Species:** the everyday name, English where that's in common use (`rose`), else romaji (`ume`, `hanamomo`); a species split off another in the list is `<parent>-<modifier>` (`kochia-green`, `sakura-kawazu`).
+- **Planting:** `<place-id>-<species-id>`. Where a place has two or more plantings of one species, any with a `species_variety` uses the variety in romaji instead (`itako-ayame-hanashobu`).
+- **Illumination:** `<place-id>-illumination`. Its editions have no ID, only `season` (`2026-27`).
+- **Festival:** `<where>-<flower>-<type>`: where = the town or place its name gives, else the place ID; the flower as the name says it in Japanese; type `matsuri` for any festival or event, `lightup` for a light-up (`mito-ume-matsuri`, `kairakuen-momiji-lightup`). Editions: `<festival-id>-<year>`.
+- **Source:** `<subject>-<kind>`: subject = the place ID when everything it covers is at one place, else the festival ID; kind `status` if it covers a planting, else `event`. Where two would clash, the index one ends in `-news` instead (`heiwa-dori-news`).
+
+An older ID that a later addition puts at odds with a rule keeps its name. `check-data` fails on a planting ID that doesn't start with its place ID or an illumination ID that isn't `<place-id>-…-illumination`; the rest is by eye.
 
 The tool never moves, renames or deletes image files. It only runs under the dev server: `tools/` isn't part of `npm run build`, and the save handler (`tools/photo-tool/server.ts`) exists only in `npm run dev`.
 

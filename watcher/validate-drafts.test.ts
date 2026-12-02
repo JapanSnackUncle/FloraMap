@@ -11,7 +11,7 @@ const TODAY = '2027-01-31';
 
 const row = (over: Partial<RowValues>): RowDraft => ({
   type: 'row',
-  sourceId: 'kodokan-ume-status',
+  sourceId: 'kodokan-status',
   url: 'https://kodokan-ibaraki.jp/news/detail?id=1',
   row: {
     planting_id: 'kodokan-ume',
@@ -19,7 +19,7 @@ const row = (over: Partial<RowValues>): RowDraft => ({
     date_basis: 'as_of',
     level: '1',
     kind: 'official',
-    source_id: 'kodokan-ume-status',
+    source_id: 'kodokan-status',
     raw_text: '107本が開花しています',
     detail: '107本開花（約20%）',
     note: '',
@@ -35,7 +35,7 @@ const edition = (over: Partial<EditionDraft>): EditionDraft => ({
   from: '2027-02-06',
   to: '2027-03-07',
   dates_announced: true,
-  sourceId: 'tsukubasan-umematsuri',
+  sourceId: 'tsukubasan-bairin-status',
   url: 'https://umematsuri.jp/?p=3556',
   textQuotes: ['令和9年2/6(土)〜3/7(日)'],
   ...over,

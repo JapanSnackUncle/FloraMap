@@ -20,14 +20,14 @@ const index = (hrefs: string[], over: Partial<FetchedPage> = {}) => ({
   ...over,
 });
 const ok = (url: string, text = '弘道館の梅 開花情報 9本が開花しています'): FetchedPage => ({
-  id: 'kodokan-ume-status',
+  id: 'kodokan-status',
   url,
   status: 'ok',
   detail: 'HTTP 200',
   text,
 });
 const failed = (url: string): FetchedPage => ({
-  id: 'kodokan-ume-status',
+  id: 'kodokan-status',
   url,
   status: 'error',
   detail: 'timeout',
@@ -37,7 +37,7 @@ const run = (
   st: IndexState | undefined,
   fetched: (p: IndexPlan) => FetchedPage[],
 ) => {
-  const plan = planIndex('kodokan-ume-status', index(links), st);
+  const plan = planIndex('kodokan-status', index(links), st);
   return { plan, ...applyFollow(plan, fetched(plan), st) };
 };
 
@@ -96,7 +96,7 @@ describe('an index source, run by run', () => {
     const st = { seen: [post(2), post(1)] };
     const r = run([post(3), post(2), post(1)], st, (p) => p.fetch.map((u) => ok(u)));
     expect(followRequests(r.plan)).toEqual([
-      { id: 'kodokan-ume-status', url: post(3), screenshot: true },
+      { id: 'kodokan-status', url: post(3), screenshot: true },
     ]);
     expect(r.checks).toEqual([
       expect.objectContaining({ page: post(3), outcome: 'changed', read: true, note: 'new post' }),
@@ -124,7 +124,7 @@ describe('an index source, run by run', () => {
     expect(r.state.seen).toEqual(links); // the skipped 3 too: never read later
     expect(r.flags).toEqual([
       {
-        source_id: 'kodokan-ume-status',
+        source_id: 'kodokan-status',
         text: '13 new links in one run: read 10, skipped 3 (a site redesign?)',
       },
     ]);
@@ -218,7 +218,7 @@ describe('log lines for followed pages', () => {
   it('carry the page URL in their own column', () => {
     const r = run([post(3), post(2)], { seen: [post(2)] }, (p) => p.fetch.map((u) => ok(u)));
     expect(logLines('t', r.checks)).toEqual([
-      `t,kodokan-ume-status,${post(3)},changed,ok,HTTP 200; new post,yes,`,
+      `t,kodokan-status,${post(3)},changed,ok,HTTP 200; new post,yes,`,
     ]);
   });
 });

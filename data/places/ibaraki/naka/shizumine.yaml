@@ -26,7 +26,7 @@ closures:
   dates_closed: ["2026-11-24", "2027-01-12", "2027-03-23", "2027-05-06"]
   dates_open: ["2026-11-23", "2027-01-11", "2027-03-22", "2027-05-03"]
 plantings:
-  - id: shizumine-yaezakura
+  - id: shizumine-sakura
     kind: bloom
     species: sakura
     species_variety: "八重桜"
