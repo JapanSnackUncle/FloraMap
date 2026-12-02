@@ -39,6 +39,24 @@ const socialUrls = z.array(
     message: `must be a social media profile on ${SOCIAL_DOMAINS.join(', ')}`,
   }),
 );
+/** A place's Google Maps link (CLAUDE.md, "Maps link"): a share link (maps.app.goo.gl) or a
+ *  google.com / google.co.jp /maps address. Visitor link, never fetched. */
+export function isGoogleMapsUrl(u: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(u);
+  } catch {
+    return false;
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (host === 'maps.app.goo.gl') return true;
+  if (host === 'goo.gl' || host === 'google.com' || host === 'google.co.jp')
+    return url.pathname.startsWith('/maps');
+  return false;
+}
+const mapsUrl = url.refine(isGoogleMapsUrl, {
+  message: 'must be a Google Maps link (maps.app.goo.gl/… or google.com/maps/…)',
+});
 const text = z.string().min(1);
 const weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
 const dateRange = z.strictObject({ from: isoDate, to: isoDate });
@@ -47,8 +65,6 @@ const dateRange = z.strictObject({ from: isoDate, to: isoDate });
 // Kept in data/ for R and the build checks; never written to the public JSON.
 export const PRIVATE_KEYS = [
   'editor_notes',
-  'vetted_against',
-  'window_raw',
   'raw_text',
   'geocode_precision',
   // Places: only enabled places reach the JSON, so the flag is always true there.
@@ -57,14 +73,14 @@ export const PRIVATE_KEYS = [
   'format',
   // Plantings: what a source's tree counts are out of (the watcher only).
   'tree_total',
-  // Sources: R's hand check of the page, and how the watcher fetches it.
+  // Sources: who runs the page, R's hand check of it, and how the watcher fetches it.
+  'publisher',
   'vetted',
   'index',
   'fetch',
   'schema_version',
-  // Used only by the build: pin_photo becomes pin_src; provisional marks an unchecked window.
+  // Used only by the build: pin_photo becomes pin_src.
   'pin_photo',
-  'provisional',
   // CSV rows: statuses.csv `note` and `date_basis`, closures.csv `reason` and `source`.
   // Not shown in the app.
   'note',
@@ -75,7 +91,6 @@ export const PRIVATE_KEYS = [
 
 const privateFields = {
   editor_notes: text.optional(),
-  vetted_against: z.array(url).optional(),
 };
 
 // ---------- place files: data/places/<prefecture>/<municipality>/<place-id>.yaml
@@ -138,8 +153,6 @@ export const planting = z.strictObject({
   species_variety: text.optional(),
   featured: z.boolean().optional(),
   windows: z.array(usualWindow).optional(),
-  provisional: z.boolean().optional(),
-  window_raw: text.optional(),
   official_url: url.optional(),
   /**
    * How many trees a source's bloom counts are out of (弘道館: "55本" of ~500), for a count with no
@@ -157,6 +170,7 @@ export const illuminationHours = z.strictObject({
   from: isoDate,
   to: isoDate,
   hours_ja: text,
+  hours_en: text.optional(),
   note_ja: text.optional(),
   note_en: text.optional(),
 });
@@ -171,6 +185,8 @@ export const illuminationEdition = z.strictObject({
   hours: z.array(illuminationHours).optional(),
   fee_ja: text.optional(),
   fee_en: text.optional(),
+  /** A page with the full fees, linked as 詳細 after them (CLAUDE.md, "Detail links"). */
+  fee_url: url.optional(),
   /** A page for this season only. The place page shows it instead of the illumination's
    *  `official_url` while this edition is the one shown (CLAUDE.md, "Place page"). */
   official_url: url.optional(),
@@ -190,6 +206,7 @@ export const illumination = z.strictObject({
 });
 
 export const closures = z.strictObject({
+  /** The venue's calendar or closed-days page: shown as 詳細 on the 休業日 row. */
   source_url: url.optional(),
   valid_until: isoDate.optional(),
   weekly: z.array(weekday).optional(),
@@ -215,6 +232,8 @@ export const placeFile = z.strictObject({
   municipality: text,
   municipality_slug: slug,
   address_ja: text.optional(),
+  /** The place on Google Maps, shown as 地図 on the address row (CLAUDE.md, \"Maps link\"). */
+  maps_url: mapsUrl.optional(),
   lat: z.number().min(20).max(46),
   lng: z.number().min(122).max(154),
   geocode_precision: z.enum(['lot', 'block', 'manual', 'approximate']),
@@ -222,18 +241,25 @@ export const placeFile = z.strictObject({
   // Practical info: Japanese, plus R's English translation when there is one.
   hours_ja: text.optional(),
   hours_en: text.optional(),
+  /** Detail link (CLAUDE.md, \"Detail links\"): the venue's hours page, 詳細 on the 営業時間 row. */
+  hours_url: url.optional(),
   closed_ja: text.optional(),
   closed_en: text.optional(),
   fee_ja: text.optional(),
   fee_en: text.optional(),
+  /** Detail links (CLAUDE.md, "Detail links"): a page with the full terms, shown as 詳細 at the
+   *  end of the row. Visitor links, never fetched. */
+  fee_url: url.optional(),
   parking_ja: text.optional(),
   parking_en: text.optional(),
+  parking_url: url.optional(),
   /** CLAUDE.md, "Pets and disabled parking". Empty = not shown. */
   accessible_parking: z.boolean().optional(),
   pets: z.enum(['allowed', 'not_allowed']).optional(),
   /** Conditions on `pets` (リード着用, まつり期間中は不可), shown in brackets after it. */
   pets_note_ja: text.optional(),
   pets_note_en: text.optional(),
+  pets_url: url.optional(),
   official_urls: z.array(url).optional(),
   social_urls: socialUrls.optional(),
   /**
@@ -260,12 +286,14 @@ export const festivalEdition = z.strictObject({
   /** Pages for this year only. The place page shows these instead of the festival's
    *  `official_url` while this edition is the one shown (CLAUDE.md, "イベント / Events section"). */
   official_url: url.optional(),
-  /** This year's fees, parking and evening events. Each pair (`_ja` with `_en`) replaces the
+  /** This year's fees, parking and evening events. Each set (`_ja`, `_en`, `_url`) replaces the
    *  festival's while this edition is shown; the festival keeps only what holds every year. */
   fee_ja: text.optional(),
   fee_en: text.optional(),
+  fee_url: url.optional(),
   parking_ja: text.optional(),
   parking_en: text.optional(),
+  parking_url: url.optional(),
   night_events_ja: text.optional(),
   night_events_en: text.optional(),
 });
@@ -279,8 +307,10 @@ export const festivalFile = z.strictObject({
   planting_ids: z.array(slug).min(1),
   fee_ja: text.optional(),
   fee_en: text.optional(),
+  fee_url: url.optional(),
   parking_ja: text.optional(),
   parking_en: text.optional(),
+  parking_url: url.optional(),
   night_events_ja: text.optional(),
   night_events_en: text.optional(),
   official_url: url.optional(),
@@ -294,8 +324,10 @@ export const festivalFile = z.strictObject({
 export const source = z.strictObject({
   id: slug,
   name_ja: text,
+  /** Private: who runs the page (organisation or department), for R when it breaks. */
   publisher: text.optional(),
   url,
+  /** Private: how the page reports, sent to the model as a hint (watcher/read-pages-llm.ts). */
   format: text.optional(),
   /** Whether R has confirmed by hand that the page carries everything listed below. Record only. */
   vetted: z.enum(['yes', 'partly', 'no']),

@@ -19,6 +19,8 @@ export interface NewPlace {
   municipality: string;
   municipality_slug: string;
   address_ja: string;
+  /** Google Maps share link (maps.app.goo.gl/…); empty = left out. */
+  maps_url: string;
   lat: number;
   lng: number;
   geocode_precision: (typeof GEOCODE_PRECISIONS)[number];
@@ -67,7 +69,10 @@ export function placeYaml(p: NewPlace): string {
       `prefecture: ${p.prefecture}`,
       `municipality: ${q(p.municipality.trim())}`,
       `municipality_slug: ${p.municipality_slug}`,
-      ...optional([['address_ja', p.address_ja]]),
+      ...optional([
+        ['address_ja', p.address_ja],
+        ['maps_url', p.maps_url],
+      ]),
       `lat: ${p.lat}`,
       `lng: ${p.lng}`,
       `geocode_precision: ${p.geocode_precision}`,

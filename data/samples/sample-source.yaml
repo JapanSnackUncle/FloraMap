@@ -1,0 +1,78 @@
+# SAMPLE: data/sources.yaml
+# Unlike places and festivals, sources are NOT one file each. All of them live in the single
+# file data/sources.yaml, under a top-level `sources:` list. This sample shows the wrapper plus
+# one fully-populated entry. (Schema: `sourcesFile` / `source` in src/lib/schema.ts.)
+#
+# The watcher checks ONLY what is listed here. `official_url(s)`, `social_urls` and the detail
+# links (`hours_url`, `fee_url`, `parking_url`, `pets_url`, closures' `source_url`) on places, plantings,
+# illuminations and festivals are visitor links and are never fetched. (An X or
+# Instagram account that becomes a status source is listed here, under the X/Instagram rules.)
+#
+# Legend:  [required] must be present      [optional] may be left out (never write "unknown")
+#          [private]  kept in the YAML for R / the build; never written to public places.json
+#          [public]   published in places.json
+# Objects are strict: an unknown or misspelt field fails `npm run check-data`.
+
+# [required] Must be 1. Every YAML file keeps its schema_version. [private]
+schema_version: 1
+
+sources:
+  # ---- one source entry --------------------------------------------------------------------
+  # [required] Permanent slug, lowercase a-z 0-9 and hyphens. Naming rule: <subject>-<kind>
+  #   subject = the place ID when everything it covers is at one place, else the festival ID
+  #   kind    = `status` if it covers a planting, else `event`
+  #   If two would clash, the index one ends in `-news` instead (e.g. heiwa-dori-news).
+  # Status rows in statuses.csv point at this ID (`source_id`), so never rename it once live.
+  - id: sample-park-status
+
+    # [required] Name of the page/source in Japanese, as visitors would recognise it. [public]
+    name_ja: "サンプル公園 開花情報"
+
+    # [required] The exact page the watcher fetches. Must be a valid URL. Never invent one:
+    # a source with no URL is skipped and listed in reference/staging/import-report.md. [public]
+    url: "https://example.jp/sample-park/news/"
+
+    # [optional] Who runs the page (organisation or department), for R when it breaks. [private]
+    publisher: "サンプル公園管理事務所"
+
+    # [optional] How the page presents the status (layout, wording, cadence, a tree total). Sent
+    # to the watcher's model with the page as a hint, so write it for the model; notes for R go in
+    # editor_notes. [private]
+    format: "HTML news list; posts titled 開花情報 (第N回：date), roughly weekly in season"
+
+    # [required] Whether R has confirmed BY HAND that the page carries everything listed below
+    # (plantings, festivals, illuminations).
+    #   yes    = all of it
+    #   partly = some of it (say why in editor_notes)
+    #   no     = none confirmed
+    # R's record only: the watcher checks the source whatever this says. [private]
+    vetted: "yes"
+
+    # [optional] `true` when this URL is an INDEX: it lists the pages that carry the status
+    # (a news/blog list with one post per update, or a season index with one page per year).
+    # The index page itself is never read by the LLM; the watcher follows new same-site links
+    # in its main content (max 10 per run) and re-reads the last page that gave findings.
+    # Leave it out for a page that shows the status itself. If a top page ALSO shows the status,
+    # add a second, non-index source with the same URL. [private]
+    index: true
+
+    # [optional] `browser` = the page is built by JavaScript, so the watcher uses a headless
+    # browser (Playwright) instead of a plain fetch. The only allowed value. [private]
+    fetch: browser
+
+    # What this source covers. Each list is optional, but AT LEAST ONE must be non-empty
+    # (checked by the build). IDs must exist; disabled places' IDs are pruned at build time.
+
+    # [optional] Plantings whose bloom/foliage stage this source reports.
+    # Planting ID format: <place-id>-<species-id>. [public]
+    planting_ids: [sample-park-ume, sample-park-sakura]
+
+    # [optional] Festivals whose edition dates/cancellation this source announces. [public]
+    festival_ids: [sample-park-ume-matsuri]
+
+    # [optional] Illuminations whose edition dates/hours this source announces. [public]
+    illumination_ids: [sample-park-illumination]
+
+    # [optional] Notes to R: when it was checked, quirks, why `vetted` is partly, URL history,
+    # who approved a change. Never shown in the app. [private]
+    editor_notes: "Checked 2026-12-02 in a browser. Status posts start late January. Approved by R."

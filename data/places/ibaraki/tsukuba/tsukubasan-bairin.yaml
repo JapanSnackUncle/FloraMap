@@ -15,7 +15,6 @@ hours_ja: "入園自由"
 fee_ja: "無料"
 parking_ja: "445台、普通車1回500円（市営）"
 official_urls: ["https://www.city.tsukuba.lg.jp/tourism/27501.html"]
-vetted_against: ["https://rurubu.jp/andmore/spot/80006149"]
 photos:
   - file: "16-001-02Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -28,6 +27,3 @@ plantings:
     windows:
       - start: "02-2"
         end: "03-2"
-    provisional: true
-    window_raw: "2月中旬〜3月中旬"
-    vetted_against: ["https://kids.rurubu.jp/article/121048/"]

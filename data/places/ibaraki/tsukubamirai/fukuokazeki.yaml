@@ -15,7 +15,6 @@ hours_ja: "入場自由"
 fee_ja: "無料"
 parking_ja: "約590台（さくらまつり期間中の土日は有料）"
 official_urls: ["https://www.city.tsukubamirai.lg.jp/jyumin/shisetu-koutsu/kouen/page001571.html"]
-vetted_against: ["https://weathernews.jp/sakura/spot/4011/"]
 photos:
   - file: "giXwcOSjKEMAQVj.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -32,6 +31,3 @@ plantings:
     windows:
       - start: "04-1"
         end: "04-1"
-    provisional: true
-    window_raw: "4月上旬"
-    vetted_against: ["https://www.mapple.net/sp/sakura/ibaraki"]

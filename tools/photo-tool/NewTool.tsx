@@ -56,6 +56,7 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
     municipality: '',
     municipality_slug: '',
     address_ja: '',
+    maps_url: '',
     latlng: '',
     geocode_precision: 'manual' as NewPlace['geocode_precision'],
     point_note: '',
@@ -87,6 +88,7 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
       municipality: known ? known.municipality : f.municipality,
       municipality_slug: known ? known.slug : f.municipality_slug.trim(),
       address_ja: f.address_ja,
+      maps_url: f.maps_url,
       lat: ll[0],
       lng: ll[1],
       geocode_precision: f.geocode_precision,
@@ -151,6 +153,11 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
         </>
       )}
       {text('address_ja', 'address_ja', 'after the municipality, e.g. 常磐町1-3-3')}
+      {text(
+        'maps_url',
+        'maps_url',
+        'Google Maps share link (Share → Copy link: maps.app.goo.gl/…); shown as 地図',
+      )}
       <Field
         label="lat, lng"
         hint={ll ? `lat ${ll[0]}, lng ${ll[1]}` : 'paste as copied from a map: 36.37, 140.45'}

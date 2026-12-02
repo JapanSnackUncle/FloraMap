@@ -88,7 +88,7 @@ export function SourceForm({
       {text('name_ja')}
       {text('publisher')}
       {text('url', 'the page the watcher reads')}
-      {text('format', 'what the page looks like, for you')}
+      {text('format', 'how the page reports; sent to the watcher’s model as a hint')}
       <Field label="vetted" hint="have you checked the page carries everything listed below?">
         <select
           value={f.vetted}

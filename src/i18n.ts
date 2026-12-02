@@ -91,9 +91,11 @@ export const strings = {
   petsNotAllowed: { ja: '不可', en: 'Not allowed' },
   /** Added to every 不可: facilities open to the public can't refuse assistance dogs (身体障害者補助犬法). */
   petsAssistanceDogs: { ja: '補助犬は可', en: 'assistance dogs welcome' },
-  /** The place name's reading (Japanese mode only). */
-  reading: { ja: 'よみ', en: 'Reading' },
   address: { ja: '住所', en: 'Address' },
+  /** The address row's link to the place on Google Maps (maps_url). */
+  mapLink: { ja: '地図', en: 'Map' },
+  /** A row's detail link (hours_url, fee_url, parking_url, pets_url, closures.source_url). */
+  details: { ja: '詳細', en: 'Details' },
   officialSite: { ja: '公式サイト', en: 'Official site' },
   socialMedia: { ja: 'SNS', en: 'Social media' },
   nightEvents: { ja: '夜の催し', en: 'Evening events' },

@@ -183,7 +183,7 @@ Rules:
 
 /**
  * What the model gets about a page. `hint` is the source's private `format` text (sources.yaml):
- * how the page reports, e.g. 弘道館's tree total for turning counts into a share.
+ * how the page reports e.g. "news list with posts", "event page updated in-place".
  */
 export interface PageToRead {
   id: string;

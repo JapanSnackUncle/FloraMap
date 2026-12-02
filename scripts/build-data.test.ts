@@ -18,7 +18,6 @@ lat: 36.37
 lng: 140.45
 geocode_precision: lot
 editor_notes: "private note"
-vetted_against: ["https://example.com/aggregator"]
 closures:
   weekly: [tue]
   dates_closed: ["2027-02-24"]
@@ -29,8 +28,6 @@ plantings:
     windows:
       - start: "02-3"
         end: "03-1"
-    provisional: true
-    window_raw: "2月下旬〜3月上旬"
 illuminations:
   - id: test-park-illumination
     kind: illumination
@@ -152,8 +149,6 @@ describe('a valid dataset', () => {
     const json = JSON.stringify(data);
     for (const s of [
       'private note',
-      'aggregator',
-      '2月下旬',
       '紅梅は5分',
       '"vetted"',
       '"index"',
@@ -451,11 +446,28 @@ describe('the build fails on', () => {
     expect(
       errorsFor({
         'places/ibaraki/mito/test-park.yaml': PLACE.replace(
-          'window_raw: "2月下旬〜3月上旬"',
-          'window_raw: "2月下旬–3月上旬"',
+          'editor_notes: "private note"',
+          'editor_notes: "2月下旬–3月上旬"',
         ),
       }),
     ).toEqual([]);
+  });
+
+  it('a maps_url that is not a Google Maps link', () => {
+    const at = (u: string) => ({
+      'places/ibaraki/mito/test-park.yaml': PLACE.replace(
+        'geocode_precision: lot\n',
+        `$&maps_url: "${u}"\n`,
+      ),
+    });
+    for (const ok of [
+      'https://maps.app.goo.gl/AbCdEf123',
+      'https://www.google.com/maps/place/偕楽園/@36.37,140.45,17z',
+      'https://www.google.co.jp/maps/search/?api=1&query=偕楽園',
+    ])
+      expect(errorsFor(at(ok)), ok).toEqual([]);
+    fails(at('https://www.google.com/search?q=偕楽園'), 'must be a Google Maps link');
+    fails(at('https://maps.apple.com/?q=偕楽園'), 'must be a Google Maps link');
   });
 
   it('a pets value other than allowed / not_allowed, or a pets note with no pets', () => {
@@ -465,6 +477,16 @@ describe('the build fails on', () => {
     fails(at('pets: yes\n'), 'pets');
     fails(at('pets_note_ja: "リード着用"\n'), 'need pets');
     fails(at('pets: allowed\npets_note_en: "on a leash"\n'), 'pets_note_en needs pets_note_ja');
+    fails(at('pets_url: "https://example.jp/pets"\n'), 'pets_url needs pets');
+    expect(
+      errorsFor(
+        at(
+          'pets: allowed\npets_url: "https://example.jp/pets"\n' +
+            'hours_url: "https://example.jp/hours"\nfee_url: "https://example.jp/fee"\n' +
+            'parking_url: "https://example.jp/parking"\n',
+        ),
+      ),
+    ).toEqual([]);
     expect(
       errorsFor(at('pets: allowed\npets_note_ja: "リード着用"\naccessible_parking: false\n')),
     ).toEqual([]);

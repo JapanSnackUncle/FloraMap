@@ -6,7 +6,6 @@ planting_ids: [itako-ayame-hanashobu]
 fee_ja: "入園無料（ろ舟遊覧は別料金）"
 parking_ja: "専用なし（周辺の民間有料）"
 night_events_ja: "毎日ライトアップ"
-vetted_against: ["https://rurubu.jp/andmore/spot/20002401"]
 editions:
   - id: itako-ayame-matsuri-2026
     from: "2026-05-22"

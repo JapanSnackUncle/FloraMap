@@ -16,7 +16,6 @@ closed_ja: "無休（ネイチャーセンターのみ月曜休（祝日は翌�
 fee_ja: "無料"
 parking_ja: "普通379台、バス6台"
 official_urls: ["https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/park/kokaigawafureai/page000195.html"]
-vetted_against: ["https://www.asoview.com/note/6964/"]
 editor_notes: "checked 2026-11-25: the closed days on the city pages are for the ネイチャーセンター only, not the park, so the place has no closures. Park renamed ホーミックふれあい公園 from 2025-12-01 (naming rights)."
 photos:
   - file: "7e78e0a579cce88296f2d470b5cb47d8.jpg"
@@ -34,8 +33,6 @@ plantings:
     windows:
       - start: "09-2"
         end: "09-3"
-    provisional: true
-    window_raw: "秋"
     official_url: "https://www.city.shimotsuma.lg.jp/page/page005558.html"
     editor_notes: "下妻市: コスモス 9月中旬〜下旬（南側の花畑は10月中旬以降）"
   - id: kokaigawa-fureai-nanohana
@@ -44,10 +41,7 @@ plantings:
     windows:
       - start: "03-3"
         end: "03-3"
-    provisional: true
-    window_raw: "春"
     official_url: "https://www.shimotsuma-kankou.jp/page/page000189.html"
-    vetted_against: ["https://www.asoview.com/note/6964/"]
     editor_notes: "下妻市観光協会: 菜の花 3月下旬"
   - id: kokaigawa-fureai-poppy
     kind: bloom
@@ -55,7 +49,5 @@ plantings:
     windows:
       - start: "05-2"
         end: "05-3"
-    provisional: true
-    window_raw: "春"
     official_url: "https://www.shimotsuma-kankou.jp/page/page000189.html"
     editor_notes: "下妻市観光協会: ポピー 5月中旬〜下旬"

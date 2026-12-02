@@ -634,21 +634,24 @@ export interface FestivalEvent {
   year?: number;
   /** Official link: the shown edition's `official_url` if it has one, else the festival's. */
   url?: string;
-  /** Fees, parking and evening events, pair by pair: the shown edition's if it has either
-   *  language, else the festival's (so an old English text never sits beside a new Japanese one). */
+  /** Fees, parking and evening events, set by set (`_ja`, `_en`, `_url`): the shown edition's if
+   *  it has any of them, else the festival's (so an old English text or link never sits beside a
+   *  new Japanese one). */
   fee_ja?: string;
   fee_en?: string;
+  fee_url?: string;
   parking_ja?: string;
   parking_en?: string;
+  parking_url?: string;
   night_events_ja?: string;
   night_events_en?: string;
 }
 
 type EventDetails = Omit<FestivalEvent, 'festival' | 'status' | 'from' | 'to' | 'year'>;
 
-const DETAIL_PAIRS = [
-  ['fee_ja', 'fee_en'],
-  ['parking_ja', 'parking_en'],
+const DETAIL_SETS = [
+  ['fee_ja', 'fee_en', 'fee_url'],
+  ['parking_ja', 'parking_en', 'parking_url'],
   ['night_events_ja', 'night_events_en'],
 ] as const;
 
@@ -657,10 +660,9 @@ function eventDetails(f: PublicFestival, e: PublicFestivalEdition): EventDetails
   const out: EventDetails = {
     url: e.official_url ?? f.official_url,
   };
-  for (const [ja, en] of DETAIL_PAIRS) {
-    const from = e[ja] || e[en] ? e : f;
-    out[ja] = from[ja];
-    out[en] = from[en];
+  for (const set of DETAIL_SETS) {
+    const from = set.some((k) => e[k]) ? e : f;
+    for (const k of set) out[k] = from[k];
   }
   return out;
 }

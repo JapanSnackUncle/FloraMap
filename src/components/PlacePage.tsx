@@ -98,6 +98,36 @@ const EVENT_TAG = {
   cancelled: 'eventCancelled',
 } as const;
 
+/**
+ * A row's text, then a link: 詳細 ↗ to the page with the full terms (CLAUDE.md, "Detail links"),
+ * or `label` (地図 on the address row). The link alone when there's no text; null when neither,
+ * so `Info` drops the row. A function, not a component: an element is never empty, so `Info`
+ * would keep a blank row.
+ */
+function withDetails(
+  text: string | undefined,
+  url: string | undefined,
+  lang: Lang,
+  label = t('details', lang),
+): ReactNode {
+  if (!text && !url) return null;
+  return (
+    <>
+      {text}
+      {url && (
+        <a
+          className={`detail-link${text ? ' after-text' : ''}`}
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {label} ↗
+        </a>
+      )}
+    </>
+  );
+}
+
 function Info({ label, children }: { label: string; children: ReactNode }) {
   if (!children) return null;
   return (
@@ -131,6 +161,7 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
         ? sources.find((x) => x.illumination_ids?.includes(s.id))
         : undefined;
   const fee = pick(lang, edition?.fee_ja, edition?.fee_en);
+  const hasFee = Boolean(fee || edition?.fee_url);
   // An announced illumination shows its dates and hours as rows, the same from the lead-up to the
   // last night; a placeholder or cancelled season keeps its one-line status.
   const dated =
@@ -156,15 +187,15 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
             <Info label={t('lightingHours', lang)}>
               {hoursText(dated.hours, dated.from, dated.to, lang)}
             </Info>
-            <Info label={t('fees', lang)}>{fee}</Info>
+            <Info label={t('fees', lang)}>{withDetails(fee, edition?.fee_url, lang)}</Info>
           </dl>
         ) : (
           <>
             <StatusLine status={status} />
             {usual && <span className="list-status">{usual}</span>}
-            {fee && (
+            {hasFee && (
               <span className="list-status">
-                {t('fees', lang)}: {fee}
+                {t('fees', lang)}: {withDetails(fee, edition?.fee_url, lang)}
               </span>
             )}
           </>
@@ -277,9 +308,11 @@ export default function PlacePage(props: Props) {
                         <Info label={t('period', lang)}>
                           {from && to ? periodText(from, to, lang) : null}
                         </Info>
-                        <Info label={t('fees', lang)}>{pick(lang, e.fee_ja, e.fee_en)}</Info>
+                        <Info label={t('fees', lang)}>
+                          {withDetails(pick(lang, e.fee_ja, e.fee_en), e.fee_url, lang)}
+                        </Info>
                         <Info label={t('parking', lang)}>
-                          {pick(lang, e.parking_ja, e.parking_en)}
+                          {withDetails(pick(lang, e.parking_ja, e.parking_en), e.parking_url, lang)}
                         </Info>
                         <Info label={t('nightEvents', lang)}>
                           {pick(lang, e.night_events_ja, e.night_events_en)}
@@ -302,15 +335,26 @@ export default function PlacePage(props: Props) {
       <section>
         <h3>{t('visitorInfo', lang)}</h3>
         <dl className="page-info">
-          <Info label={t('hours', lang)}>{pick(lang, p.hours_ja, p.hours_en)}</Info>
-          <Info label={t('closedDays', lang)}>{pick(lang, p.closed_ja, p.closed_en)}</Info>
-          <Info label={t('fees', lang)}>{pick(lang, p.fee_ja, p.fee_en)}</Info>
-          <Info label={t('parking', lang)}>{pick(lang, p.parking_ja, p.parking_en)}</Info>
+          <Info label={t('hours', lang)}>
+            {withDetails(pick(lang, p.hours_ja, p.hours_en), p.hours_url, lang)}
+          </Info>
+          <Info label={t('closedDays', lang)}>
+            {withDetails(pick(lang, p.closed_ja, p.closed_en), p.closures?.source_url, lang)}
+          </Info>
+          <Info label={t('fees', lang)}>
+            {withDetails(pick(lang, p.fee_ja, p.fee_en), p.fee_url, lang)}
+          </Info>
+          <Info label={t('parking', lang)}>
+            {withDetails(pick(lang, p.parking_ja, p.parking_en), p.parking_url, lang)}
+          </Info>
           <Info label={t('accessibleParking', lang)}>{accessibleParkingText(p, lang)}</Info>
-          <Info label={t('pets', lang)}>{petsText(p, lang)}</Info>
-          {/* The reading and the address: what you type or say to get there. */}
-          <Info label={t('reading', lang)}>{lang === 'ja' ? p.name_kana : null}</Info>
-          <Info label={t('address', lang)}>{fullAddress(p)}</Info>
+          <Info label={t('pets', lang)}>
+            {p.pets ? withDetails(petsText(p, lang), p.pets_url, lang) : null}
+          </Info>
+          {/* name_kana stays in places.json for search, but isn't shown. */}
+          <Info label={t('address', lang)}>
+            {withDetails(fullAddress(p), p.maps_url, lang, t('mapLink', lang))}
+          </Info>
           <Info label={t('officialSite', lang)}>
             {p.official_urls?.length ? <Links urls={p.official_urls} /> : null}
           </Info>
