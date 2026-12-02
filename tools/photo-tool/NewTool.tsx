@@ -64,6 +64,7 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
     fee_ja: '',
     parking_ja: '',
     urls: '',
+    socialUrls: '',
   };
   const [f, setF] = useState(empty);
   const [res, setRes] = useState<NewFileResponse | null>(null);
@@ -95,6 +96,7 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
       fee_ja: f.fee_ja,
       parking_ja: f.parking_ja,
       official_urls: lines(f.urls),
+      social_urls: lines(f.socialUrls),
     };
     setBusy(true);
     const r = await post('/__photo-tool/new-place', body).catch(
@@ -175,6 +177,16 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
       <Field label="official_urls" hint="one per line">
         <textarea rows={2} value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
       </Field>
+      <Field
+        label="social_urls"
+        hint="the place's or organiser's own accounts (X, Instagram, Facebook, YouTube, LINE, TikTok), one per line"
+      >
+        <textarea
+          rows={2}
+          value={f.socialUrls}
+          onChange={(e) => set({ socialUrls: e.target.value })}
+        />
+      </Field>
       <button disabled={busy} onClick={() => void submit()}>
         {busy ? 'Checking…' : 'Create place file'}
       </button>
@@ -197,6 +209,7 @@ function FestivalForm({
     place_ids: [] as string[],
     planting_ids: [] as string[],
     urls: '',
+    socialUrls: '',
     year: String(new Date().getFullYear() + 1),
     from: '',
     to: '',
@@ -227,7 +240,8 @@ function FestivalForm({
       planting_ids: f.planting_ids.filter((id) =>
         chosen.some((p) => p.plantings.some((pl) => pl.id === id)),
       ),
-      official_urls: lines(f.urls),
+      official_url: f.urls.trim(),
+      social_urls: lines(f.socialUrls),
       year: Number(f.year),
       from: f.from,
       to: f.to,
@@ -291,8 +305,18 @@ function FestivalForm({
           )),
         )}
       </div>
-      <Field label="official_urls" hint="one per line">
-        <textarea rows={2} value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
+      <Field label="official_url" hint="one URL: the organiser's or venue's own page">
+        <input value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
+      </Field>
+      <Field
+        label="social_urls"
+        hint="the place's or organiser's own accounts (X, Instagram, Facebook, YouTube, LINE, TikTok), one per line"
+      >
+        <textarea
+          rows={2}
+          value={f.socialUrls}
+          onChange={(e) => set({ socialUrls: e.target.value })}
+        />
       </Field>
       <h3>First edition</h3>
       <Field label="from">

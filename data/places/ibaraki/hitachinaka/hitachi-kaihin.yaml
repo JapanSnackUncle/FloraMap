@@ -57,7 +57,7 @@ plantings:
         end: "10-3"
     provisional: true
     window_raw: "10月上旬から10月下旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/cosmos-miharashi.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/cosmos-miharashi.html"
     editor_notes: "window from the official flower calendar (checked 2026-11-25): みはらしの丘ふもと and 大草原フラワーガーデン"
   - id: hitachi-kaihin-kochia-green
     kind: bloom
@@ -68,7 +68,7 @@ plantings:
         end: "09-3"
     provisional: true
     window_raw: "緑葉：8月中旬から9月下旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/green-kochia.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/green-kochia.html"
     editor_notes: "window from the official flower calendar (checked 2026-11-25); was 07-1–09-2 from a 関東地方整備局 PDF"
   - id: hitachi-kaihin-kochia-red
     kind: foliage
@@ -79,17 +79,17 @@ plantings:
         end: "10-3"
     provisional: true
     window_raw: "グラデーション（緑・赤）：10月上旬／紅葉：10月中旬／グラデーション（赤・茶）：10月下旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/kochia.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/kochia.html"
     editor_notes: "window from the official flower calendar (checked 2026-11-25): red peak 10-2, gradations either side; 黄金 10月下旬–11月初旬 not included"
-  - id: hitachi-kaihin-narcissus
+  - id: hitachi-kaihin-suisen
     kind: bloom
-    species: narcissus
+    species: suisen
     windows:
       - start: "03-3"
         end: "04-2"
     provisional: true
     window_raw: "3月下旬〜4月中旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/suisen.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/suisen.html"
   - id: hitachi-kaihin-nemophila
     kind: bloom
     species: nemophila
@@ -99,7 +99,7 @@ plantings:
         end: "05-1"
     provisional: true
     window_raw: "4月中旬〜5月上旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/nemophila.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/nemophila.html"
     vetted_against: ["https://www.enjoytokyo.jp/article/204615/"]
   - id: hitachi-kaihin-poppy
     kind: bloom
@@ -109,7 +109,7 @@ plantings:
         end: "05-3"
     provisional: true
     window_raw: "5月中旬から5月下旬まで"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/poppy.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/poppy.html"
     editor_notes: "window from the official flower calendar (checked 2026-11-25)"
   - id: hitachi-kaihin-rose
     kind: bloom
@@ -121,7 +121,7 @@ plantings:
         end: "11-1"
     provisional: true
     window_raw: "5月中旬から6月上旬まで、10月下旬から11月上旬まで"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/rose.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/rose.html"
     editor_notes: "windows from the official flower calendar (checked 2026-11-25): 常陸ローズガーデン, spring and autumn"
   - id: hitachi-kaihin-sunflower
     kind: bloom
@@ -131,7 +131,7 @@ plantings:
         end: "08-2"
     provisional: true
     window_raw: "8月中旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/sunflower.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/sunflower.html"
     vetted_against: ["https://travel.watch.impress.co.jp/docs/news/716770.html"]
   - id: hitachi-kaihin-tulip
     kind: bloom
@@ -141,4 +141,4 @@ plantings:
         end: "04-3"
     provisional: true
     window_raw: "4月中旬〜下旬"
-    official_urls: ["https://www.hitachikaihin.jp/flower-plant/flower/tulip.html"]
+    official_url: "https://www.hitachikaihin.jp/flower-plant/flower/tulip.html"

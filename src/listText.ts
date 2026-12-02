@@ -2,10 +2,11 @@
 // go in the list, never on the pin). One pure function per feature state; tested.
 
 import { t, type Lang } from './i18n';
-import { daysBetween, weekdayOf } from './lib/dates';
+import { daysBetween } from './lib/dates';
 import {
   compareFeatures,
   type FeatureState,
+  type HoursRow,
   type PlaceStatus,
   type WindowInstance,
 } from './lib/status';
@@ -78,16 +79,40 @@ const UNANNOUNCED = {
   en: 'Dates not announced yet (shown with last year’s)',
 };
 
-const WEEKDAYS = {
-  ja: { sun: '日', mon: '月', tue: '火', wed: '水', thu: '木', fri: '金', sat: '土' },
-  en: { sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat' },
-};
+/** 期間 / Dates: 12/1〜12/25, English 12/1 – 12/25; one day alone when from = to. */
+export function periodText(from: string, to: string, lang: Lang): string {
+  if (from === to) return md(from);
+  return lang === 'ja' ? `${md(from)}〜${md(to)}` : `${md(from)} – ${md(to)}`;
+}
 
-/** Closed tonight: 次回 11/27（金）17:00〜20:30 / Next: Fri 11/27, 17:00〜20:30 (hours are data). */
-function nextNightText(n: { date: string; hoursJa?: string }, lang: Lang): string {
-  const day = WEEKDAYS[lang][weekdayOf(n.date)];
-  if (lang === 'ja') return `次回 ${md(n.date)}（${day}）${n.hoursJa ?? ''}`;
-  return `Next: ${day} ${md(n.date)}${n.hoursJa ? `, ${n.hoursJa}` : ''}`;
+/** One hours row's hours, with its note in brackets (English falls back to the Japanese note). */
+function hoursWithNote(h: HoursRow, lang: Lang): string {
+  const note = (lang === 'en' && h.note_en) || h.note_ja;
+  if (!note) return h.hours_ja;
+  return lang === 'ja' ? `${h.hours_ja}（${note}）` : `${h.hours_ja} (${note})`;
+}
+
+/**
+ * 点灯時間 / Lighting hours, the same whatever today is (CLAUDE.md, "Illumination states"):
+ * rows in date order (a longer row first where two start together); a row covering the whole run
+ * shows its hours alone, any other row its dates first. Empty with no rows.
+ */
+export function hoursText(rows: HoursRow[] | undefined, from: string, to: string, lang: Lang) {
+  return [...(rows ?? [])]
+    .sort((a, b) => a.from.localeCompare(b.from) || b.to.localeCompare(a.to))
+    .map((h) => {
+      const hours = hoursWithNote(h, lang);
+      return h.from === from && h.to === to ? hours : `${periodText(h.from, h.to, lang)} ${hours}`;
+    })
+    .join(lang === 'ja' ? '、' : '; ');
+}
+
+/** The list's short form: the longest row's hours alone (the place page lists them all). */
+function mainHours(rows: HoursRow[] | undefined): string {
+  return (
+    [...(rows ?? [])].sort((a, b) => daysBetween(b.from, b.to) - daysBetween(a.from, a.to))[0]
+      ?.hours_ja ?? ''
+  );
 }
 
 /** The status line for one feature on `today` (CLAUDE.md, Status lines). Empty = nothing to show. */
@@ -96,24 +121,11 @@ export function rowText(s: FeatureState, today: string, lang: Lang): RowText {
   const ja = lang === 'ja';
 
   if (s.type === 'illumination') {
-    if (s.state === 'lit') {
-      if (!s.confirmed) return line(UNANNOUNCED[lang]);
-      const until = s.to ? (ja ? `${md(s.to)}まで` : `until ${md(s.to)}`) : '';
-      const when = s.closedTonight
-        ? s.nextNight
-          ? nextNightText(s.nextNight, lang)
-          : ''
-        : s.hoursJa
-          ? ja
-            ? `今夜 ${s.hoursJa}`
-            : `Tonight ${s.hoursJa}`
-          : '';
-      return line(when, until);
-    }
-    if (s.state === 'soon') {
-      if (s.countdownDays === undefined) return line(UNANNOUNCED[lang]);
-      const n = s.countdownDays;
-      return line(ja ? `点灯まで あと${n}日` : `Lights on in ${n} day${n === 1 ? '' : 's'}`);
+    // The same from the lead-up to the last night: 期間, then the hours (CLAUDE.md, "Illumination
+    // states"). A closed night needs nothing here: the place's 本日休園 says it.
+    if (s.state === 'lit' || s.state === 'soon') {
+      if (!s.confirmed || !s.from || !s.to) return line(UNANNOUNCED[lang]);
+      return line(periodText(s.from, s.to, lang), mainHours(s.hours));
     }
     if (s.cancelled) return line(ja ? '今シーズンは中止' : 'Cancelled this season');
     return line('');

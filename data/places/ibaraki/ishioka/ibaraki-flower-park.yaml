@@ -18,7 +18,7 @@ parking_ja: "1,200台、無料"
 accessible_parking: true
 pets: allowed
 pets_note_ja: "+200円、入口で誓約書に記入、リード着用。建物・温室の中は不可"
-official_urls: ["https://www.flowerpark.or.jp/time-price/"]
+official_urls: ["https://www.flowerpark.or.jp"]
 vetted_against: ["https://www.walkerplus.com/spot/ar0308s65321/map.html", "https://www.walkerplus.com/event/ar0308e304893/price.html"]
 editor_notes: "closed days from the official 営業日カレンダー, Nov 2026–Mar 2027 (checked 2026-11-25). April–June 2027 show no closed days yet; re-check before valid_until.\npets from official FAQ; accessible_parking from access page 「第1駐車場 290台（優先駐車場…あり）」 (checked 2026-11-29)."
 photos:
@@ -45,7 +45,6 @@ plantings:
         end: "07-3"
     provisional: true
     window_raw: "6月〜7月"
-    official_urls: ["https://www.flowerpark.or.jp/wp-content/uploads/2026/03/IFP_SEASONAL-NEWS2026_Vol4_%E3%82%A2%E3%82%B8%E3%82%B5%E3%82%A4_0509%E5%9C%A7%E7%B8%AE.pdf"]
     editor_notes: "window 06-1–07-3 is a whole-month placeholder"
   - id: ibaraki-flower-park-sakura-kawazu
     kind: bloom
@@ -67,17 +66,8 @@ plantings:
     provisional: true
     window_raw: "5月中旬〜6月上旬\n10月〜11月中旬"
     vetted_against: ["https://dc.watch.impress.co.jp/docs/news/2012541.html", "https://www.tour.ne.jp/j_spot/126830/"]
+    official_url: "https://www.flowerpark.or.jp/flower/rose-book/"
     editor_notes: "window2 10-1–11-2 is a whole-month placeholder"
-  - id: ibaraki-flower-park-sunflower
-    kind: bloom
-    species: sunflower
-    windows:
-      - start: "07-2"
-        end: "07-3"
-    provisional: true
-    window_raw: "7月中旬〜"
-    vetted_against: ["https://news.allabout.co.jp/articles/o/96064/"]
-    editor_notes: "window 07-2–07-3 is a whole-month placeholder"
 illuminations:
   - id: ibaraki-flower-park-illumination
     kind: illumination
@@ -92,4 +82,5 @@ illuminations:
             to: "2027-01-24"
             hours_ja: "17:00〜20:30"
         fee_ja: "入園料必要"
+        official_url: "https://www.flowerpark.or.jp/Illumination/"
         editor_notes: "第1部 10/10–11/23、第2部 11/28–1/24. Park closed 11/24 (Tue) and 11/25–27 between the parts (checked on the park's site): covered by closures, not hours. One illumination for both parts (6.15: the run outlasts the roses)."

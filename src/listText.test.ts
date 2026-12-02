@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rowText, usualWindowText } from './listText';
+import { hoursText, periodText, rowText, usualWindowText } from './listText';
 import type { IlluminationState, PlantingState } from './lib/status';
 
 const W = { start: '2027-02-21', end: '2027-03-10' };
@@ -106,46 +106,52 @@ describe('rowText', () => {
     ).toMatchObject({ main: '', sub: '' });
   });
 
-  it('lit illumination: tonight’s hours and the end date', () => {
-    const s = lights({ hoursJa: '16:30〜20:00' });
-    expect(rowText(s, '2026-12-15', 'ja')).toMatchObject({
-      main: '今夜 16:30〜20:00',
-      sub: '1/31まで',
-    });
-    // English shows the Japanese hours as they are (no hours_en for illuminations).
-    expect(rowText(s, '2026-12-15', 'en')).toMatchObject({
-      main: 'Tonight 16:30〜20:00',
-      sub: 'until 1/31',
+  it('illumination: dates, then the longest row’s hours, the same lit or soon', () => {
+    const hours = [
+      { from: '2026-11-01', to: '2027-01-31', hours_ja: '16:30〜20:00' },
+      { from: '2026-12-31', to: '2026-12-31', hours_ja: '16:30〜翌1:00' },
+    ];
+    for (const state of ['lit', 'soon'] as const) {
+      expect(rowText(lights({ state, hours }), '2026-12-15', 'ja')).toMatchObject({
+        main: '11/1〜1/31',
+        sub: '16:30〜20:00',
+      });
+    }
+    // English: an en dash with spaces, and the Japanese hours as they are (no hours_en).
+    expect(rowText(lights({ hours }), '2026-12-15', 'en')).toMatchObject({
+      main: '11/1 – 1/31',
+      sub: '16:30〜20:00',
     });
   });
 
-  it('lit illumination on a closed day: the next open night instead of tonight', () => {
-    const s = lights({
-      hoursJa: '17:00〜20:30',
-      closedTonight: true,
-      nextNight: { date: '2026-11-27', hoursJa: '17:00〜20:30' },
-    });
-    expect(rowText(s, '2026-11-26', 'ja')).toMatchObject({
-      main: '次回 11/27（金）17:00〜20:30',
-      sub: '1/31まで',
-    });
-    expect(rowText(s, '2026-11-26', 'en')).toMatchObject({
-      main: 'Next: Fri 11/27, 17:00〜20:30',
-      sub: 'until 1/31',
-    });
-    const last = lights({ closedTonight: true, nextNight: undefined });
-    expect(rowText(last, '2027-01-31', 'ja')).toMatchObject({ main: '', sub: '1/31まで' });
-  });
-
-  it('illumination countdown only when announced', () => {
-    expect(rowText(lights({ state: 'soon', countdownDays: 5 }), today, 'ja').main).toBe(
-      '点灯まで あと5日',
-    );
+  it('placeholder dates: 日程未発表 instead', () => {
     expect(rowText(lights({ state: 'soon', confirmed: false }), today, 'ja').main).toBe(
       '日程未発表（昨年の日程で表示）',
     );
-    expect(rowText(lights({ confirmed: false, hoursJa: '17:00〜21:00' }), today, 'ja').main).toBe(
+    expect(rowText(lights({ confirmed: false }), today, 'ja').main).toBe(
       '日程未発表（昨年の日程で表示）',
     );
+  });
+});
+
+describe('periodText and hoursText (CLAUDE.md, "Dates and lighting hours")', () => {
+  it('gives a span, or one day alone', () => {
+    expect(periodText('2026-12-01', '2026-12-25', 'ja')).toBe('12/1〜12/25');
+    expect(periodText('2026-12-01', '2026-12-25', 'en')).toBe('12/1 – 12/25');
+    expect(periodText('2026-12-31', '2026-12-31', 'ja')).toBe('12/31');
+  });
+
+  it('shows a whole-run row alone and other rows with their dates, notes in brackets', () => {
+    const rows = [
+      { from: '2027-01-13', to: '2027-02-14', hours_ja: '17:00〜20:00' },
+      { from: '2026-11-28', to: '2027-02-14', hours_ja: '17:00〜21:00', note_ja: '雨天中止' },
+    ];
+    expect(hoursText(rows, '2026-11-28', '2027-02-14', 'ja')).toBe(
+      '17:00〜21:00（雨天中止）、1/13〜2/14 17:00〜20:00',
+    );
+    expect(hoursText(rows, '2026-11-28', '2027-02-14', 'en')).toBe(
+      '17:00〜21:00 (雨天中止); 1/13 – 2/14 17:00〜20:00',
+    );
+    expect(hoursText(undefined, '2026-11-28', '2027-02-14', 'ja')).toBe('');
   });
 });

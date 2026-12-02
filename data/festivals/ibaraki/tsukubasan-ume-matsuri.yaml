@@ -5,7 +5,7 @@ place_ids: [tsukubasan-bairin]
 planting_ids: [tsukubasan-bairin-ume]
 fee_ja: "入園無料"
 parking_ja: "市営445台、普通車500円"
-official_urls: ["https://umematsuri.jp/"]
+official_url: "https://umematsuri.jp/"
 vetted_against: ["https://rurubu.jp/andmore/spot/20001002"]
 editions:
   - id: tsukubasan-ume-matsuri-2026

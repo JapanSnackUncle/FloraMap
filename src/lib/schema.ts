@@ -4,6 +4,7 @@
 // Objects are strict: an unknown or misspelt field fails the build instead of being ignored.
 
 import { z } from 'zod';
+import { SOCIAL_DOMAINS, socialPlatform } from './social.ts';
 
 export const SCHEMA_VERSION = 1;
 
@@ -31,6 +32,13 @@ const monthDay = z
   .regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'must be MM-DD like "12-31"');
 
 const url = z.url();
+/** The place's or organiser's own social media accounts (CLAUDE.md, "Social media"): profile URLs
+ *  on a known platform only. Visitor links, never fetched. */
+const socialUrls = z.array(
+  url.refine((u) => socialPlatform(u) !== undefined, {
+    message: `must be a social media profile on ${SOCIAL_DOMAINS.join(', ')}`,
+  }),
+);
 const text = z.string().min(1);
 const weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
 const dateRange = z.strictObject({ from: isoDate, to: isoDate });
@@ -132,7 +140,7 @@ export const planting = z.strictObject({
   windows: z.array(usualWindow).optional(),
   provisional: z.boolean().optional(),
   window_raw: text.optional(),
-  official_urls: z.array(url).optional(),
+  official_url: url.optional(),
   /**
    * How many trees a source's bloom counts are out of (弘道館: "55本" of ~500), for a count with no
    * total on the page. Private: the watcher turns counts into a share of the planting with it.
@@ -163,6 +171,9 @@ export const illuminationEdition = z.strictObject({
   hours: z.array(illuminationHours).optional(),
   fee_ja: text.optional(),
   fee_en: text.optional(),
+  /** A page for this season only. The place page shows it instead of the illumination's
+   *  `official_url` while this edition is the one shown (CLAUDE.md, "Place page"). */
+  official_url: url.optional(),
   editor_notes: text.optional(),
 });
 
@@ -171,7 +182,7 @@ export const illumination = z.strictObject({
   kind: z.literal('illumination'),
   name_ja: text,
   name_en: text.optional(),
-  official_urls: z.array(url).optional(),
+  official_url: url.optional(),
   /** On-location photos, for the place page. Not the pin image: see
    *  ILLUMINATION_SPECIES (photos.ts). */
   photos: z.array(photo).optional(),
@@ -224,6 +235,7 @@ export const placeFile = z.strictObject({
   pets_note_ja: text.optional(),
   pets_note_en: text.optional(),
   official_urls: z.array(url).optional(),
+  social_urls: socialUrls.optional(),
   /**
    * On-location photos of the place, files in photos/places/<prefecture>/<municipality>/<place-id>/. The place page shows them in
    * this order as a swipeable photo strip. Never a species close-up (CLAUDE.md, "Photos").
@@ -245,6 +257,17 @@ export const festivalEdition = z.strictObject({
   dates_announced: z.boolean(),
   /** Never runs: 中止 in the place page's イベント section (CLAUDE.md, "Cancelled"). */
   cancelled: z.literal(true).optional(),
+  /** Pages for this year only. The place page shows these instead of the festival's
+   *  `official_url` while this edition is the one shown (CLAUDE.md, "イベント / Events section"). */
+  official_url: url.optional(),
+  /** This year's fees, parking and evening events. Each pair (`_ja` with `_en`) replaces the
+   *  festival's while this edition is shown; the festival keeps only what holds every year. */
+  fee_ja: text.optional(),
+  fee_en: text.optional(),
+  parking_ja: text.optional(),
+  parking_en: text.optional(),
+  night_events_ja: text.optional(),
+  night_events_en: text.optional(),
 });
 
 export const festivalFile = z.strictObject({
@@ -260,7 +283,8 @@ export const festivalFile = z.strictObject({
   parking_en: text.optional(),
   night_events_ja: text.optional(),
   night_events_en: text.optional(),
-  official_urls: z.array(url).optional(),
+  official_url: url.optional(),
+  social_urls: socialUrls.optional(),
   editions: z.array(festivalEdition).min(1),
   ...privateFields,
 });

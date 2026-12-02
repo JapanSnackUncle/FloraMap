@@ -7,12 +7,12 @@ name_kana: "あけのひまわりのさと"
 prefecture: ibaraki
 municipality: "筑西市"
 municipality_slug: chikusei
-address_ja: "宮山504"
+address_ja: "倉持892"
 lat: 36.238598
 lng: 140.034277
 geocode_precision: lot
-parking_ja: "500（1000円）"
-official_urls: ["https://www.city.chikusei.lg.jp/map_route.php?code=422"]
+parking_ja: "あり"
+official_urls: ["https://www.chikuseikanko.jp/sightseeing/events-festivals/himawari/"]
 vetted_against: ["https://travel.watch.impress.co.jp/docs/news/716770.html", "https://www.mapple.net/pref/08227/spot/", "https://kaika-live.com/akeno-himawari/"]
 photos:
   - file: "iUOo6TvNAaNItCP.jpg"

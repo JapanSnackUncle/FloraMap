@@ -370,6 +370,56 @@ describe('the build fails on', () => {
     );
   });
 
+  it('a list for official_url (one link below place level), but not a single URL', () => {
+    const withUrl = (field: string) =>
+      PLACE.replace(
+        '        dates_announced: true\n        hours:',
+        `        dates_announced: true\n        ${field}\n        hours:`,
+      );
+    fails(
+      {
+        'places/ibaraki/mito/test-park.yaml': withUrl(
+          'official_url: ["https://example.com/a", "https://example.com/b"]',
+        ),
+      },
+      'official_url',
+    );
+    fails(
+      {
+        'places/ibaraki/mito/test-park.yaml': withUrl('official_urls: ["https://example.com/a"]'),
+      },
+      'official_urls',
+    );
+    expect(
+      errorsFor({
+        'places/ibaraki/mito/test-park.yaml': withUrl('official_url: "https://example.com/2026"'),
+      }),
+    ).toEqual([]);
+  });
+
+  it('a year in festival-level fee, parking or evening-event text, but not on an edition', () => {
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'editions:',
+          'parking_ja: "メイン日（2026年4/4・5）のみ臨時無料"\neditions:',
+        ),
+      },
+      'parking_ja: names a year',
+    );
+    expect(
+      errorsFor({
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'editions:',
+          'fee_ja: "大人2000円"\neditions:',
+        ).replace(
+          '    dates_announced: true',
+          '    dates_announced: true\n    parking_ja: "2027年は臨時駐車場あり"',
+        ),
+      }),
+    ).toEqual([]);
+  });
+
   it('but accepts a cancelled edition with no dates', () => {
     expect(
       errorsFor({

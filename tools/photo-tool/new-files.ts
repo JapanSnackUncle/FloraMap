@@ -28,6 +28,7 @@ export interface NewPlace {
   fee_ja: string;
   parking_ja: string;
   official_urls: string[];
+  social_urls: string[];
 }
 
 export interface NewFestival {
@@ -36,7 +37,8 @@ export interface NewFestival {
   name_en: string;
   place_ids: string[];
   planting_ids: string[];
-  official_urls: string[];
+  official_url: string;
+  social_urls: string[];
   /** The first edition: its ID is `<id>-<year>`. */
   year: number;
   from: string;
@@ -77,6 +79,7 @@ export function placeYaml(p: NewPlace): string {
         ['parking_ja', p.parking_ja],
       ]),
       ...(p.official_urls.length ? [`official_urls: ${list(p.official_urls, true)}`] : []),
+      ...(p.social_urls.length ? [`social_urls: ${list(p.social_urls, true)}`] : []),
     ].join('\n') + '\n'
   );
 }
@@ -96,7 +99,8 @@ export function festivalYaml(f: NewFestival): string {
       ...optional([['name_en', f.name_en]]),
       `place_ids: ${list(f.place_ids, false)}`,
       `planting_ids: ${list(f.planting_ids, false)}`,
-      ...(f.official_urls.length ? [`official_urls: ${list(f.official_urls, true)}`] : []),
+      ...optional([['official_url', f.official_url]]),
+      ...(f.social_urls.length ? [`social_urls: ${list(f.social_urls, true)}`] : []),
       'editions:',
       ...edition,
     ].join('\n') + '\n'

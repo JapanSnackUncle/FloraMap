@@ -22,16 +22,6 @@ photos:
     license: "ibaraki-photo-library"
     focus_y: 49
 plantings:
-  - id: itako-ayame-ayame
-    kind: bloom
-    species: iris
-    species_variety: "アヤメ"
-    windows:
-      - start: "04-3"
-        end: "05-1"
-    provisional: true
-    window_raw: "4月下旬〜5月上旬"
-    vetted_against: ["https://rurubu.jp/andmore/article/19038"]
   - id: itako-ayame-hanashobu
     kind: bloom
     species: iris
@@ -41,16 +31,5 @@ plantings:
         end: "06-3"
     provisional: true
     window_raw: "5月下旬〜6月下旬（一番の見頃は6月上旬）"
-    official_urls: ["https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260526.html"]
     vetted_against: ["https://rurubu.jp/andmore/article/19038"]
     editor_notes: "一番の見頃は6月上旬"
-  - id: itako-ayame-kakitsubata
-    kind: bloom
-    species: iris
-    species_variety: "カキツバタ"
-    windows:
-      - start: "05-1"
-        end: "05-2"
-    provisional: true
-    window_raw: "5月上旬〜中旬"
-    vetted_against: ["https://rurubu.jp/andmore/article/19038"]

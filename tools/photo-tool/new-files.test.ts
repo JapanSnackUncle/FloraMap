@@ -20,6 +20,7 @@ const place = {
   fee_ja: '',
   parking_ja: '',
   official_urls: ['https://example.com/'],
+  social_urls: [],
 };
 
 describe('new files', () => {
@@ -31,24 +32,30 @@ describe('new files', () => {
   });
 
   it('writes a festival with its first edition', () => {
-    const text = festivalYaml({
+    const festival = {
       id: 'test-matsuri',
       name_ja: 'テストまつり',
       name_en: '',
       place_ids: ['test-park'],
       planting_ids: ['test-park-ume'],
-      official_urls: [],
+      official_url: 'https://example.com/matsuri/',
+      social_urls: ['https://www.instagram.com/example/'],
       year: 2027,
       from: '2027-02-11',
       to: '2027-03-22',
       dates_announced: true,
-    });
+    };
+    const text = festivalYaml(festival);
     expect(schemaProblems('festival', text)).toEqual([]);
     expect(text).toContain('  - id: test-matsuri-2027\n');
+    expect(text).toContain('social_urls: ["https://www.instagram.com/example/"]\n');
+    expect(text).toContain('official_url: "https://example.com/matsuri/"\n');
   });
 
   it('reports schema problems', () => {
     expect(schemaProblems('place', placeYaml({ ...place, lat: 99 })).join()).toContain('lat');
+    const notSocial = placeYaml({ ...place, social_urls: ['https://example.com/'] });
+    expect(schemaProblems('place', notSocial).join()).toContain('social');
   });
 
   it('reads a pasted lat, lng', () => {

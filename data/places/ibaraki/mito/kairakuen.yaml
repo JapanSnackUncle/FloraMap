@@ -80,4 +80,4 @@ plantings:
         end: "03-1"
     provisional: true
     window_raw: "2月下旬〜3月上旬"
-    official_urls: ["https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260205.html"]
+    official_url: "https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260205.html"

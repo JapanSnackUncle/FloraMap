@@ -3,11 +3,12 @@ import { t, type Lang } from '../i18n';
 import { accessibleParkingText, featureName, fullAddress, petsText, placeName } from '../labels';
 import type { PublicSource, Species } from '../lib/schema';
 import { OUT_OF_SEASON, type FeatureState, type PlaceStatus } from '../lib/status';
-import { md, rowText, usualWindowText } from '../listText';
+import { hoursText, periodText, rowText, usualWindowText } from '../listText';
 import StageTag from './StageTag';
 import StatusLine from './StatusLine';
 import { DEBUG } from '../debugDate';
 import { HEADER_ASPECT } from '../lib/photos';
+import { socialPlatform } from '../lib/social';
 import { featurePhoto } from '../pins';
 import { PhotoStrip } from './PhotoStrip';
 import { BackIcon, CloseIcon } from './Icons';
@@ -34,34 +35,50 @@ const isOff = (s: FeatureState) =>
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
-function Links({ urls }: { urls?: string[] }) {
-  if (!urls?.length) return null;
+/**
+ * Links on one row: official pages by `label` (else their site's name), then social media
+ * accounts by their platform's (CLAUDE.md, "Social media").
+ */
+function Links({
+  urls = [],
+  social = [],
+  label,
+}: {
+  urls?: string[];
+  social?: string[];
+  label?: string;
+}) {
+  const links = [
+    ...urls.map((u) => ({ url: u, label: label ?? host(u) })),
+    ...social.map((u) => ({ url: u, label: socialPlatform(u) ?? host(u) })),
+  ];
+  if (!links.length) return null;
   return (
     <span className="page-links">
-      {urls.map((u) => (
-        <a key={u} href={u} target="_blank" rel="noreferrer">
-          {host(u)} ↗
+      {links.map((l) => (
+        <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+          {l.label} ↗
         </a>
       ))}
     </span>
   );
 }
 
-/** A feature's links on one row: 最新情報 (its source), then 紹介ページ (its official_urls). */
+/** A feature's links on one row: 最新情報 (its source), then 紹介ページ (its official_url). */
 function FeatureLinks({
   sourceUrl,
-  officialUrls = [],
+  officialUrl,
   lang,
 }: {
   sourceUrl?: string;
-  officialUrls?: string[];
+  officialUrl?: string;
   lang: Lang;
 }) {
   const links = [
     ...(sourceUrl ? [{ url: sourceUrl, label: t('latestInfo', lang) }] : []),
-    ...officialUrls
-      .filter((u) => u !== sourceUrl)
-      .map((u) => ({ url: u, label: t('aboutPage', lang) })),
+    ...(officialUrl && officialUrl !== sourceUrl
+      ? [{ url: officialUrl, label: t('aboutPage', lang) }]
+      : []),
   ];
   if (!links.length) return null;
   return (
@@ -114,6 +131,12 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
         ? sources.find((x) => x.illumination_ids?.includes(s.id))
         : undefined;
   const fee = pick(lang, edition?.fee_ja, edition?.fee_en);
+  // An announced illumination shows its dates and hours as rows, the same from the lead-up to the
+  // last night; a placeholder or cancelled season keeps its one-line status.
+  const dated =
+    s.type === 'illumination' && s.state !== 'off' && s.confirmed && s.from && s.to
+      ? { from: s.from, to: s.to, hours: s.hours }
+      : null;
   return (
     <li className="page-feature">
       <img
@@ -127,17 +150,29 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
           {/* No tag under シーズン外: the heading already says it. */}
           {!isOff(s) && <StageTag s={s} lang={lang} />}
         </span>
-        <StatusLine status={status} />
-        {usual && <span className="list-status">{usual}</span>}
-        {fee && (
-          <span className="list-status">
-            {t('fees', lang)}: {fee}
-          </span>
+        {dated ? (
+          <dl className="page-info">
+            <Info label={t('period', lang)}>{periodText(dated.from, dated.to, lang)}</Info>
+            <Info label={t('lightingHours', lang)}>
+              {hoursText(dated.hours, dated.from, dated.to, lang)}
+            </Info>
+            <Info label={t('fees', lang)}>{fee}</Info>
+          </dl>
+        ) : (
+          <>
+            <StatusLine status={status} />
+            {usual && <span className="list-status">{usual}</span>}
+            {fee && (
+              <span className="list-status">
+                {t('fees', lang)}: {fee}
+              </span>
+            )}
+          </>
         )}
         {/* An official URL that is also the source is shown once, as 最新情報. */}
         <FeatureLinks
           sourceUrl={source?.url}
-          officialUrls={planting?.official_urls ?? il?.official_urls}
+          officialUrl={planting?.official_url ?? edition?.official_url ?? il?.official_url}
           lang={lang}
         />
       </span>
@@ -220,41 +255,46 @@ export default function PlacePage(props: Props) {
         <section>
           <h3>{t('events', lang)}</h3>
           <ul className="page-features">
-            {ps.events.map(({ festival: f, status, from, to, year }) => (
-              <li key={f.id} className="page-feature no-photo">
-                <span className={`list-fest${status === 'on' ? ' on' : ''}`}>
-                  <strong>{pick(lang, f.name_ja, f.name_en)}</strong>
-                  <span
-                    className={`stage-tag ${status === 'upcoming' ? 'muted' : `event-${status}`}`}
-                  >
-                    {t(EVENT_TAG[status], lang)}
+            {ps.events.map((e) => {
+              const { festival: f, status, from, to, year, url } = e;
+              return (
+                <li key={f.id} className="page-feature no-photo">
+                  <span className={`list-fest${status === 'on' ? ' on' : ''}`}>
+                    <strong>{pick(lang, f.name_ja, f.name_en)}</strong>
+                    <span
+                      className={`stage-tag ${status === 'upcoming' ? 'muted' : `event-${status}`}`}
+                    >
+                      {t(EVENT_TAG[status], lang)}
+                    </span>
                   </span>
-                </span>
-                {status === 'cancelled' ? (
-                  <span className="list-status">
-                    {t('cancelledYear', lang).replace('{y}', String(year))}
-                  </span>
-                ) : (
-                  <>
-                    {from && to && (
-                      <span className="list-status">
-                        {md(from)}〜{md(to)}
-                      </span>
-                    )}
-                    <dl className="page-info">
-                      <Info label={t('fees', lang)}>{pick(lang, f.fee_ja, f.fee_en)}</Info>
-                      <Info label={t('parking', lang)}>
-                        {pick(lang, f.parking_ja, f.parking_en)}
-                      </Info>
-                      <Info label={t('nightEvents', lang)}>
-                        {pick(lang, f.night_events_ja, f.night_events_en)}
-                      </Info>
-                    </dl>
-                  </>
-                )}
-                <Links urls={f.official_urls} />
-              </li>
-            ))}
+                  {status === 'cancelled' ? (
+                    <span className="list-status">
+                      {t('cancelledYear', lang).replace('{y}', String(year))}
+                    </span>
+                  ) : (
+                    <>
+                      <dl className="page-info">
+                        <Info label={t('period', lang)}>
+                          {from && to ? periodText(from, to, lang) : null}
+                        </Info>
+                        <Info label={t('fees', lang)}>{pick(lang, e.fee_ja, e.fee_en)}</Info>
+                        <Info label={t('parking', lang)}>
+                          {pick(lang, e.parking_ja, e.parking_en)}
+                        </Info>
+                        <Info label={t('nightEvents', lang)}>
+                          {pick(lang, e.night_events_ja, e.night_events_en)}
+                        </Info>
+                      </dl>
+                    </>
+                  )}
+                  <Links
+                    urls={url ? [url] : []}
+                    social={f.social_urls}
+                    label={t('eventInfo', lang)}
+                  />
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -273,6 +313,9 @@ export default function PlacePage(props: Props) {
           <Info label={t('address', lang)}>{fullAddress(p)}</Info>
           <Info label={t('officialSite', lang)}>
             {p.official_urls?.length ? <Links urls={p.official_urls} /> : null}
+          </Info>
+          <Info label={t('socialMedia', lang)}>
+            {p.social_urls?.length ? <Links social={p.social_urls} /> : null}
           </Info>
         </dl>
       </section>

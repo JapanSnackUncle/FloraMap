@@ -70,8 +70,13 @@ export const strings = {
   photoPlaceholder: { ja: '場所の写真（仮）', en: 'Place photo (placeholder)' },
   /** A feature's link to the page its shown status came from (its source). */
   latestInfo: { ja: '最新情報', en: 'Updates' },
-  /** A feature's official_urls: general pages about that planting or illumination. */
+  /** A feature's official_url: a general page about that planting or illumination. */
   aboutPage: { ja: '紹介ページ', en: 'About' },
+  /** A festival's official link (its edition's, else its own): dates, fees, programme. */
+  eventInfo: { ja: '開催情報', en: 'Event info' },
+  /** An illumination's or festival edition's dates; an illumination's lighting hours. */
+  period: { ja: '期間', en: 'Dates' },
+  lightingHours: { ja: '点灯時間', en: 'Lighting hours' },
   visitorInfo: { ja: '施設情報', en: 'Visitor info' },
   hours: { ja: '営業時間', en: 'Hours' },
   closedDays: { ja: '休業日', en: 'Closed' },
@@ -90,6 +95,7 @@ export const strings = {
   reading: { ja: 'よみ', en: 'Reading' },
   address: { ja: '住所', en: 'Address' },
   officialSite: { ja: '公式サイト', en: 'Official site' },
+  socialMedia: { ja: 'SNS', en: 'Social media' },
   nightEvents: { ja: '夜の催し', en: 'Evening events' },
   outOfSeason: { ja: 'シーズン外', en: 'Out of season' },
   /** The map legend (CLAUDE.md, "Legend"): its button, and its festival dot label. */

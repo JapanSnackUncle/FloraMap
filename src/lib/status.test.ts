@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { hoursText } from '../listText';
 import { buildData } from '../../scripts/build-data.ts';
 import { addDays, daysBetween, seasonLabel, thirdEnd, todayJst, weekdayOf } from './dates';
 import type { PublicFestival, PublicPlace, PublicPlanting, PublicStatus } from './schema';
@@ -17,6 +18,7 @@ import {
   placeStatus,
   plantingState,
   type FeatureState,
+  type IlluminationState,
   type PlantingState,
 } from './status';
 
@@ -428,27 +430,25 @@ describe('illuminations', () => {
     },
   ]);
 
-  it('is 点灯中 with tonight’s hours, which change by date', () => {
-    expect(illuminationState(announced, '2026-11-25')).toMatchObject({
-      state: 'lit',
-      confirmed: true,
-      hoursJa: '16:30〜20:00',
-    });
-    expect(illuminationState(announced, '2027-01-02')).toMatchObject({
-      state: 'lit',
-      hoursJa: '16:30〜19:00',
-    });
+  it('is 点灯中 during its run, carrying all its hours rows whatever the date', () => {
+    for (const d of ['2026-11-25', '2027-01-02'])
+      expect(illuminationState(announced, d)).toMatchObject({
+        state: 'lit',
+        confirmed: true,
+        from: '2026-11-07',
+        to: '2027-01-31',
+        hours: announced.editions[0]!.hours,
+      });
   });
 
-  it('is まもなく with a countdown within 14 days of announced dates, clock within 5', () => {
+  it('is まもなく within 14 days of announced dates, with the same rows; clock within 5', () => {
     expect(illuminationState(announced, '2026-10-24')).toMatchObject({
       state: 'soon',
-      countdownDays: 14,
+      hours: announced.editions[0]!.hours,
       peakSoon: false,
     });
     expect(illuminationState(announced, '2026-11-03')).toMatchObject({
       state: 'soon',
-      countdownDays: 4,
       peakSoon: true,
     });
     expect(illuminationState(announced, '2026-10-23').state).toBe('off');
@@ -458,7 +458,7 @@ describe('illuminations', () => {
     expect(illuminationState(announced, '2027-02-01').state).toBe('off');
   });
 
-  it("uses last season's dates one year on when this season's aren't announced: thin, no countdown", () => {
+  it("uses last season's dates one year on when this season's aren't announced, as an estimate", () => {
     const placeholder = illumination([
       {
         season: '2025-26',
@@ -472,14 +472,13 @@ describe('illuminations', () => {
     expect(illuminationState(placeholder, '2026-11-20')).toMatchObject({
       state: 'soon',
       confirmed: false,
-      countdownDays: undefined,
       peakSoon: false,
       from: '2026-11-28',
     });
     expect(illuminationState(placeholder, '2026-12-01')).toMatchObject({
       state: 'lit',
       confirmed: false,
-      hoursJa: '16:30〜20:30',
+      hours: [{ from: '2026-11-28', to: '2026-12-25', hours_ja: '16:30〜20:30' }],
     });
   });
 
@@ -591,52 +590,6 @@ describe('closures', () => {
     const ps = placeStatus(lit, [], '2026-11-17'); // Tuesday
     expect(ps.closed).toBe(true);
     expect(ps.pin).toMatchObject({ type: 'illumination', state: 'lit' });
-  });
-
-  describe('closed night during a lit run', () => {
-    const lights = illumination([
-      {
-        season: '2026-27',
-        from: '2026-11-01',
-        to: '2026-12-31',
-        dates_announced: true,
-        hours: [
-          { from: '2026-11-01', to: '2026-11-30', hours_ja: '17:00〜20:30' },
-          { from: '2026-12-01', to: '2026-12-31', hours_ja: '17:00〜21:00' },
-        ],
-      },
-    ]);
-    const venue = (closures: PublicPlace['closures']) =>
-      place({ closures, illuminations: [lights] });
-
-    it('gives the next open night and its hours', () => {
-      const ps = placeStatus(venue({ weekly: ['tue'] }), [], '2026-11-17'); // Tuesday
-      expect(ps.pin).toMatchObject({
-        state: 'lit',
-        closedTonight: true,
-        nextNight: { date: '2026-11-18', hoursJa: '17:00〜20:30' },
-      });
-    });
-
-    it('skips several closed days, and picks up the new hours', () => {
-      const ps = placeStatus(
-        venue({ weekly: ['mon'], dates_closed: ['2026-12-01'] }),
-        [],
-        '2026-11-30', // Monday, then closed Tuesday 12/1 too
-      );
-      expect(ps.pin).toMatchObject({ nextNight: { date: '2026-12-02', hoursJa: '17:00〜21:00' } });
-    });
-
-    it('has no next night when the run ends first', () => {
-      const ps = placeStatus(venue({ fixed_dates: ['12-31'] }), [], '2026-12-31');
-      expect(ps.pin).toMatchObject({ closedTonight: true, nextNight: undefined });
-    });
-
-    it('leaves open nights alone', () => {
-      const ps = placeStatus(venue({ weekly: ['tue'] }), [], '2026-11-18');
-      expect(ps.pin).toMatchObject({ state: 'lit', hoursJa: '17:00〜20:30' });
-      expect(ps.pin).not.toHaveProperty('closedTonight');
-    });
   });
 });
 
@@ -848,6 +801,49 @@ describe('festivals and filters', () => {
       ]);
     });
 
+    it("links the shown edition's own pages if it has any, else the festival's", () => {
+      const f = {
+        ...fest,
+        official_url: 'https://example.com/matsuri/',
+        editions: [
+          {
+            id: 'f-2027',
+            from: '2027-02-11',
+            to: '2027-03-22',
+            dates_announced: true,
+            official_url: 'https://example.com/matsuri-2027.pdf',
+          },
+          { id: 'f-2028', from: '2028-02-11', to: '2028-03-22', dates_announced: true },
+        ],
+      } as PublicFestival;
+      const url = (today: string) => placeStatus(p, [f], today).events[0]?.url;
+      expect(url('2027-02-01')).toBe('https://example.com/matsuri-2027.pdf'); // 開催予定
+      expect(url('2027-02-11')).toBe('https://example.com/matsuri-2027.pdf'); // 開催中
+      expect(url('2028-02-11')).toBe('https://example.com/matsuri/'); // 2028: none of its own
+    });
+
+    it("shows the edition's fee, parking and evening text pair by pair, else the festival's", () => {
+      const f = {
+        ...fest,
+        parking_ja: '専用なし',
+        parking_en: 'No parking',
+        fee_ja: '無料',
+        editions: [
+          {
+            id: 'f-2027',
+            from: '2027-02-11',
+            to: '2027-03-22',
+            dates_announced: true,
+            parking_ja: '専用なし。メイン日のみ臨時無料',
+          },
+        ],
+      } as PublicFestival;
+      const e = placeStatus(p, [f], '2027-02-11').events[0]!;
+      // The edition's pair replaces the festival's: no stale English beside the new Japanese.
+      expect([e.parking_ja, e.parking_en]).toEqual(['専用なし。メイン日のみ臨時無料', undefined]);
+      expect(e.fee_ja).toBe('無料');
+    });
+
     it("ignores another year's cancellation", () => {
       const f = {
         ...fest,
@@ -882,12 +878,12 @@ describe('festivals and filters', () => {
     // Like ひたち海浜公園 in early April: スイセン at 見頃, ネモフィラ not yet in its lead window.
     const two = place({
       plantings: [
-        planting({ id: 'narc', species: 'narcissus', windows: [{ start: '04-1', end: '04-2' }] }),
+        planting({ id: 'narc', species: 'suisen', windows: [{ start: '04-1', end: '04-2' }] }),
         planting({ id: 'nemo', species: 'nemophila', windows: [{ start: '05-1', end: '05-2' }] }),
       ],
     });
     const ps = placeStatus(two, [], '2027-04-05');
-    expect(passesFilters(ps, F('peak', 'narcissus'))).toBe(true);
+    expect(passesFilters(ps, F('peak', 'suisen'))).toBe(true);
     expect(passesFilters(ps, F('peak', 'nemophila'))).toBe(false);
     expect(passesFilters(ps, F('in-season', 'nemophila'))).toBe(false);
     expect(passesFilters(ps, F('all', 'nemophila'))).toBe(true);
@@ -996,7 +992,7 @@ describe('place page order', () => {
     const p = place({
       plantings: [
         planting({ id: 'ume', windows: [{ start: '01-3', end: '03-2' }] }),
-        planting({ id: 'narcissus', windows: [{ start: '03-3', end: '04-2' }] }),
+        planting({ id: 'suisen', windows: [{ start: '03-3', end: '04-2' }] }),
         planting({ id: 'nemophila', windows: [{ start: '04-2', end: '05-1' }] }),
         planting({ id: 'rose', windows: [{ start: '05-2', end: '06-1' }] }),
       ],
@@ -1007,7 +1003,7 @@ describe('place page order', () => {
       ],
     });
     const ids = pageOrder(placeStatus(p, [], '2027-04-15').features).map((s) => s.id);
-    expect(ids).toEqual(['p-lights', 'narcissus', 'nemophila', 'rose', 'ume']);
+    expect(ids).toEqual(['p-lights', 'suisen', 'nemophila', 'rose', 'ume']);
   });
 });
 
@@ -1030,27 +1026,32 @@ describe('real data', () => {
     expect(s.festivals.map((f) => f.id)).toEqual(['mito-ume-matsuri']);
   });
 
-  it('on 2026-11-25, fukuroda is lit with the November hours', () => {
-    expect(at('fukuroda', '2026-11-25').pin).toMatchObject({
+  it('on 2026-11-25, fukuroda is lit, its hours the same as before it started', () => {
+    const lit = at('fukuroda', '2026-11-25').pin as IlluminationState;
+    expect(lit).toMatchObject({ state: 'lit', confirmed: true });
+    expect(hoursText(lit.hours, lit.from!, lit.to!, 'ja')).toBe(
+      '11/7〜11/30 16:30〜20:00、12/1〜1/31 16:30〜19:00',
+    );
+    const soon = at('fukuroda', '2026-11-01').features.find(
+      (f) => f.type === 'illumination',
+    ) as IlluminationState;
+    expect(soon.state).toBe('soon');
+    expect(soon.hours).toEqual(lit.hours);
+  });
+
+  it('kirakuyama-fureai 2026 (announced 12/1–12/25): まもなく on 11/28, lit on 12/1', () => {
+    expect(at('kirakuyama-fureai', '2026-11-28').pin).toMatchObject({ state: 'soon' });
+    expect(at('kirakuyama-fureai', '2026-12-01').pin).toMatchObject({
       state: 'lit',
       confirmed: true,
-      hoursJa: '16:30〜20:00',
     });
   });
 
-  it('kirakuyama 2026 (announced 12/1–12/25): まもなく with a countdown on 11/28, lit on 12/1', () => {
-    expect(at('kirakuyama', '2026-11-28').pin).toMatchObject({ state: 'soon', countdownDays: 3 });
-    expect(at('kirakuyama', '2026-12-01').pin).toMatchObject({
-      state: 'lit',
-      confirmed: true,
-      hoursJa: '16:30〜20:30',
-    });
-  });
-
-  it('kasumigaura-park: the one-night 大晦日 row beats the run it sits inside', () => {
-    expect(at('kasumigaura-park', '2026-12-30').pin).toMatchObject({ hoursJa: '17:00〜21:00' });
-    expect(at('kasumigaura-park', '2026-12-31').pin).toMatchObject({ hoursJa: '17:00〜翌6:30頃' });
-    expect(at('kasumigaura-park', '2027-01-01').pin).toMatchObject({ hoursJa: '17:00〜21:00' });
+  it('kasumigaura-park: the whole run alone, then the 大晦日 night with its date and note', () => {
+    const s = at('kasumigaura-park', '2026-12-30').pin as IlluminationState;
+    expect(hoursText(s.hours, s.from!, s.to!, 'ja')).toBe(
+      '17:00〜21:00、12/31 17:00〜翌6:30頃（大晦日オールナイト点灯）',
+    );
   });
 
   it('every place has a pin on every day of the year, and the date logic never throws', () => {

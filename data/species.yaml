@@ -48,13 +48,13 @@ species:
       credit: "いばらき観光キャンペーン推進協議会"
       license: "ibaraki-photo-library"
       crop: { x: 59, y: 65, size: 13 }
-  - id: narcissus
+  - id: suisen
     kind: bloom
     starting_days: 7
     name_ja: "スイセン"
     name_en: "Daffodil"
     pin_photo:
-      file: "narcissus.jpg"
+      file: "suisen.jpg"
       credit: "PxHere"
       license: "pxhere"
       crop: { x: 62, y: 53, size: 54 }
@@ -140,7 +140,7 @@ species:
   - id: iris
     kind: bloom
     starting_days: 7
-    name_ja: "花菖蒲・アヤメ類"
+    name_ja: "アヤメ"
     name_en: "Iris"
     pin_photo:
       file: "iris.jpg"

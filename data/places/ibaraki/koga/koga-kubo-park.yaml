@@ -49,5 +49,5 @@ plantings:
         end: "07-2"
     provisional: true
     window_raw: "夏"
-    official_urls: ["https://www.pref.ibaraki.jp/bugai/koho/kenmin/download/oogahasu.html", "https://www.city.ibaraki-koga.lg.jp/soshiki/toshi/7/1650.html"]
+    official_url: "https://www.city.ibaraki-koga.lg.jp/soshiki/toshi/7/1650.html"
     editor_notes: "古河市: 大賀ハス 見頃 6月下旬〜7月中旬（開花 6月下旬〜8月上旬）"

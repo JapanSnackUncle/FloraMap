@@ -171,6 +171,35 @@ export function buildData(
   const statuses: StatusRow[] = readCsv('statuses.csv', STATUS_COLUMNS, statusRow);
   const oneOffClosures: ClosureRow[] = readCsv('closures.csv', CLOSURE_COLUMNS, closureRow);
 
+  /**
+   * An illumination edition's lighting hours rows: inside the edition, and nesting
+   * (the shorter one applies) but never partly overlapping or repeating the same dates.
+   */
+  const checkHours = (
+    file: string,
+    where: string,
+    ed: { from?: string; to?: string; hours?: { from: string; to: string }[] },
+  ) => {
+    const hrs = ed.hours ?? [];
+    for (const h of hrs) {
+      if (h.from > h.to) err(file, `${where}: hours ${h.from}–${h.to} run backwards`);
+      if (ed.from && ed.to && (h.from < ed.from || h.to > ed.to))
+        err(file, `${where}: hours ${h.from}–${h.to} fall outside the edition ${ed.from}–${ed.to}`);
+    }
+    hrs.forEach((a, i) =>
+      hrs.slice(i + 1).forEach((b) => {
+        const overlap = a.from <= b.to && b.from <= a.to;
+        const aInB = b.from <= a.from && a.to <= b.to;
+        const bInA = a.from <= b.from && b.to <= a.to;
+        if (overlap && aInB === bInA)
+          err(
+            file,
+            `${where}: hours ${a.from}–${a.to} and ${b.from}–${b.to} ${aInB ? 'repeat the same dates' : 'partly overlap'} (rows may only nest one inside another)`,
+          );
+      }),
+    );
+  };
+
   // ---------- ranges: public Japanese text uses 〜 (CLAUDE.md, Bilingual fields)
 
   for (const [file, doc] of [
@@ -256,7 +285,7 @@ export function buildData(
     ]),
   );
   const drop = <T>(list: T[], gone: (x: T) => boolean) => {
-    for (let i = list.length - 1; i >= 0; i--) if (gone(list[i])) list.splice(i, 1);
+    for (let i = list.length - 1; i >= 0; i--) if (gone(list[i]!)) list.splice(i, 1);
   };
   drop(places, ({ doc }) => !doc.enabled);
   for (const id of gonePlaces) placeIds.delete(id);
@@ -378,28 +407,7 @@ export function buildData(
           err(file, `${where}: give both from and to, or neither`);
         if (ed.from && ed.to && ed.from > ed.to)
           err(file, `${where}: from ${ed.from} is after to ${ed.to}`);
-        for (const h of ed.hours ?? []) {
-          if (h.from > h.to) err(file, `${where}: hours ${h.from}–${h.to} run backwards`);
-          if (ed.from && ed.to && (h.from < ed.from || h.to > ed.to))
-            err(
-              file,
-              `${where}: hours ${h.from}–${h.to} fall outside the edition ${ed.from}–${ed.to}`,
-            );
-        }
-        // Rows may nest (the shorter one applies: status.ts hoursOn) but not partly overlap or repeat.
-        const hrs = ed.hours ?? [];
-        hrs.forEach((a, i) =>
-          hrs.slice(i + 1).forEach((b) => {
-            const overlap = a.from <= b.to && b.from <= a.to;
-            const aInB = b.from <= a.from && a.to <= b.to;
-            const bInA = a.from <= b.from && b.to <= a.to;
-            if (overlap && aInB === bInA)
-              err(
-                file,
-                `${where}: hours ${a.from}–${a.to} and ${b.from}–${b.to} ${aInB ? 'repeat the same dates' : 'partly overlap'} (rows may only nest one inside another)`,
-              );
-          }),
-        );
+        checkHours(file, where, ed);
       }
     }
     for (const r of doc.closures?.periods_open ?? []) {
@@ -423,6 +431,13 @@ export function buildData(
         err(file, `file name must be "${doc.id}.yaml" to match the id`);
       for (const pref of prefs)
         if (pref !== parts[1]) err(file, `folder "${parts[1]}" but its places are in "${pref}"`);
+    }
+    // Year-specific details go on the edition, so they can't outlive their year (CLAUDE.md,
+    // "イベント / Events section").
+    for (const key of FESTIVAL_YEARLESS) {
+      const text = doc[key];
+      if (text && YEAR.test(text))
+        err(file, `${key}: names a year ("${text}"): put this year's details on its edition`);
     }
     for (const id of doc.place_ids)
       if (!placeIds.has(id)) err(file, `place_ids: unknown place "${id}"`);
@@ -670,6 +685,17 @@ const PRIVATE = new Set<string>(PRIVATE_KEYS);
 
 /** Characters that mustn't stand for a range in public `*_ja` text. */
 const RANGE_DASH = /[–—~～]/;
+/** A year as dates are written (2026年, 2026: , 2026-04-14, 2026/4), not an amount like 2000円. */
+const YEAR = /(?<!\d)20\d\d(?=年|[-/:.])/;
+/** Festival-level text that must hold every year. */
+const FESTIVAL_YEARLESS = [
+  'fee_ja',
+  'fee_en',
+  'parking_ja',
+  'parking_en',
+  'night_events_ja',
+  'night_events_en',
+] as const;
 
 /** Every public `*_ja` string in a parsed file, with its path (e.g. "illuminations.0.name_ja"). */
 function jaTexts(value: unknown, at = ''): [string, string][] {

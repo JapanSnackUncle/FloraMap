@@ -7,7 +7,7 @@ const COLORS: Record<string, string> = {
   sakura: '#F5BFD0',
   hanamomo: '#EA5E8E',
   nanohana: '#EEDB2E',
-  narcissus: '#F3D03C',
+  suisen: '#F3D03C',
   tulip: '#E5483F',
   nemophila: '#7DB8EC',
   shibazakura: '#EE7FB8',

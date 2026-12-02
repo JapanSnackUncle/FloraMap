@@ -7,7 +7,7 @@ sources:
     fetch: browser
     format: "HTML list per flower: 状態 (e.g. 咲いています), 場所, 撮影日 with a photo"
     vetted: "yes"
-    planting_ids: [hitachi-kaihin-cosmos, hitachi-kaihin-kochia-green, hitachi-kaihin-kochia-red, hitachi-kaihin-narcissus, hitachi-kaihin-nemophila, hitachi-kaihin-poppy, hitachi-kaihin-rose, hitachi-kaihin-sunflower, hitachi-kaihin-tulip]
+    planting_ids: [hitachi-kaihin-cosmos, hitachi-kaihin-kochia-green, hitachi-kaihin-kochia-red, hitachi-kaihin-suisen, hitachi-kaihin-nemophila, hitachi-kaihin-poppy, hitachi-kaihin-rose, hitachi-kaihin-sunflower, hitachi-kaihin-tulip]
     editor_notes: "checked 2026-11-25 in a browser (plain fetchers get an empty page). The old forecast-nemophila URL is a 404. Status words are coarse (咲いています), so the 撮影日 photo matters; per-flower forecast pages may reappear in spring. Renamed from hitachi-seaside-forecast (R, 2026-11-25), then from hitachi-seaside-flower-info (ID rules, 2026-12-02)."
   - id: mito-ume-matsuri-status
     name_ja: "水戸の梅まつり（偕楽園・弘道館）"
@@ -44,7 +44,7 @@ sources:
     index: true
     format: "HTML article list (title, date, 開花状況 tag)"
     vetted: "yes"
-    planting_ids: [ibaraki-flower-park-hydrangea, ibaraki-flower-park-sakura-kawazu, ibaraki-flower-park-rose, ibaraki-flower-park-sunflower]
+    planting_ids: [ibaraki-flower-park-hydrangea, ibaraki-flower-park-sakura-kawazu, ibaraki-flower-park-rose]
     editor_notes: "Active: latest 「秋バラの開花状況2026」 (2026.11.23). Good scraper target. Rose 開花状況 posts confirmed (Oct–Nov 2026); アジサイ, ヒマワリ, 河津桜 not seen in the Oct–Nov pages, check in their seasons."
   - id: kasama-tsutsuji-status
     name_ja: "笠間つつじまつり"
@@ -108,9 +108,9 @@ sources:
   - id: ibaraki-flower-park-event
     name_ja: "いばらきフラワーパーク ニュース"
     publisher: "いばらきフラワーパーク"
-    url: "https://www.flowerpark.or.jp/news-column_category/news/"
+    url: "https://www.flowerpark.or.jp/Illumination/"
     index: true
-    format: "HTML article list (ニュース category); a new post per event each year"
+    format: "Illumination page"
     vetted: partly
     illumination_ids: [ibaraki-flower-park-illumination]
     festival_ids: [ibaraki-flower-park-bara-matsuri]
@@ -124,14 +124,14 @@ sources:
     vetted: "yes"
     illumination_ids: [kasumigaura-park-illumination]
     editor_notes: "Approved by R 2026-12-01. Seen: link to 第15回光がつくる“Art”水郷桜イルミネーション(令和8年度)."
-  - id: kirakuyama-event
+  - id: kirakuyama-fureai-event
     name_ja: "つくばみらい市社会福祉協議会 お知らせ"
     publisher: "つくばみらい市社会福祉協議会"
     url: "https://www2.tm-shakyo.jp/info/"
     index: true
     format: "Blog-style お知らせ list (mostly welfare news); one illumination post per year"
     vetted: "yes"
-    illumination_ids: [kirakuyama-illumination]
+    illumination_ids: [kirakuyama-fureai-illumination]
     editor_notes: "Approved by R 2026-12-01. Seen: 「きらくやまイルミネーション ２０２６」 (2026-10-23): 12/1〜12/25, 16:30〜20:30, 「休館日及び雨天時は、点灯を行いません」. Noisy list (473 posts), so some irrelevant posts get read."
   - id: itako-ayame-event
     name_ja: "水郷潮来あやめまつり"
@@ -220,7 +220,7 @@ sources:
     index: true
     format: "HTML news list"
     vetted: "yes"
-    festival_ids: [ryujin-momiji-matsuri]
+    festival_ids: [ryujinkyo-momiji-matsuri]
     editor_notes: "Approved by R 2026-12-01. Seen: 第37回竜神峡紅葉まつり post (page002136) under お知らせ（新着情報）: 令和8年11月1日〜11月30日."
   - id: amabiki-kannon-event
     name_ja: "あじさい祭（雨引観音）"
@@ -228,7 +228,7 @@ sources:
     url: "https://www.kankou-sakuragawa.jp/page/page000684.html"
     format: "HTML event page, updated in place"
     vetted: "yes"
-    festival_ids: [amabiki-ajisai-matsuri]
+    festival_ids: [amabiki-kannon-ajisai-matsuri]
     editor_notes: "Approved by R 2026-12-01. Seen: 令和8年6月10日〜7月20日, light-up 6/20〜7/12 (updated 2026-06-08)."
   - id: sakuragawa-sakura-matsuri-event
     name_ja: "桜川の桜まつり"
@@ -238,13 +238,13 @@ sources:
     vetted: "yes"
     festival_ids: [sakuragawa-sakura-matsuri]
     editor_notes: "Approved by R 2026-12-01. Seen: 3月5日〜4月25日, 令和8年 shuttle buses (updated 2026-03-12)."
-  - id: shizumine-event
+  - id: shizumine-furusato-event
     name_ja: "八重桜まつり"
     publisher: "那珂市"
     url: "https://www.city.naka.lg.jp/event-kankou/event-info/page006243.html"
     format: "HTML event page; generic title, probably reused each year"
     vetted: partly
-    festival_ids: [shizumine-yaezakura-matsuri]
+    festival_ids: [shizumine-furusato-yaezakura-matsuri]
     editor_notes: "Approved by R 2026-12-01. Seen: 令和8年4月9日〜22日, 夜桜 4/14〜21 (updated 2026-02-02). Partly until we see it reused for 2027."
   - id: kawachi-fureai-event
     name_ja: "かわちイルミネーション 特設サイト"
@@ -272,3 +272,10 @@ sources:
     vetted: "yes"
     festival_ids: [hitachi-sakura-matsuri]
     editor_notes: "Added 2026-12-01 (approved by R, A8-11): the same URL as heiwa-dori-news, which is an index source and so never read itself; this source reads the page for the 開催期間 banner. Vetted from R's note on heiwa-dori-news (banner 2027.4.1(木)〜4.11(日), メインイベント 4.3(土)・4.4(日)); the banner's hidden text says 4月3日 wrongly, so check the image."
+  - id: hitachi-kaihin-event
+    name_ja: "コキアライトアップ"
+    publisher: "国営ひたち海浜公園"
+    url: "https://www.ibarakiguide.jp/special/kochia_light_up.html"
+    format: "not the official site, 2026 info on page, but URL has no indication of edition or year"
+    vetted: "no"
+    festival_ids: [hitachi-kaihin-kochia-lightup]

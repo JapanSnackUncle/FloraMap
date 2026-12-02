@@ -383,15 +383,9 @@ export interface IlluminationState {
   /** Full ring when this season's dates are announced; thin for last season's dates as a placeholder. */
   confirmed: boolean;
   from?: string;
+  /** The run's lighting hours rows (lit, soon), shown as 点灯時間 whatever today is. */
+  hours?: HoursRow[];
   to?: string;
-  /** Tonight's hours, when lit. */
-  hoursJa?: string;
-  /** Lit, but the venue is closed today (so tonight's hours don't apply). Set by featureStates. */
-  closedTonight?: boolean;
-  /** When closedTonight: the next night the venue is open within this run. None if the run ends first. */
-  nextNight?: { date: string; hoursJa?: string };
-  /** 点灯まで あと n 日: only when soon and announced. */
-  countdownDays?: number;
   /** Days to the start (for sorting まもなく; not for display unless announced). */
   daysToStart?: number;
   /** This season's edition is cancelled: シーズン外, 「今シーズンは中止」. */
@@ -401,11 +395,14 @@ export interface IlluminationState {
   why: string;
 }
 
+/** One of an illumination edition's lighting hours rows. */
+export type HoursRow = NonNullable<PublicEdition['hours']>[number];
+
 interface DatedEdition {
   from: string;
   to: string;
   announced: boolean;
-  hours: { from: string; to: string; hours_ja: string }[];
+  hours: HoursRow[];
   season: string;
 }
 
@@ -452,22 +449,9 @@ export function datedEditions(il: PublicIllumination, today: string): DatedEditi
 }
 
 /**
- * The hours row for one night. Rows may nest (a one-night exception inside the whole run); where
- * they do, the shorter row applies. Partial overlaps fail the build, so the shortest match is unique.
- */
-export function hoursOn<H extends { from: string; to: string }>(
-  hours: H[],
-  date: string,
-): H | undefined {
-  return hours
-    .filter((h) => h.from <= date && date <= h.to)
-    .sort((a, b) => daysBetween(a.from, a.to) - daysBetween(b.from, b.to))[0];
-}
-
-/**
  * Precedence: this season's edition cancelled -> out of season (「今シーズンは中止」) >
  * lit (today within an edition's dates) > soon (within LEAD days of the start) > out of season.
- * Placeholder dates (not announced) give the same states with a thin ring and no countdown.
+ * Placeholder dates (not announced) give the same states, as estimates.
  */
 export function illuminationState(il: PublicIllumination, today: string): IlluminationState {
   const base = { type: 'illumination' as const, id: il.id, featured: false as const };
@@ -485,14 +469,13 @@ export function illuminationState(il: PublicIllumination, today: string): Illumi
   const eds = datedEditions(il, today);
   const lit = eds.find((e) => e.from <= today && today <= e.to);
   if (lit) {
-    const hours = hoursOn(lit.hours, today);
     return {
       ...base,
       state: 'lit',
       confirmed: lit.announced,
       from: lit.from,
       to: lit.to,
-      hoursJa: hours?.hours_ja,
+      hours: lit.hours,
       peakSoon: false,
       why: `lit ${lit.from} to ${lit.to}${lit.announced ? '' : ' (last season’s dates)'}`,
     };
@@ -507,8 +490,8 @@ export function illuminationState(il: PublicIllumination, today: string): Illumi
         confirmed: upcoming.announced,
         from: upcoming.from,
         to: upcoming.to,
+        hours: upcoming.hours,
         daysToStart: n,
-        countdownDays: upcoming.announced ? n : undefined,
         peakSoon: upcoming.announced && n <= PEAK_SOON_DAYS,
         why: `starts ${upcoming.from} in ${n} days${upcoming.announced ? '' : ' (last season’s dates)'}`,
       };
@@ -525,25 +508,6 @@ export function illuminationState(il: PublicIllumination, today: string): Illumi
     };
   }
   return { ...base, state: 'off', confirmed: false, peakSoon: false, why: 'no upcoming dates' };
-}
-
-/**
- * On a closed day during a lit run: the first later night in the same run when the venue is
- * open, with that night's hours. Undefined when the run ends before the venue reopens.
- */
-export function nextOpenNight(
-  il: PublicIllumination,
-  place: Pick<PublicPlace, 'closures' | 'one_off_closures'>,
-  today: string,
-): { date: string; hoursJa?: string } | undefined {
-  const run = datedEditions(il, today).find((e) => e.from <= today && today <= e.to);
-  if (!run) return undefined;
-  for (let d = addDays(today, 1); d <= run.to; d = addDays(d, 1)) {
-    if (closedToday(place, d)) continue;
-    const hours = hoursOn(run.hours, d);
-    return { date: d, hoursJa: hours?.hours_ja };
-  }
-  return undefined;
 }
 
 // ---------- closures
@@ -625,11 +589,7 @@ export function compareFeatures(a: FeatureState, b: FeatureState): number {
 export function featureStates(place: PublicPlace, today: string): FeatureState[] {
   return [
     ...place.plantings.map((p) => plantingState(p, today)),
-    ...place.illuminations.map((il): IlluminationState => {
-      const s = illuminationState(il, today);
-      if (s.state !== 'lit' || !closedToday(place, today)) return s;
-      return { ...s, closedTonight: true, nextNight: nextOpenNight(il, place, today) };
-    }),
+    ...place.illuminations.map((il) => illuminationState(il, today)),
   ];
 }
 
@@ -672,6 +632,37 @@ export interface FestivalEvent {
   to?: string;
   /** The cancelled edition's year, for 「2027年は中止」. */
   year?: number;
+  /** Official link: the shown edition's `official_url` if it has one, else the festival's. */
+  url?: string;
+  /** Fees, parking and evening events, pair by pair: the shown edition's if it has either
+   *  language, else the festival's (so an old English text never sits beside a new Japanese one). */
+  fee_ja?: string;
+  fee_en?: string;
+  parking_ja?: string;
+  parking_en?: string;
+  night_events_ja?: string;
+  night_events_en?: string;
+}
+
+type EventDetails = Omit<FestivalEvent, 'festival' | 'status' | 'from' | 'to' | 'year'>;
+
+const DETAIL_PAIRS = [
+  ['fee_ja', 'fee_en'],
+  ['parking_ja', 'parking_en'],
+  ['night_events_ja', 'night_events_en'],
+] as const;
+
+/** What the shown edition says, else what the festival says (CLAUDE.md, "イベント / Events section"). */
+function eventDetails(f: PublicFestival, e: PublicFestivalEdition): EventDetails {
+  const out: EventDetails = {
+    url: e.official_url ?? f.official_url,
+  };
+  for (const [ja, en] of DETAIL_PAIRS) {
+    const from = e[ja] || e[en] ? e : f;
+    out[ja] = from[ja];
+    out[en] = from[en];
+  }
+  return out;
 }
 
 /**
@@ -694,7 +685,7 @@ export function festivalEvents(
     if (!f.place_ids.includes(placeId)) continue;
     const on = f.editions.find((e) => runsOn(e, today));
     if (on) {
-      out.push({ festival: f, status: 'on', from: on.from, to: on.to });
+      out.push({ festival: f, status: 'on', from: on.from, to: on.to, ...eventDetails(f, on) });
       continue;
     }
     const plantings = features.filter(
@@ -706,14 +697,26 @@ export function festivalEvents(
       .filter((e) => !e.cancelled && e.dates_announced && e.from && e.from > today)
       .sort((a, b) => a.from!.localeCompare(b.from!))[0];
     if (upcoming) {
-      out.push({ festival: f, status: 'upcoming', from: upcoming.from, to: upcoming.to });
+      out.push({
+        festival: f,
+        status: 'upcoming',
+        from: upcoming.from,
+        to: upcoming.to,
+        ...eventDetails(f, upcoming),
+      });
       continue;
     }
     const years = new Set(
       plantings.filter((s) => s.level <= PEAK && s.window).map((s) => +s.window!.start.slice(0, 4)),
     );
     const cancelled = f.editions.find((e) => e.cancelled && years.has(editionYear(e.id)!));
-    if (cancelled) out.push({ festival: f, status: 'cancelled', year: editionYear(cancelled.id) });
+    if (cancelled)
+      out.push({
+        festival: f,
+        status: 'cancelled',
+        year: editionYear(cancelled.id),
+        ...eventDetails(f, cancelled),
+      });
   }
   const order = { on: 0, upcoming: 1, cancelled: 2 };
   return out.sort(

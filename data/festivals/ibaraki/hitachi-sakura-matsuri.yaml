@@ -3,10 +3,9 @@ id: hitachi-sakura-matsuri
 name_ja: "日立さくらまつり"
 place_ids: [heiwa-dori]
 planting_ids: [heiwa-dori-sakura]
-fee_ja: "無料"
-parking_ja: "専用なし。メイン日（2026年4/4・5）のみ臨時無料約670台"
+parking_ja: "専用なし。メイン日のみ臨時無料約670台"
 night_events_ja: "平和通りライトアップ 18〜23時（予定）"
-official_urls: ["https://www.kankou-hitachi.jp/sakura/"]
+official_url: "https://www.kankou-hitachi.jp/sakura/"
 vetted_against: ["https://rurubu.jp/andmore/spot/20001392", "https://rurubu.jp/andmore/spot/80005947/sakura"]
 editor_notes: "平和通り・かみね公園・十王パノラマ公園\n2027 dates from the kankou-hitachi.jp/sakura/ banner image (R, 2026-12-01): 2027.4.1(木)〜4.11(日), メインイベント 4.3(土)・4.4(日). The page's text version of the banner wrongly says 4月3日から4月11日."
 editions:
@@ -14,6 +13,7 @@ editions:
     from: "2026-04-01"
     to: "2026-04-12"
     dates_announced: true
+    parking_ja: "専用なし。メイン日（4/4・5）のみ臨時無料約670台"
   - id: hitachi-sakura-matsuri-2027
     from: "2027-04-01"
     to: "2027-04-11"
