@@ -47,6 +47,34 @@ function Links({ urls }: { urls?: string[] }) {
   );
 }
 
+/** A feature's links on one row: 最新情報 (its source), then 紹介ページ (its official_urls). */
+function FeatureLinks({
+  sourceUrl,
+  officialUrls = [],
+  lang,
+}: {
+  sourceUrl?: string;
+  officialUrls?: string[];
+  lang: Lang;
+}) {
+  const links = [
+    ...(sourceUrl ? [{ url: sourceUrl, label: t('latestInfo', lang) }] : []),
+    ...officialUrls
+      .filter((u) => u !== sourceUrl)
+      .map((u) => ({ url: u, label: t('aboutPage', lang) })),
+  ];
+  if (!links.length) return null;
+  return (
+    <span className="page-links">
+      {links.map((l) => (
+        <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
+          {l.label} ↗
+        </a>
+      ))}
+    </span>
+  );
+}
+
 const EVENT_TAG = {
   on: 'eventOn',
   upcoming: 'eventUpcoming',
@@ -72,12 +100,19 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
     s.type === 'planting' && s.window && s.basis !== 'usual-window' && s.basis !== 'off-season'
       ? usualWindowText(s.window, lang)
       : '';
-  const source =
-    s.type === 'planting' && s.report?.source_id
-      ? sources.find((x) => x.id === s.report!.source_id)
-      : undefined;
   const edition =
     s.type === 'illumination' ? il?.editions.find((e) => e.from && e.from === s.from) : undefined;
+  // 最新情報 goes with the status line it backs: a planting's report or forecast row, or an
+  // illumination's announced or cancelled edition (never last season's borrowed dates, which
+  // match no edition here).
+  const source =
+    s.type === 'planting'
+      ? s.report?.source_id
+        ? sources.find((x) => x.id === s.report!.source_id)
+        : undefined
+      : s.cancelled || edition?.dates_announced
+        ? sources.find((x) => x.illumination_ids?.includes(s.id))
+        : undefined;
   const fee = pick(lang, edition?.fee_ja, edition?.fee_en);
   return (
     <li className="page-feature">
@@ -94,20 +129,17 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
         </span>
         <StatusLine status={status} />
         {usual && <span className="list-status">{usual}</span>}
-        {source && (
-          <span className="list-status">
-            {t('source', lang)}:{' '}
-            <a href={source.url} target="_blank" rel="noreferrer">
-              {source.name_ja} ↗
-            </a>
-          </span>
-        )}
         {fee && (
           <span className="list-status">
             {t('fees', lang)}: {fee}
           </span>
         )}
-        <Links urls={planting?.official_urls ?? il?.official_urls} />
+        {/* An official URL that is also the source is shown once, as 最新情報. */}
+        <FeatureLinks
+          sourceUrl={source?.url}
+          officialUrls={planting?.official_urls ?? il?.official_urls}
+          lang={lang}
+        />
       </span>
     </li>
   );

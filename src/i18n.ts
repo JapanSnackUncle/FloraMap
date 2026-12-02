@@ -68,7 +68,10 @@ export const strings = {
   photoNext: { ja: '次の写真', en: 'Next photo' },
   /** Debug builds only: where a place's photo strip will go. */
   photoPlaceholder: { ja: '場所の写真（仮）', en: 'Place photo (placeholder)' },
-  source: { ja: '情報源', en: 'Source' },
+  /** A feature's link to the page its shown status came from (its source). */
+  latestInfo: { ja: '最新情報', en: 'Updates' },
+  /** A feature's official_urls: general pages about that planting or illumination. */
+  aboutPage: { ja: '紹介ページ', en: 'About' },
   visitorInfo: { ja: '施設情報', en: 'Visitor info' },
   hours: { ja: '営業時間', en: 'Hours' },
   closedDays: { ja: '休業日', en: 'Closed' },
