@@ -26,7 +26,7 @@ npm run build-data   # validate and write public/data/places.json
 
 **Pull requests are checked automatically** (`.github/workflows/check.yml`): `check-data`, the tests, the TypeScript types and lint, each its own step. A red cross on the PR page says which one failed; it doesn't block merging, it means don't merge yet. Pushes made by GitHub Actions (the watcher's) don't trigger it, so the watcher runs `check-data` itself.
 
-`npm run dev` and `npm run build` run the data step first, and `npm run dev` re-runs it whenever a file in `data/` or `photos/` changes. Any data problem stops the build, so bad data never reaches the site. The schema is `src/lib/schema.ts`; fields like `editor_notes` and `vetted_against` are private and never written to the JSON.
+`npm run dev` and `npm run build` run the data step first, and `npm run dev` re-runs it whenever a file in `data/` or `photos/` changes. Any data problem stops the build, so bad data never reaches the site. The schema is `src/lib/schema.ts`; fields like `editor_notes` are private and never written to the JSON.
 
 ## Watcher (Phase 2, in progress)
 

@@ -15,7 +15,6 @@ hours_ja: "9:00〜17:00（11月〜2月は〜16:00）（駐車場は8:00〜）"
 closed_ja: "有料エリア等は月曜休（祝日の場合は翌平日）、12/28〜1/2休"
 parking_ja: "125台"
 official_urls: ["https://hitachifudoki.jp/facility-information/", "https://www.city.ishioka.lg.jp/shiseijoho/shisetsuannai/sports_koen/page001595.html"]
-vetted_against: ["https://weathernews.jp/sakura/spot/40015/"]
 editor_notes: "hours and closed days from the park's 施設案内 (checked 2026-11-25). Its table is headed 開園時間・休園日(一部の有料エリアほか), so closures apply to paid areas only; no closures block, and the sakura areas are treated as open."
 photos:
   - file: "KwDH4xyhkLmLaep.jpg"
@@ -34,6 +33,3 @@ plantings:
     windows:
       - start: "04-1"
         end: "04-3"
-    provisional: true
-    window_raw: "4月上旬〜下旬"
-    vetted_against: ["https://sp.jorudan.co.jp/hanami/rank_ibaraki.html"]

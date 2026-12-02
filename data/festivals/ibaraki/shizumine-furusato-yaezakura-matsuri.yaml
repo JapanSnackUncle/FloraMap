@@ -6,7 +6,6 @@ planting_ids: [shizumine-furusato-sakura]
 fee_ja: "無料"
 parking_ja: "普通車500円（通常は無料）"
 official_url: "https://www.city.naka.lg.jp/event-kankou/event-info/page006243.html"
-vetted_against: ["https://rurubu.jp/andmore/spot/80006312/sakura"]
 editions:
   - id: shizumine-furusato-yaezakura-matsuri-2026
     from: "2026-04-09"

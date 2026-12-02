@@ -14,7 +14,6 @@ geocode_precision: manual
 point_note: "parking lot"
 parking_ja: "あり"
 official_urls: ["https://www.town.ibaraki-kawachi.lg.jp/page/page000342.html"]
-vetted_against: ["https://weathernews.jp/illumi/spot/1702010/"]
 illuminations:
   - id: kawachi-fureai-illumination
     kind: illumination

@@ -15,7 +15,6 @@ hours_ja: "日の出〜日没"
 fee_ja: "入園無料"
 parking_ja: "800台、無料（桃まつり期間は有料）"
 official_urls: ["https://www.ktr.mlit.go.jp/ktr_content/content/000759513.pdf"]
-vetted_against: ["https://summer.walkerplus.com/odekake/detail/ar0308s62964/map.html"]
 photos:
   - file: "32304662_m.jpg"
     credit: "写真AC"
@@ -36,9 +35,6 @@ plantings:
     windows:
       - start: "03-2"
         end: "03-3"
-    provisional: true
-    window_raw: "3月下旬〜4月上旬"
-    vetted_against: ["https://tabi-mag.jp/ib0225/", "https://www.kogakanko.jp/momo"]
     editor_notes: "window 03-3〜04-1 → 03-2〜03-3 (R, 2026-12-01): 古河市観光協会 gives 矢口 (most of the park's trees, 「桃まつりの主役」) 3月中旬〜3月下旬; the old 3月下旬〜4月上旬 (tabi-mag) fits 源平, a minor variety. Festival 2027: 3/13〜3/28."
   - id: koga-kubo-park-lotus
     kind: bloom
@@ -47,7 +43,5 @@ plantings:
     windows:
       - start: "06-3"
         end: "07-2"
-    provisional: true
-    window_raw: "夏"
     official_url: "https://www.city.ibaraki-koga.lg.jp/soshiki/toshi/7/1650.html"
     editor_notes: "古河市: 大賀ハス 見頃 6月下旬〜7月中旬（開花 6月下旬〜8月上旬）"

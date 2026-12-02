@@ -18,7 +18,6 @@ parking_ja: "約1,000台、有料・無料あり（梅まつり期間は有料�
 accessible_parking: true
 pets: not_allowed
 official_urls: ["https://ibaraki-kairakuen.jp/guide/"]
-vetted_against: ["https://rurubu.jp/andmore/spot/80005902"]
 editor_notes: "hours and normal fees match official guide (checked 2026-11-25). 梅まつり期間以外は県民無料・開門〜9時は全員無料\npets from official guide 禁止事項; accessible_parking from access page (障害者専用: 表門前5台, 好文亭表門11台, 桜山・桜川にも) (checked 2026-11-29)."
 photos:
   - file: "Al1zI4uPoUr22jM.jpg"
@@ -40,18 +39,12 @@ plantings:
     windows:
       - start: "04-3"
         end: "05-2"
-    provisional: true
-    window_raw: "4月下旬〜5月中旬"
-    vetted_against: ["https://jp.trip.com/blog/azalea-attractions/"]
   - id: kairakuen-hagi
     kind: bloom
     species: hagi
     windows:
       - start: "09-1"
         end: "09-3"
-    provisional: true
-    window_raw: "9月"
-    vetted_against: ["https://kids.rurubu.jp/article/121048/"]
     editor_notes: "window 09-1–09-3 is a whole-month placeholder"
   - id: kairakuen-momiji
     kind: foliage
@@ -59,9 +52,6 @@ plantings:
     windows:
       - start: "11-2"
         end: "11-3"
-    provisional: true
-    window_raw: "(blank)"
-    vetted_against: ["https://koyo.walkerplus.com/ranking/yokatta/ar0308/"]
     editor_notes: "もみじ谷"
   - id: kairakuen-sakura
     kind: bloom
@@ -69,15 +59,10 @@ plantings:
     windows:
       - start: "03-3"
         end: "04-1"
-    provisional: true
-    window_raw: "3月下旬〜4月上旬"
-    vetted_against: ["https://kids.rurubu.jp/article/121048/"]
   - id: kairakuen-ume
     kind: bloom
     species: ume
     windows:
       - start: "02-3"
         end: "03-1"
-    provisional: true
-    window_raw: "2月下旬〜3月上旬"
     official_url: "https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260205.html"

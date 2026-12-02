@@ -27,7 +27,7 @@ If a request is in that list, say so in one line and suggest R open a different 
 - **Folders must match the file.** `data/places/<prefecture>/<municipality>/` uses romaji slugs; the Japanese name goes inside the file (`municipality: 水戸市`).
 - **Append-only files:** `data/statuses.csv` and `data/closures.csv`. Add new rows at the end; never edit a row just because the situation changed (add a new row instead). A wrong row (misread, typo) may be fixed or deleted when R asks; git keeps the history.
 - **statuses.csv columns** are defined in `GLOSSARY.md` ("statuses.csv columns"). Every official, admin or user row needs a `date_basis` (`as_of`, `published` or `fetched`); forecast and usual rows leave it empty.
-- **Private fields** (`editor_notes`, `vetted_against`, `window_raw`) stay in the files for R. Never copy them into any other field.
+- **Private fields** (`editor_notes`) stay in the files for R. Never copy them into any other field.
 - **Every other field is published** in `places.json`, even ones the app doesn't show yet. Public text such as `note_ja` is for visitors only: source IDs, "vetted" dates and notes to R go in `editor_notes`.
 - **X and Instagram rows:** store the post ID, post time and derived level only. `raw_text` stays empty.
 - **Photos** need a `license`, and a `credit` unless the license is `"own"` (R's own photos: leave `credit` out entirely; the build fails if it's there). Never add a photo without them. Files taken at a place (for the place, its plantings or its illuminations) go in `photos/places/<prefecture>/<municipality>/<place-id>/`; species close-ups go in `photos/species/`. `file` is the bare filename. R usually manages place photos with the photo tool (`npm run photo-tool`); edit `photos:` by hand only when asked.
@@ -35,7 +35,6 @@ If a request is in that list, say so in one line and suggest R open a different 
 - **English fields** (`hours_en`, `closed_en`, `fee_en`, `parking_en`, `night_events_en`, `note_en`) hold translations. Enter English text R gives you or if prompted, translate yourself and get permission before writing.
 - **Empty optional fields** are fine: leave them out rather than writing "unknown".
 - **Sources:** do not invent source URLs. Skip a source that has no URL and list it in the import report.
-- **Converted bloom windows** get `provisional: true` until checked against past data.
 - **Do not edit** `reference/staging/draft-list-clean.xlsx` or `reference/staging/prototype.html`. They are archives.
 
 ## Checks: run after every edit

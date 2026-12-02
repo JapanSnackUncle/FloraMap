@@ -1,0 +1,238 @@
+# SAMPLE: data/places/<prefecture>/<municipality>/<place-id>.yaml
+# e.g. data/places/ibaraki/mito/sample-park.yaml
+# One file per place; it nests everything that belongs only to that place: plantings,
+# illuminations and closures. (Schema: `placeFile` in src/lib/schema.ts.)
+#
+# Legend:  [required] must be present      [optional] may be left out (never write "unknown")
+#          [private]  kept for R / the build; never written to public places.json
+#          [public]   published in places.json, even if the app doesn't show it yet
+#          so public text (*_ja / *_en, note_*) is written for VISITORS only; notes to R go in
+#          editor_notes.
+# Objects are strict: an unknown or misspelt field fails `npm run check-data`.
+# Dates are ISO (2027-02-22), Japan time. Ranges in public *_ja text use 〜 (U+301C), never
+# – — ~ or ～ (the build fails on those). English text uses an en dash.
+# English fields (*_en) hold R's translations: never machine-translate them.
+
+# [required] Must be 1. [private]
+schema_version: 1
+
+# [required] Permanent, readable slug. Unique across ALL prefectures. Public: every shared link
+# carries ?place=<id>. Never rename it once live. Naming: the Japanese name in Hepburn without
+# macrons, generic words (公園, 園, …) dropped where it stays recognisable and unique.
+id: sample-park
+
+# [required] true/false. false = the place is left out of the site and the watcher as if it
+# didn't exist (its status rows, closures, and festival/source references are pruned at build);
+# the file is still schema-checked and its ID stays reserved. New places start as false. [private]
+enabled: true
+
+# [required] Japanese name. [public]
+name_ja: "サンプル公園"
+# [optional] English name. [public]
+name_en: "Sample Park"
+# [optional] Kana reading. Not shown; kept public for search. [public]
+name_kana: "さんぷるこうえん"
+
+# [required] Prefecture folder slug (no 県). Must match the folder under data/places/. [public]
+prefecture: ibaraki
+# [required] Municipality in Japanese. Goes with the folder name below. [public]
+municipality: "水戸市"
+# [required] Municipality folder slug (no 市/町/村, one word). Must match the municipality
+# folder; the build fails if folder and file disagree. [private]
+municipality_slug: mito
+# [optional] Street address without the prefecture/municipality. [public]
+address_ja: "常磐町1-1-1"
+# [optional for now] The place on Google Maps: the share link from the Maps app
+# (maps.app.goo.gl/…) opens its own listing, not a search. Only maps.app.goo.gl or
+# google.com / google.co.jp /maps links pass the build. Shown as 地図 / "Map ↗" after the
+# address, for directions. Never fetched. [public]
+maps_url: "https://maps.app.goo.gl/SampleParkLink"
+
+# [required] Latitude and longitude: ONE point per place (main entrance or viewing area).
+# lat must be 20–46, lng 122–154. [public]
+lat: 36.3700
+lng: 140.4500
+# [required] How the point was set: `lot` or `block` (GSI geocoder), `manual` (placed by hand
+# by R), `approximate` (neighbourhood only, still to place). [private]
+geocode_precision: manual
+# [optional] Where exactly the point sits ("entrance", "parking lot"). [private]
+point_note: "main gate"
+
+# Practical info: Japanese, plus R's English translation where there is one. English mode
+# falls back to the Japanese text while *_en is empty. All [optional], [public].
+hours_ja: "9:00〜17:00（11月〜2月は16:30まで）"
+hours_en: "9:00–17:00 (until 16:30 from November to February)"
+# [optional] Detail link: the venue's hours page, shown as 詳細 on the 営業時間 row. [public]
+hours_url: "https://example.jp/sample-park/guide/hours/"
+closed_ja: "月曜（祝日の場合は翌日）、12月29日〜31日"
+closed_en: "Mondays (next day if a holiday), Dec 29–31"
+fee_ja: "大人300円、小中学生150円"
+fee_en: "Adults ¥300, children ¥150"
+# [optional] Detail links (hours_url, fee_url, parking_url, pets_url; closures' source_url too): ONE page
+# with the full terms, shown as 詳細 / "Details ↗" at the end of the row. Keep the text short
+# (about 2 lines) and let the page hold the rest. Never fetched by the watcher. [public]
+fee_url: "https://example.jp/sample-park/fees/"
+parking_ja: "約200台、無料"
+parking_en: "About 200 spaces, free"
+# parking_url: "https://example.jp/sample-park/access/#parking"
+
+# [optional] true / false. Shown as 障害者用駐車場：あり / なし. Leave out if unknown. [public]
+accessible_parking: true
+# [optional] `allowed` or `not_allowed`. The app appends 「（補助犬は可）」 to every
+# not_allowed itself (assistance dogs can't be refused). Leave out if unknown. [public]
+pets: allowed
+# [optional] Conditions on `pets`, shown in brackets after the value: リード着用,
+# まつり期間中は不可. Festival-only rules go here too. [public]
+pets_note_ja: "リード着用"
+pets_note_en: "on a leash"
+# [optional] The venue's full pet rules (needs `pets`). Keep in the note only what a visitor must
+# sort out before leaving home (e.g. vaccination). [public]
+pets_url: "https://example.jp/sample-park/faq/pets/"
+
+# [optional] Visitor-facing links, a LIST here (unlike plantings, illuminations and festivals,
+# which take a single `official_url`). Shown by site name under 公式サイト. Never fetched by the
+# watcher: it only reads data/sources.yaml. [public]
+official_urls: ["https://example.jp/sample-park/"]
+# [optional] Profile URLs of accounts run by the PLACE ITSELF (not a general tourism account
+# covering many places). The platform is read from the domain: x.com / twitter.com, instagram.com,
+# facebook.com, youtube.com, line.me / lin.ee, tiktok.com; any other domain fails the build.
+# Shown as text links named after the platform ("Instagram ↗") in practical info. Visitor links
+# only, never fetched. [public]
+social_urls: ["https://www.instagram.com/sample_park/", "https://x.com/sample_park"]
+
+# [optional] Notes to R: what was checked and when, quirks, open questions. Never copy into
+# another field. [private]
+editor_notes: "hours and fees match the official guide (checked 2026-12-02)"
+
+# [optional] On-location photos of THIS place, shown in this order as a swipeable 2:1 strip.
+# Files live in photos/places/<prefecture>/<municipality_slug>/<place-id>/ (here:
+# photos/places/ibaraki/mito/sample-park/). Never use species close-ups here. Normally managed
+# with the photo tool (`npm run photo-tool`); hand-edit only when asked.
+photos:
+  - file: "sample-gate.jpg"          # [required] bare filename, no folder
+    credit: "サンプル観光協会"          # [required unless license is "own"]; shown under the photo
+    license: "permission"            # [required] R's record of the terms; NOT published
+    focus_y: 48                      # [optional] 0–100: how far down the photo the subject is;
+                                     # the 2:1 crop centres on it. Default 50.
+  - file: "sample-garden.jpg"
+    license: "own"                   # R's own photo: `credit` must be LEFT OUT (build fails if present)
+
+# [optional] The venue's regular closed days. One-off closures (storm, snow, event) go in the
+# append-only data/closures.csv instead, and beat everything here.
+# Precedence: closures.csv > dates_open / periods_open > dates_closed / fixed_dates > weekly.
+# No rule engine: "first Tuesday" or 祝日 shifts are written out as explicit dates.
+# Unknown / 不定休 → leave this out (the app says 公式サイトで確認).
+closures:
+  source_url: "https://example.jp/sample-park/calendar/"   # [optional] where the days came from; shown as 詳細 on the 休業日 row
+  valid_until: "2027-03-31"                                # [optional] the schedule is only good to here
+  weekly: [mon]                                            # [optional] weekly day off: mon tue wed thu fri sat sun
+  fixed_dates: ["12-29", "12-30", "12-31"]                 # [optional] every year, MM-DD
+  dates_closed: ["2027-01-12"]                             # [optional] explicit closed dates
+  dates_open: ["2027-02-22"]                               # [optional] explicit dates OPEN despite the rules above (a holiday Monday)
+  periods_open:                                            # [optional] date ranges open despite the rules above
+    - from: "2027-02-11"
+      to: "2027-03-22"
+
+# [optional] Bloom/foliage displays at this place. A planting goes in only if a visitor could
+# reasonably make a trip for it (a festival or event for it, status reports for it, or listed as
+# a highlight of that season).
+plantings:
+  # [required] <place-id>-<species-id>. Where a place has 2+ plantings of one species, one with a
+  # species_variety uses the variety in romaji instead (itako-ayame-hanashobu). Must start with
+  # the place ID. Permanent.
+  - id: sample-park-ume
+    # [required] `bloom` or `foliage`. (Illuminations are NOT plantings: see below.)
+    kind: bloom
+    # [required] A species ID that exists in data/species.yaml (ume, sakura, momiji, …).
+    species: ume
+    # [optional] Free-text variety. A variety whose window doesn't overlap its species' is a
+    # different outing and should become a species of its own (e.g. sakura-kawazu).
+    species_variety: "白加賀"
+    # [optional] true marks the place's flagship flora; only breaks ties within a pin rank.
+    featured: true
+    # [optional] Usual 見頃 (例年の見頃) as a LIST of month + third: 1 = 上旬, 2 = 中旬,
+    # 3 = 下旬. A list so roses can have spring and autumn; use a second row for that.
+    windows:
+      - start: "02-3"                  # late February
+        end: "03-1"                    # early March
+    # [optional] ONE page about this planting (a single URL; a list fails the build). Shown as
+    # 紹介ページ / "About". Where there are two candidates, keep the organiser's or venue's own
+    # page, else the most complete one. [public]
+    official_url: "https://example.jp/sample-park/ume/"
+    # [optional] How many trees a source's bloom COUNTS are out of (e.g. "55本" of ~500), for
+    # counts with no total on the page. The watcher turns counts into a share with it. [private]
+    tree_total: 500
+    # [optional] Pin image override when the species close-up doesn't fit this variety.
+    # Pin order: this → species' pin_photo → drawn placeholder. File lives in photos/species/
+    # (free-named here, unlike a species' own pin photo).
+    pin_photo:
+      file: "ume-shirokaga.jpg"        # [required]
+      credit: "サンプル写真家"            # [required unless license is "own"]
+      license: "cc-by-4.0"             # [required]
+      crop:                            # [optional] square for the pin; without it, the largest centred square
+        x: 50                          # centre, % of photo width
+        y: 40                          # centre, % of photo height
+        size: 60                       # side, % of the photo's shorter side (must not run off the photo)
+    # [optional] Place-specific photos for the place page (fall back to the species close-up).
+    # Same fields as the place `photos` above, minus focus_y; files go in the place's photo folder.
+    photos:
+      - file: "ume-grove.jpg"
+        credit: "サンプル観光協会"
+        license: "permission"
+    # [optional] Notes to R. [private]
+    editor_notes: "window from the official page (checked 2026-12-02)"
+
+# [optional] Light shows at this place. Only if the run outlasts the plants it lights (or lights
+# no planting), and only at a park, garden or natural site. A light-up that ends with its plants
+# is NOT an illumination: make it a festival (night_events_ja). Judged by the whole event,
+# never split into parts.
+illuminations:
+  # [required] Must be <place-id>-…-illumination (usually <place-id>-illumination).
+  - id: sample-park-illumination
+    # [required] Always the literal `illumination`.
+    kind: illumination
+    # [required] Name shown for the illumination. [public]
+    name_ja: "サンプル公園イルミネーション"
+    # [optional] English name. [public]
+    name_en: "Sample Park Illumination"
+    # [optional] ONE general page about the illumination (a single URL; a list fails the build).
+    # Shown as 紹介ページ / "About". [public]
+    official_url: "https://example.jp/sample-park/illumination/"
+    # [optional] On-location shots for the place page (NOT its pin: all illuminations share the
+    # `illumination` entry's pin_photo in species.yaml). Same fields as the place `photos`.
+    photos:
+      - file: "illumination-night.jpg"
+        credit: "サンプル観光協会"
+        license: "permission"
+    # [required, at least 1] One edition per season. An edition has no ID, only `season`.
+    editions:
+      - season: "2026-27"              # [required] "YYYY-YY"
+        from: "2026-11-07"             # [optional] first night
+        to: "2027-01-31"               # [optional] last night
+        dates_announced: true          # [required] true = dates from this season's official announcement;
+                                       # false = last season's dates used as a placeholder (or none)
+        # cancelled: true              # [optional] only ever `true`. Edition never runs; any dates are
+                                       # ignored; shown as 「今シーズンは中止」. A postponement is just new dates.
+        # [optional] Nightly hours by date range. Rows may NEST (the whole run plus a shorter row
+        # for a special night inside it: the shorter row applies). Rows that partly overlap or
+        # repeat the same dates fail the build. Closed days are NOT stored here (see `closures`).
+        hours:
+          - from: "2026-11-07"         # [required]
+            to: "2027-01-31"           # [required]
+            hours_ja: "17:00〜21:00"   # [required]
+            hours_en: "17:00–21:00"    # [optional] R's translation (日没 → Sunset); else the Japanese as is
+            note_ja: "雨天時は中止の場合あり"   # [optional] public note
+            note_en: "May be cancelled in rain" # [optional]
+          - from: "2026-12-31"
+            to: "2026-12-31"
+            hours_ja: "17:00〜24:00"
+            note_ja: "大晦日は延長"
+        fee_ja: "入園料のみ"             # [optional] fee for this edition
+        fee_en: "Admission only"       # [optional]
+        # fee_url: "https://example.jp/sample-park/illumination/fees/"   # [optional] detail link
+        # [optional] ONE page for this season only (a single URL). The place page shows it instead
+        # of the illumination's `official_url` while this edition is the one shown. [public]
+        official_url: "https://example.jp/sample-park/illumination/2026/"
+        editor_notes: "dates from the official announcement (2026-09-27)"   # [optional] [private]
+      - season: "2027-28"              # an unannounced follow-on edition (no dates yet)
+        dates_announced: false

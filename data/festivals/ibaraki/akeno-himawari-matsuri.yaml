@@ -6,7 +6,6 @@ planting_ids: [akeno-himawari-sunflower]
 parking_ja: "450台1000円、150台無料"
 official_url: "https://www.chikuseikanko.jp/sightseeing/events-festivals/himawari/"
 social_urls: ["https://www.instagram.com/akeno.himawari.festival/"]
-vetted_against: ["https://park.tachikawaonline.jp/event/150_akeno_himawari.htm", "https://kaika-live.com/akeno-himawari/"]
 editions:
   - id: akeno-himawari-matsuri-2026
     from: "2026-08-26"

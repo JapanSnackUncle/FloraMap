@@ -85,11 +85,15 @@ export function periodText(from: string, to: string, lang: Lang): string {
   return lang === 'ja' ? `${md(from)}〜${md(to)}` : `${md(from)} – ${md(to)}`;
 }
 
+/** One hours row's hours: R's English when there is one, else the Japanese as is. */
+const rowHours = (h: HoursRow, lang: Lang) => (lang === 'en' && h.hours_en) || h.hours_ja;
+
 /** One hours row's hours, with its note in brackets (English falls back to the Japanese note). */
 function hoursWithNote(h: HoursRow, lang: Lang): string {
+  const hours = rowHours(h, lang);
   const note = (lang === 'en' && h.note_en) || h.note_ja;
-  if (!note) return h.hours_ja;
-  return lang === 'ja' ? `${h.hours_ja}（${note}）` : `${h.hours_ja} (${note})`;
+  if (!note) return hours;
+  return lang === 'ja' ? `${hours}（${note}）` : `${hours} (${note})`;
 }
 
 /**
@@ -108,11 +112,11 @@ export function hoursText(rows: HoursRow[] | undefined, from: string, to: string
 }
 
 /** The list's short form: the longest row's hours alone (the place page lists them all). */
-function mainHours(rows: HoursRow[] | undefined): string {
-  return (
-    [...(rows ?? [])].sort((a, b) => daysBetween(b.from, b.to) - daysBetween(a.from, a.to))[0]
-      ?.hours_ja ?? ''
-  );
+function mainHours(rows: HoursRow[] | undefined, lang: Lang): string {
+  const row = [...(rows ?? [])].sort(
+    (a, b) => daysBetween(b.from, b.to) - daysBetween(a.from, a.to),
+  )[0];
+  return row ? rowHours(row, lang) : '';
 }
 
 /** The status line for one feature on `today` (CLAUDE.md, Status lines). Empty = nothing to show. */
@@ -125,7 +129,7 @@ export function rowText(s: FeatureState, today: string, lang: Lang): RowText {
     // states"). A closed night needs nothing here: the place's 本日休園 says it.
     if (s.state === 'lit' || s.state === 'soon') {
       if (!s.confirmed || !s.from || !s.to) return line(UNANNOUNCED[lang]);
-      return line(periodText(s.from, s.to, lang), mainHours(s.hours));
+      return line(periodText(s.from, s.to, lang), mainHours(s.hours, lang));
     }
     if (s.cancelled) return line(ja ? '今シーズンは中止' : 'Cancelled this season');
     return line('');

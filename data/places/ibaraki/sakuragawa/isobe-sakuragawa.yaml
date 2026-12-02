@@ -15,7 +15,6 @@ hours_ja: "制限なし"
 fee_ja: "無料"
 parking_ja: "40台、無料"
 official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/look/page003402.html"]
-vetted_against: ["https://weathernews.jp/sakura/spot/4003/"]
 photos:
   - file: "XHFQppNu2xKHWKG.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -33,6 +32,3 @@ plantings:
     windows:
       - start: "04-1"
         end: "04-2"
-    provisional: true
-    window_raw: "4月上旬〜中旬"
-    vetted_against: ["https://rurubu.jp/andmore/article/5777?page=3"]

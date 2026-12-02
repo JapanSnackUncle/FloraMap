@@ -154,4 +154,21 @@ describe('periodText and hoursText (CLAUDE.md, "Dates and lighting hours")', () 
     );
     expect(hoursText(undefined, '2026-11-28', '2027-02-14', 'ja')).toBe('');
   });
+
+  it('uses hours_en in English where R has written it, row by row', () => {
+    const rows = [
+      { from: '2026-11-28', to: '2027-02-14', hours_ja: '日没〜21:00', hours_en: 'Sunset – 21:00' },
+      { from: '2027-01-13', to: '2027-02-14', hours_ja: '17:00〜20:00' },
+    ];
+    expect(hoursText(rows, '2026-11-28', '2027-02-14', 'en')).toBe(
+      'Sunset – 21:00; 1/13 – 2/14 17:00〜20:00',
+    );
+    expect(hoursText(rows, '2026-11-28', '2027-02-14', 'ja')).toBe(
+      '日没〜21:00、1/13〜2/14 17:00〜20:00',
+    );
+    expect(
+      rowText(lights({ hours: rows, from: '2026-11-28', to: '2027-02-14' }), '2026-12-15', 'en')
+        .sub,
+    ).toBe('Sunset – 21:00');
+  });
 });

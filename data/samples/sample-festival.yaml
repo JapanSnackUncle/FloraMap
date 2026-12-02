@@ -1,0 +1,104 @@
+# SAMPLE: data/festivals/<prefecture>/<festival-id>.yaml
+# e.g. data/festivals/ibaraki/sample-park-ume-matsuri.yaml
+# One file per festival. Filed by prefecture only (no municipality folder), because a festival
+# can span municipalities. A festival lives OUTSIDE the place files and links by ID.
+# (Schema: `festivalFile` / `festivalEdition` in src/lib/schema.ts.)
+#
+# Legend:  [required] must be present      [optional] may be left out (never write "unknown")
+#          [private]  kept for R / the build; never written to public places.json
+#          [public]   published in places.json, so write it for visitors only
+# Objects are strict: an unknown or misspelt field fails `npm run check-data`.
+# Dates are ISO (2027-02-22), Japan time. Ranges in public *_ja text use 〜 (U+301C).
+# YEAR-SPECIFIC details (dates, prices, counts) go on the EDITION, not the festival. The festival
+# level holds only what is true every year, written without dates; the build fails on a year
+# (2026年, 2026:, 2026-04-14) in the festival-level fee/parking/night_events fields.
+# English fields (*_en) hold R's translations: never machine-translate them.
+
+# [required] Must be 1. [private]
+schema_version: 1
+
+# [required] Permanent slug: <where>-<flower>-<type>. where = the town or place the name gives,
+# else the place ID; flower as the name says it in Japanese (romaji); type = `matsuri` for any
+# festival or event, `lightup` for a light-up. e.g. mito-ume-matsuri, kairakuen-momiji-lightup.
+# Never rename once live (status rows and watcher state hold it).
+id: sample-park-ume-matsuri
+
+# [required] Japanese name. [public]
+name_ja: "サンプル公園梅まつり"
+# [optional] English name. [public]
+name_en: "Sample Park Plum Festival"
+
+# [required, at least 1] Places the festival is held at (place IDs). [public]
+place_ids: [sample-park]
+
+# [required, at least 1] The plantings the festival celebrates. Required because the place page's
+# 開催中 (festival on) tag and the map's blue festival dot go by these. A festival also runs
+# its plantings' season: a cancelled one shows 中止 from the start of those plantings' season
+# until they pass 見頃. [public]
+planting_ids: [sample-park-ume]
+
+# Festival-time practical info that holds EVERY year (no years, no dates). All [optional],
+# [public]. Each set (`_ja`, `_en` and, for fee and parking, `_url`: a detail link shown as 詳細)
+# is replaced as a whole by the shown edition's if the edition has any field of it. (The place's own fee/parking live on the place file; these are what
+# applies DURING the festival.)
+fee_ja: "梅まつり期間中は入園料が変わります"
+fee_en: "Admission differs during the festival"
+# [optional] Detail link: ONE page with the full fees, shown as 詳細 / "Details ↗" at the end of
+# the row. Here, only a page the organiser keeps up every year. Never fetched. [public]
+fee_url: "https://example.jp/sample-park/ume-matsuri/fees/"
+parking_ja: "期間中は有料"
+parking_en: "Parking is paid during the festival"
+# parking_url: "https://example.jp/sample-park/ume-matsuri/parking/"   # a page kept up every year
+# [optional] Evening events / a light-up that ends with the plants (a light-up that ends with
+# its plants is described here, not as an illumination).
+night_events_ja: "夜間ライトアップあり（期間は開花状況により変更の場合あり）"
+night_events_en: "Evening light-up (period may change with bloom conditions)"
+
+# [optional] ONE page the organiser keeps and updates every year (a single URL; a list fails the
+# build). Shown as 開催情報 / "Event info" unless the shown edition has its own `official_url`.
+# Never fetched by the watcher (it only reads data/sources.yaml). [public]
+official_url: "https://example.jp/sample-park/ume-matsuri/"
+# [optional] Profile URLs of accounts run by the festival's ORGANISER (not a tourism account
+# covering many places, unless it is the organiser). Platform read from the domain (x.com /
+# twitter.com, instagram.com, facebook.com, youtube.com, line.me / lin.ee, tiktok.com); any other
+# domain fails the build. Shown as text links after the official link, even when the festival is
+# cancelled. Visitor links only, never fetched. [public]
+social_urls: ["https://www.instagram.com/sample_ume_matsuri/"]
+
+# [optional] Notes to R: what was checked and when, where a value changed. [private]
+editor_notes: "2027 dates from the official page (checked 2026-12-02)"
+
+# [required, at least 1] One edition per year.
+editions:
+  # [required] Edition ID: <festival-id>-<year>. MUST end in the edition's year, and match `from`'s
+  # year when there are dates (the build fails otherwise). That year is the one in 「2027年は中止」.
+  - id: sample-park-ume-matsuri-2026
+    from: "2026-02-11"                 # [optional] first day
+    to: "2026-03-22"                   # [optional] last day
+    dates_announced: true              # [required] true = dates from this year's official announcement;
+                                       # false = a placeholder (last year's dates, or none)
+  - id: sample-park-ume-matsuri-2027
+    from: "2027-02-11"
+    to: "2027-03-22"
+    dates_announced: true
+    # [optional] ONE page made for this year only (a single URL), e.g. a dated news post or PDF.
+    # Shown instead of the festival's `official_url` while this edition is the one shown. A page
+    # the organiser keeps updating each year belongs on the festival instead. [public]
+    official_url: "https://example.jp/sample-park/ume-matsuri/2027/"
+    # [optional] THIS year's details; same eight fields as the festival. Each set (_ja, _en,
+    # _url) replaces the festival's while this edition is shown. [public]
+    fee_ja: "大人500円（通常300円）、小中学生250円"
+    fee_en: "Adults ¥500 (normally ¥300), children ¥250"
+    # fee_url: "https://example.jp/sample-park/ume-matsuri/2027/fees.pdf"   # this year's page
+    parking_ja: "1回800円"
+    parking_en: "¥800 per entry"
+    parking_url: "https://example.jp/sample-park/ume-matsuri/2027/parking-map.pdf"
+    night_events_ja: "夜間ライトアップ 2027年2月20日〜3月6日 日没〜21:00"
+    night_events_en: "Evening light-up, Feb 20 – Mar 6, 2027, sunset–21:00"
+    # cancelled: true                  # [optional] only ever `true`. It never runs: no festival dot, no
+                                       # borrowed dates; any dates are ignored. The place page's イベント section shows
+                                       # a 中止 tag and 「2027年は中止」. A postponement is just new from/to dates.
+  # An edition whose dates aren't out yet: no from/to, just dates_announced: false. The watcher
+  # assumes the next edition one year after the last one with dates, so placeholders aren't needed.
+  - id: sample-park-ume-matsuri-2028
+    dates_announced: false

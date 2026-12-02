@@ -14,7 +14,6 @@ What words mean **in this project**. Definitions only: the rules that use them a
 | **species-variety**   | Optional free text under a species (`八重桜`, `ヤマザクラ`). Never used for logic. Field: `species_variety`. Formerly *variety*.                                                                                                           |
 | **usual window**      | The typical 見頃 period of a planting (例年の見頃), as month + third. A list, so roses can have spring and autumn. In the sheet: `window_start`/`window_end`, `window2_start`/`window2_end`.                                              |
 | **month + third**     | `"MM-N"`: N is 1 = 上旬 (1–10), 2 = 中旬 (11–20), 3 = 下旬 (21–end). `"04-2"` = mid-April.                                                                                                                                               |
-| **provisional**       | A usual window converted from text or a placeholder and not yet checked against past data.                                                                                                                                         |
 | **featured**          | Optional planting flag for a place's flagship flora. Only breaks ties within a pin rank.                                                                                                                                           |
 | **illumination**      | A seasonal light show at a place (usually イルミネーション) whose run outlasts the plants it lights, or that lights none. A feature with its own pin. Parks, gardens and natural sites only.                                                  |
 | **light-up**          | Lighting that shows off a planting and ends with it (もみじ谷, 花貫 紅葉, sakura ライトアップ). Not a feature: a festival, or `night_events_ja` on a festival.                                                                                   |
@@ -120,7 +119,6 @@ In this order. Private columns never reach `places.json`. The rules that use the
 |---|---|
 | **official source** | A page run by the venue, municipality, prefecture or their tourism association. |
 | **aggregator** | A third-party listing site (Weathernews, Walkerplus, るるぶ…). For checking our data only. |
-| **vetted_against** | Links R used to confirm a place's or festival's values by hand (was `checked_against`, renamed in A8-2). Private, never shown. |
 | **vetted** | Source field `yes` / `partly` / `no`: whether R has confirmed by hand that the page carries everything the source is listed for: its plantings, festivals and illuminations (`partly`: some of them; why in `editor_notes`). Private, R's record only: the watcher checks every source whatever it says. Was `checked`, renamed in A8-2 so "check" always means the watcher. |
 | **candidate source** | A source found but not yet approved by R. Not in `sources.yaml` until approved. |
 | **update** | Something new and dated that a source published: a new post, a new 撮影日, changed wording. Only an update can produce a status row; an unchanged page is not one. |

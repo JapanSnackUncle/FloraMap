@@ -11,6 +11,7 @@ const place = {
   municipality: '水戸市',
   municipality_slug: 'mito',
   address_ja: '',
+  maps_url: '',
   lat: 36.37,
   lng: 140.45,
   geocode_precision: 'manual' as const,
@@ -29,6 +30,21 @@ describe('new files', () => {
     expect(schemaProblems('place', text)).toEqual([]);
     expect(text).toContain('enabled: false\n');
     expect(text).not.toContain('name_en');
+    expect(text).not.toContain('maps_url');
+  });
+
+  it('writes a maps link after the address, and the schema refuses one that isn’t Google Maps', () => {
+    const text = placeYaml({
+      ...place,
+      address_ja: '常磐町1-3-3',
+      maps_url: 'https://maps.app.goo.gl/AbCdEf123',
+    });
+    expect(schemaProblems('place', text)).toEqual([]);
+    expect(text).toContain(
+      'address_ja: "常磐町1-3-3"\nmaps_url: "https://maps.app.goo.gl/AbCdEf123"\n',
+    );
+    const wrong = placeYaml({ ...place, maps_url: 'https://maps.apple.com/?q=x' });
+    expect(schemaProblems('place', wrong).join(' ')).toContain('must be a Google Maps link');
   });
 
   it('writes a festival with its first edition', () => {

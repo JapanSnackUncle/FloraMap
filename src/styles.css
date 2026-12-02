@@ -976,6 +976,16 @@ body,
   white-space: pre-line;
 }
 
+/* 詳細 ↗ after a row's text (CLAUDE.md, "Detail links"); kept whole when the row wraps. */
+.detail-link {
+  white-space: nowrap;
+}
+
+/* Set off from the text before it (none when the link stands alone). */
+.detail-link.after-text {
+  margin-left: 0.5em;
+}
+
 .page-links {
   display: flex;
   flex-wrap: wrap;

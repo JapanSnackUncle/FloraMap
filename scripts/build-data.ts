@@ -391,6 +391,7 @@ export function buildData(
       err(file, 'pets_note_ja/pets_note_en need pets (allowed or not_allowed)');
     if (doc.pets_note_en && !doc.pets_note_ja)
       err(file, 'pets_note_en needs pets_note_ja (English is R’s translation of it)');
+    if (doc.pets_url && !doc.pets) err(file, 'pets_url needs pets (allowed or not_allowed)');
 
     for (const p of doc.plantings ?? []) {
       if (speciesDoc && !speciesIds.has(p.species))

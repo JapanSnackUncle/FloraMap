@@ -844,6 +844,29 @@ describe('festivals and filters', () => {
       expect(e.fee_ja).toBe('無料');
     });
 
+    it("takes a detail link with its text: the edition's set, else the festival's", () => {
+      const f = {
+        ...fest,
+        fee_ja: '無料',
+        fee_url: 'https://example.com/fee/',
+        parking_ja: '専用なし',
+        parking_url: 'https://example.com/parking/',
+        editions: [
+          {
+            id: 'f-2027',
+            from: '2027-02-11',
+            to: '2027-03-22',
+            dates_announced: true,
+            parking_ja: 'メイン日のみ臨時無料',
+          },
+        ],
+      } as PublicFestival;
+      const e = placeStatus(p, [f], '2027-02-11').events[0]!;
+      // The edition's parking text replaces the festival's link too: it may describe last year.
+      expect([e.parking_ja, e.parking_url]).toEqual(['メイン日のみ臨時無料', undefined]);
+      expect([e.fee_ja, e.fee_url]).toEqual(['無料', 'https://example.com/fee/']);
+    });
+
     it("ignores another year's cancellation", () => {
       const f = {
         ...fest,
