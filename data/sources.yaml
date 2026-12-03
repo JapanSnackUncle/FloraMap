@@ -103,13 +103,20 @@ sources:
     format: "HTML; 日立市天気相談所 開花/満開 observations. Forecast: https://tenki.city.hitachi.lg.jp/sakura/yosoku"
     vetted: "yes"
     planting_ids: [heiwa-dori-sakura]
-  - id: kokaigawa-fureai-status
-    name_ja: "小貝川ふれあい公園（ポピー・コスモス）"
-    url: "https://www.shimotsuma-kankou.jp/"
-    format: "下妻市観光協会: dated 開花情報 posts (ポピー, コスモス)"
+  - id: kokaigawa-fureai-poppy-status
+    name_ja: "小貝川ふれあい公園（ポピー）"
+    url: "https://www.shimotsuma-kankou.jp/search.php?keyword=%E3%83%9D%E3%83%94%E3%83%BC"
+    format: "Search results of website news for ポピー: dated 開花情報 posts)"
     vetted: "yes"
-    planting_ids: [kokaigawa-fureai-cosmos, kokaigawa-fureai-poppy]
-    editor_notes: "Approved by R 2026-11-25. Coverage trimmed to ポピー and コスモス (the source name); site would not load for checking on 2026-11-25."
+    planting_ids: [kokaigawa-fureai-poppy] 
+    editor_notes: "Search may be fragile"
+  - id: kokaigawa-fureai-cosmos-status
+    name_ja: "小貝川ふれあい公園（コスモス）"
+    url: "https://www.shimotsuma-kankou.jp/search.php?keyword=%E3%82%B3%E3%82%B9%E3%83%A2%E3%82%B9"
+    format: "Search results of website news for コスモス: dated 開花情報 posts)"
+    vetted: "yes"
+    planting_ids: [kokaigawa-fureai-cosmos] 
+    editor_notes: "Search may be fragile"
   - id: isobe-sakuragawa-status
     name_ja: "桜川のサクラ 開花情報"
     publisher: "桜川市商工会サクラサク里プロジェクト・櫻川保勝会"
@@ -308,3 +315,11 @@ sources:
     format: "not the official site, 2026 info on page, but URL has no indication of edition or year"
     vetted: "no"
     festival_ids: [hitachi-kaihin-kochia-lightup]
+  - id: kitayama-park-sakura-status
+    name_ja: "北山公園桜"
+    publisher: "北山公園指定管理者"
+    url: "https://kitayama.kasama-park.net/"
+    format: "Home page with news posts"
+    vetted: "yes"
+    index: true
+    planting_ids: [kitayama-park-sakura]

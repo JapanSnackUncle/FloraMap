@@ -1,0 +1,40 @@
+schema_version: 1
+id: kairakuen-momijidani
+enabled: true
+name_ja: "偕楽園（もみじ谷）"
+name_en: "Kairakuen (Momiji Valley)"
+name_kana: "かいらくえん（もみじだに）"
+prefecture: ibaraki
+municipality: "水戸市"
+municipality_slug: mito
+address_ja: "見川１"
+maps_url: "https://maps.app.goo.gl/YHUBh24XPb65mdzo9"
+lat: 36.373646
+lng: 140.445864
+geocode_precision: manual
+point_note: "middle of area"
+parking_ja: "あり（無料、有料）"
+parking_en: "Yes (free, paid)"
+accessible_parking: true
+pets: allowed
+social_urls: ["https://www.instagram.com/kairakuen_ibrk/"]
+photos:
+  - file: "94307971297b3798d001c464edc2272a.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 60
+  - file: "71abe8f8f016dccc7468665b32383a57.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 45
+  - file: "20201122_215709.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 54
+plantings:
+  - id: kairakuen-momijidani-momiji
+    kind: foliage
+    species: momiji
+    windows:
+      - start: "11-2"
+        end: "11-3"

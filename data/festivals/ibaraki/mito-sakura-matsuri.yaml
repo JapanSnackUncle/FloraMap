@@ -2,10 +2,10 @@ schema_version: 1
 id: mito-sakura-matsuri
 name_ja: "水戸の桜まつり"
 name_en: "Mito Sakura Festival"
-place_ids: [senbako]
-planting_ids: [senbako-sakura]
-night_events_ja: "桜のライトアップ 18:00〜22:00"
-night_events_en: "Evening sakura light-up 18:00 - 22:00"
+place_ids: [senbako, kairakuen-sakurayama]
+planting_ids: [senbako-sakura, kairakuen-sakurayama-sakura]
+night_events_ja: "桜のライトアップ 18:00〜22:00 (千波湖南側湖畔)"
+night_events_en: "Sakura light-up 18:00 - 22:00 (south bank of Lake Senba)"
 official_url: "https://mitokoumon.com/festival/sakura.html"
 editions:
   - id: mito-sakura-matsuri-2026

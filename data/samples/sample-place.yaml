@@ -12,6 +12,10 @@
 # Dates are ISO (2027-02-22), Japan time. Ranges in public *_ja text use 〜 (U+301C), never
 # – — ~ or ～ (the build fails on those). English text uses an en dash.
 # English fields (*_en) hold R's translations: never machine-translate them.
+# The photo tool's New tab shows each field's comments here as its hint: the comment lines
+# directly above it (no blank line between) and any comment at the end of its line. A
+# commented-out field (`# key: value`) gets its hint the same way. The form's fields and their
+# order come from the schema, not from this file.
 
 # [required] Must be 1. [private]
 schema_version: 1
@@ -60,8 +64,13 @@ point_note: "main gate"
 
 # Practical info: Japanese, plus R's English translation where there is one. English mode
 # falls back to the Japanese text while *_en is empty. All [optional], [public].
-hours_ja: "9:00〜17:00（11月〜2月は16:30まで）" # use |- to split lines
-hours_en: "9:00–17:00 (until 16:30 from November to February)"
+# Hours or fees that change by season: one period per line, period first (a |- block).
+hours_ja: |-
+  3〜10月 9:00〜17:00
+  11〜2月 9:00〜16:30
+hours_en: |-
+  Mar–Oct 9:00–17:00
+  Nov–Feb 9:00–16:30
 # [optional] Detail link: the venue's hours page, shown as 詳細 on the 営業時間 row. [public]
 hours_url: "https://example.jp/sample-park/guide/hours/"
 closed_ja: "月曜（祝日の場合は翌日）、12月29日〜31日"
@@ -72,8 +81,10 @@ fee_en: "Adults ¥300, children ¥150"
 # with the full terms, shown as 詳細 / "Details" at the end of the row. Keep the text short
 # (about 2 lines) and let the page hold the rest. Never fetched by the watcher. [public]
 fee_url: "https://example.jp/sample-park/fees/"
-parking_ja: "「あり（無料）」 / 「あり（600円）」 / 「あり（無料・有料）」"
-parking_en: " Yes (free)   Yes (¥)   Yes (free and paid) "
+# Parking: one line led by whether there is any: あり（無料） / あり（600円） / あり（無料・有料） /
+# なし; a count only when it changes a decision (無料150台、有料450台（1,000円）).
+parking_ja: "あり（600円）"
+parking_en: "Available (¥600)"
 # parking_url: "https://example.jp/sample-park/access/#parking"
 
 # [optional] true / false. Added to the 駐車場 row: 「…、障害者用あり」 / 「…、障害者用なし」. Leave out if unknown. [public]

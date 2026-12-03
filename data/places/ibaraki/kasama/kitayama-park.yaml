@@ -1,0 +1,33 @@
+schema_version: 1
+id: kitayama-park
+enabled: true
+name_ja: "北山公園"
+name_en: "Kitayama Park"
+name_kana: "きたやまこうえん"
+prefecture: ibaraki
+municipality: "笠間市"
+municipality_slug: kasama
+address_ja: "市平町1416"
+maps_url: "https://maps.app.goo.gl/iHeqY3qK3yeQtKaUA"
+lat: 36.361879
+lng: 140.288872
+geocode_precision: manual
+point_note: "parking lot"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "https://kitayama.kasama-park.net/"
+photos:
+  - file: "X3zw0tWwkA4nQ57.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 47
+plantings:
+  - id: kitayama-park-sakura
+    kind: bloom
+    species: sakura
+    species_variety: "ソメイヨシノ、ボタン、ギョイコウ"
+    windows:
+      - start: "03-3"
+        end: "04-2"

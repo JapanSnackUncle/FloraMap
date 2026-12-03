@@ -1,22 +1,28 @@
-// The New tab: forms that add a new place or festival file, or a new source (NewSourceForm.tsx),
-// to data/ (new-files.ts writes the text, server.ts writes the file). Only new entries: existing
-// ones are edited by hand. A file is kept only if the data check passes with it. Plantings,
-// illuminations, closures and further editions are added to the YAML by hand afterwards.
+// The New tab: forms that add a new place or festival file, or a new entry in data/sources.yaml.
+// Each form has every field of the schema (SchemaForm.tsx, from new-files.ts `formFields`), with
+// hints from the sample files in data/samples/; photos are left out (Places tab). server.ts writes
+// the result, and keeps it only if the data check passes with it. Only new entries: existing ones
+// are edited by hand.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { NewFestival, NewFileResponse, NewOptionsResponse, NewPlace } from './api.ts';
-import { GEOCODE_PRECISIONS, parseLatLng } from './new-files.ts';
-import { Field, Result } from './new-form-parts.tsx';
+import type { NewFileResponse, NewOptionsResponse } from './api.ts';
+import { formFields, parseLatLng, type FormField, type NewKind } from './new-files.ts';
+import { Result } from './new-form-parts.tsx';
+import { Hint, Row, SchemaFields, type Custom, type Values } from './SchemaForm.tsx';
 import { post, toggle } from './shared.ts';
-import { SourceForm } from './NewSourceForm.tsx';
 
 const NEW_MUNI = '__new__';
 
-const lines = (s: string) =>
-  s
-    .split(/\s+/)
-    .map((x) => x.trim())
-    .filter(Boolean);
+const FORMS: { kind: NewKind; title: string; button: string; note?: string }[] = [
+  { kind: 'place', title: 'New place', button: 'Create place file' },
+  { kind: 'festival', title: 'New festival', button: 'Create festival file' },
+  {
+    kind: 'source',
+    title: 'New source',
+    button: 'Add source',
+    note: 'Added to the end of data/sources.yaml. It must cover at least one planting, festival or illumination.',
+  },
+];
 
 export function NewTool({ tabs, active }: { tabs: ReactNode; active: boolean }) {
   const [options, setOptions] = useState<NewOptionsResponse | null>(null);
@@ -35,332 +41,341 @@ export function NewTool({ tabs, active }: { tabs: ReactNode; active: boolean }) 
       {loadError && <p className="error">{loadError}</p>}
       {options && (
         <div className="new-forms">
-          <PlaceForm options={options} onCreated={reload} />
-          <FestivalForm options={options} onCreated={reload} />
-          <SourceForm options={options} onCreated={reload} />
+          {FORMS.map((form) => (
+            <NewForm key={form.kind} {...form} options={options} onCreated={reload} />
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCreated: () => void }) {
-  const empty = {
-    id: '',
-    enabled: false,
-    name_ja: '',
-    name_en: '',
-    name_kana: '',
-    muni: '',
-    prefecture: 'ibaraki',
-    municipality: '',
-    municipality_slug: '',
-    address_ja: '',
-    maps_url: '',
-    latlng: '',
-    geocode_precision: 'manual' as NewPlace['geocode_precision'],
-    point_note: '',
-    hours_ja: '',
-    closed_ja: '',
-    fee_ja: '',
-    parking_ja: '',
-    urls: '',
-    socialUrls: '',
-  };
-  const [f, setF] = useState(empty);
+function NewForm(props: {
+  kind: NewKind;
+  title: string;
+  button: string;
+  note?: string;
+  options: NewOptionsResponse;
+  onCreated: () => void;
+}) {
+  const { kind, options } = props;
+  const sample = options.samples[kind];
+  const built = useMemo(() => {
+    try {
+      return { fields: formFields(kind, sample) };
+    } catch (e) {
+      return { error: String(e) };
+    }
+  }, [kind, sample]);
+  const [values, setValues] = useState<Values>({});
   const [res, setRes] = useState<NewFileResponse | null>(null);
   const [busy, setBusy] = useState(false);
-  const set = (change: Partial<typeof f>) => setF((x) => ({ ...x, ...change }));
-  const ll = parseLatLng(f.latlng);
-  const known = options.municipalities.find((m) => `${m.prefecture}/${m.slug}` === f.muni);
-  const isNewMuni = f.muni === NEW_MUNI;
 
   async function submit() {
-    if (!ll) return setRes({ ok: false, error: 'lat, lng: paste as "36.37, 140.45"' });
-    if (!known && !isNewMuni) return setRes({ ok: false, error: 'choose a municipality' });
-    const body: NewPlace = {
-      id: f.id.trim(),
-      enabled: f.enabled,
-      name_ja: f.name_ja,
-      name_en: f.name_en,
-      name_kana: f.name_kana,
-      prefecture: known ? known.prefecture : f.prefecture.trim(),
-      municipality: known ? known.municipality : f.municipality,
-      municipality_slug: known ? known.slug : f.municipality_slug.trim(),
-      address_ja: f.address_ja,
-      maps_url: f.maps_url,
-      lat: ll[0],
-      lng: ll[1],
-      geocode_precision: f.geocode_precision,
-      point_note: f.point_note,
-      hours_ja: f.hours_ja,
-      closed_ja: f.closed_ja,
-      fee_ja: f.fee_ja,
-      parking_ja: f.parking_ja,
-      official_url: f.urls.trim(),
-      social_urls: lines(f.socialUrls),
-    };
     setBusy(true);
-    const r = await post('/__photo-tool/new-place', body).catch(
-      (e: unknown) => ({ ok: false, error: String(e) }) as NewFileResponse,
-    );
+    const r = await post(`/__photo-tool/new-${kind}`, values);
     setBusy(false);
     setRes(r);
     if (r.ok) {
-      setF(empty);
-      onCreated();
+      setValues({});
+      props.onCreated();
     }
   }
 
-  const text = (key: keyof typeof f, label: string, hint?: string) => (
-    <Field label={label} hint={hint}>
-      <input value={String(f[key])} onChange={(e) => set({ [key]: e.target.value })} />
-    </Field>
-  );
+  if ('error' in built) return <p className="error">{built.error}</p>;
+  const id = typeof values.id === 'string' && values.id.trim() ? values.id.trim() : null;
+  const placeholder = (path: string) =>
+    ({
+      'plantings.id': `${id ?? '<place-id>'}-<species>: filled in if left empty`,
+      'illuminations.id': `${id ?? '<place-id>'}-illumination: filled in if left empty`,
+      'editions.id':
+        kind === 'festival'
+          ? `${id ?? '<festival-id>'}-<year of from>: filled in if left empty`
+          : undefined,
+    })[path];
 
   return (
     <section className="new-form">
-      <h2>New place</h2>
-      {text('id', 'id', 'permanent slug, e.g. kairakuen; also the file name')}
-      <Field label="enabled" hint="off: kept out of the site and the watcher until you turn it on">
-        <input
-          type="checkbox"
-          checked={f.enabled}
-          onChange={(e) => set({ enabled: e.target.checked })}
-        />
-      </Field>
-      {text('name_ja', 'name_ja')}
-      {text('name_en', 'name_en')}
-      {text('name_kana', 'name_kana')}
-      <Field label="municipality">
-        <select value={f.muni} onChange={(e) => set({ muni: e.target.value })}>
-          <option value="" disabled>
-            Choose…
-          </option>
-          {options.municipalities.map((m) => (
-            <option key={`${m.prefecture}/${m.slug}`} value={`${m.prefecture}/${m.slug}`}>
-              {m.municipality} · {m.prefecture}/{m.slug}
-            </option>
-          ))}
-          <option value={NEW_MUNI}>New municipality…</option>
-        </select>
-      </Field>
-      {isNewMuni && (
-        <>
-          {text('prefecture', 'prefecture', 'folder slug')}
-          {text('municipality', 'municipality', 'Japanese, e.g. 水戸市')}
-          {text('municipality_slug', 'municipality_slug', 'folder slug, e.g. mito')}
-        </>
-      )}
-      {text('address_ja', 'address_ja', 'after the municipality, e.g. 常磐町1-3-3')}
-      {text(
-        'maps_url',
-        'maps_url',
-        'Google Maps share link (Share → Copy link: maps.app.goo.gl/…); shown as 地図',
-      )}
-      <Field
-        label="lat, lng"
-        hint={ll ? `lat ${ll[0]}, lng ${ll[1]}` : 'paste as copied from a map: 36.37, 140.45'}
-      >
-        <input value={f.latlng} onChange={(e) => set({ latlng: e.target.value })} />
-      </Field>
-      <Field label="geocode_precision">
-        <select
-          value={f.geocode_precision}
-          onChange={(e) =>
-            set({ geocode_precision: e.target.value as NewPlace['geocode_precision'] })
-          }
-        >
-          {GEOCODE_PRECISIONS.map((g) => (
-            <option key={g}>{g}</option>
-          ))}
-        </select>
-      </Field>
-      {text('point_note', 'point_note', 'where the point is: entrance, parking lot')}
-      {text('hours_ja', 'hours_ja')}
-      {text('closed_ja', 'closed_ja')}
-      {text('fee_ja', 'fee_ja')}
-      {text('parking_ja', 'parking_ja')}
-      <Field label="official_url" hint="one URL: the venue's or organiser's own page">
-        <input value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
-      </Field>
-      <Field
-        label="social_urls"
-        hint="the place's or organiser's own accounts (X, Instagram, Facebook, YouTube, LINE, TikTok), one per line"
-      >
-        <textarea
-          rows={2}
-          value={f.socialUrls}
-          onChange={(e) => set({ socialUrls: e.target.value })}
-        />
-      </Field>
+      <h2>{props.title}</h2>
+      {props.note && <p className="muted small">{props.note}</p>}
+      {!sample && <p className="muted small">No sample file found, so no hints.</p>}
+      <SchemaFields
+        fields={built.fields}
+        values={values}
+        onChange={setValues}
+        custom={customFor(kind, options, values, setValues)}
+        placeholder={placeholder}
+      />
       <button disabled={busy} onClick={() => void submit()}>
-        {busy ? 'Checking…' : 'Create place file'}
+        {busy ? 'Checking…' : props.button}
       </button>
       <Result res={res} />
     </section>
   );
 }
 
-function FestivalForm({
-  options,
-  onCreated,
-}: {
-  options: NewOptionsResponse;
-  onCreated: () => void;
-}) {
-  const empty = {
-    id: '',
-    name_ja: '',
-    name_en: '',
-    place_ids: [] as string[],
-    planting_ids: [] as string[],
-    urls: '',
-    socialUrls: '',
-    year: String(new Date().getFullYear() + 1),
-    from: '',
-    to: '',
-    dates_announced: false,
-  };
-  const [f, setF] = useState(empty);
-  const [filter, setFilter] = useState('');
-  const [res, setRes] = useState<NewFileResponse | null>(null);
-  const [busy, setBusy] = useState(false);
-  const set = (change: Partial<typeof f>) => setF((x) => ({ ...x, ...change }));
+const label = (f: FormField) => f.key + (f.required ? ' *' : '');
+const strings = (v: unknown) => (Array.isArray(v) ? (v as string[]) : []);
 
-  const shown = options.places.filter(
-    (p) => f.place_ids.includes(p.id) || `${p.id} ${p.name_ja}`.includes(filter.trim()),
-  );
-  const chosen = useMemo(
-    () => options.places.filter((p) => f.place_ids.includes(p.id)),
-    [options, f.place_ids],
-  );
-  const hasDates = Boolean(f.from && f.to);
-
-  async function submit() {
-    const body: NewFestival = {
-      id: f.id.trim(),
-      name_ja: f.name_ja,
-      name_en: f.name_en,
-      place_ids: f.place_ids,
-      // Only plantings of places still chosen.
-      planting_ids: f.planting_ids.filter((id) =>
-        chosen.some((p) => p.plantings.some((pl) => pl.id === id)),
-      ),
-      official_url: f.urls.trim(),
-      social_urls: lines(f.socialUrls),
-      year: Number(f.year),
-      from: f.from,
-      to: f.to,
-      dates_announced: hasDates && f.dates_announced,
-    };
-    setBusy(true);
-    const r = await post('/__photo-tool/new-festival', body).catch(
-      (e: unknown) => ({ ok: false, error: String(e) }) as NewFileResponse,
+/** The friendlier inputs: pickers for municipality, coordinates, species and ID lists. */
+function customFor(
+  kind: NewKind,
+  options: NewOptionsResponse,
+  root: Values,
+  setRoot: (v: Values) => void,
+): Custom {
+  const patch = (change: Values) => setRoot({ ...root, ...change });
+  const placesChosen = (ids: string[]) => options.places.filter((p) => ids.includes(p.id));
+  /** The chosen IDs that still belong to one of the chosen places. */
+  const keep = (ids: unknown, placeIds: string[], what: 'plantings' | 'illuminations') => {
+    const owned = placesChosen(placeIds).flatMap((p) =>
+      what === 'plantings' ? p.plantings.map((pl) => pl.id) : p.illuminations,
     );
-    setBusy(false);
-    setRes(r);
-    if (r.ok) {
-      setF(empty);
-      onCreated();
-    }
-  }
+    return strings(ids).filter((id) => owned.includes(id));
+  };
 
+  return (f, value, set, input) => {
+    // The species of a planting (nested, so not tied to the root values).
+    if (f.path === 'plantings.species')
+      return (
+        <Row label={label(f)} hint={f.hint}>
+          <select
+            value={typeof value === 'string' ? value : ''}
+            onChange={(e) => set(e.target.value)}
+          >
+            <option value="">Choose…</option>
+            {options.species.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name_ja} · {s.id}
+              </option>
+            ))}
+          </select>
+        </Row>
+      );
+    if (f.path.includes('.')) return undefined;
+
+    if (kind === 'place') {
+      const muni = typeof root._muni === 'string' ? root._muni : '';
+      if (f.key === 'prefecture')
+        return (
+          <>
+            <Row label="municipality *" hint="sets prefecture, municipality and municipality_slug">
+              <select
+                value={muni}
+                onChange={(e) => {
+                  const m = options.municipalities.find(
+                    (x) => `${x.prefecture}/${x.slug}` === e.target.value,
+                  );
+                  patch(
+                    m
+                      ? {
+                          _muni: e.target.value,
+                          prefecture: m.prefecture,
+                          municipality: m.municipality,
+                          municipality_slug: m.slug,
+                        }
+                      : {
+                          _muni: e.target.value,
+                          prefecture: 'ibaraki',
+                          municipality: '',
+                          municipality_slug: '',
+                        },
+                  );
+                }}
+              >
+                <option value="" disabled>
+                  Choose…
+                </option>
+                {options.municipalities.map((m) => (
+                  <option key={`${m.prefecture}/${m.slug}`} value={`${m.prefecture}/${m.slug}`}>
+                    {m.municipality} · {m.prefecture}/{m.slug}
+                  </option>
+                ))}
+                <option value={NEW_MUNI}>New municipality…</option>
+              </select>
+            </Row>
+            {muni === NEW_MUNI && input()}
+          </>
+        );
+      if (f.key === 'municipality' || f.key === 'municipality_slug')
+        return muni === NEW_MUNI ? undefined : null;
+      if (f.key === 'lat') {
+        const text = typeof root._latlng === 'string' ? root._latlng : '';
+        const ll = parseLatLng(text);
+        return (
+          <Row
+            label="lat, lng *"
+            hint={`${ll ? `lat ${ll[0]}, lng ${ll[1]}. ` : 'Paste as copied from a map: 36.37, 140.45. '}${f.hint}`}
+          >
+            <input
+              value={text}
+              onChange={(e) => {
+                const p = parseLatLng(e.target.value);
+                patch({ _latlng: e.target.value, lat: p?.[0] ?? '', lng: p?.[1] ?? '' });
+              }}
+            />
+          </Row>
+        );
+      }
+      if (f.key === 'lng') return null;
+    }
+
+    if (kind === 'festival') {
+      if (f.key === 'place_ids')
+        return (
+          <PlaceChecklist
+            f={f}
+            options={options}
+            chosen={strings(value)}
+            onChange={(v) =>
+              patch({ place_ids: v, planting_ids: keep(root.planting_ids, v, 'plantings') })
+            }
+          />
+        );
+      if (f.key === 'planting_ids')
+        return (
+          <Checklist
+            f={f}
+            empty="choose a place first"
+            items={placesChosen(strings(root.place_ids)).flatMap((p) =>
+              p.plantings.map((pl) => ({ id: pl.id, label: `${pl.id} (${pl.species})` })),
+            )}
+            chosen={strings(value)}
+            onChange={set}
+          />
+        );
+    }
+
+    if (kind === 'source') {
+      const places = strings(root._places);
+      if (f.key === 'planting_ids')
+        return (
+          <>
+            <PlaceChecklist
+              label="places"
+              hint="not saved: pick places to list their plantings and illuminations"
+              options={options}
+              chosen={places}
+              onChange={(v) =>
+                patch({
+                  _places: v,
+                  planting_ids: keep(root.planting_ids, v, 'plantings'),
+                  illumination_ids: keep(root.illumination_ids, v, 'illuminations'),
+                })
+              }
+            />
+            <Checklist
+              f={f}
+              empty="choose a place first"
+              items={placesChosen(places).flatMap((p) =>
+                p.plantings.map((pl) => ({ id: pl.id, label: `${pl.id} (${pl.species})` })),
+              )}
+              chosen={strings(value)}
+              onChange={set}
+            />
+          </>
+        );
+      if (f.key === 'illumination_ids')
+        return (
+          <Checklist
+            f={f}
+            empty="choose a place with an illumination"
+            items={placesChosen(places).flatMap((p) =>
+              p.illuminations.map((il) => ({ id: il, label: il })),
+            )}
+            chosen={strings(value)}
+            onChange={set}
+          />
+        );
+      if (f.key === 'festival_ids')
+        return (
+          <Checklist
+            f={f}
+            items={options.festivals.map((fe) => ({
+              id: fe.id,
+              label: `${fe.name_ja} · ${fe.id}`,
+            }))}
+            chosen={strings(value)}
+            onChange={set}
+          />
+        );
+    }
+    return undefined;
+  };
+}
+
+function Checklist(props: {
+  f: FormField;
+  items: { id: string; label: ReactNode }[];
+  chosen: string[];
+  onChange: (v: string[]) => void;
+  empty?: string;
+}) {
+  const chosen = props.chosen;
   return (
-    <section className="new-form">
-      <h2>New festival</h2>
-      <Field label="id" hint="permanent slug, e.g. mito-ume-matsuri">
-        <input value={f.id} onChange={(e) => set({ id: e.target.value })} />
-      </Field>
-      <Field label="name_ja">
-        <input value={f.name_ja} onChange={(e) => set({ name_ja: e.target.value })} />
-      </Field>
-      <Field label="name_en">
-        <input value={f.name_en} onChange={(e) => set({ name_en: e.target.value })} />
-      </Field>
-      <Field label="place_ids">
-        <input placeholder="filter…" value={filter} onChange={(e) => setFilter(e.target.value)} />
-      </Field>
+    <div className="checklist-field">
+      <span className="field-label">{label(props.f)}</span>
+      <Hint text={props.f.hint} />
       <div className="checklist">
-        {shown.map((p) => (
-          <label key={p.id}>
+        {props.items.length === 0 && props.empty && (
+          <span className="muted small">{props.empty}</span>
+        )}
+        {props.items.map((i) => (
+          <label key={i.id}>
             <input
               type="checkbox"
-              checked={f.place_ids.includes(p.id)}
-              onChange={() => set({ place_ids: toggle(f.place_ids, p.id) })}
+              checked={chosen.includes(i.id)}
+              onChange={() => props.onChange(toggle(chosen, i.id))}
             />
-            {p.name_ja} · {p.id}
-            {!p.enabled && <span className="muted"> (disabled)</span>}
+            {i.label}
           </label>
         ))}
       </div>
-      <Field label="planting_ids" hint="the plantings it celebrates (at least one)">
-        <span />
-      </Field>
-      <div className="checklist">
-        {chosen.length === 0 && <span className="muted small">choose a place first</span>}
-        {chosen.flatMap((p) =>
-          p.plantings.map((pl) => (
-            <label key={pl.id}>
-              <input
-                type="checkbox"
-                checked={f.planting_ids.includes(pl.id)}
-                onChange={() => set({ planting_ids: toggle(f.planting_ids, pl.id) })}
-              />
-              {pl.id} <span className="muted">({pl.species})</span>
-            </label>
-          )),
-        )}
-      </div>
-      <Field label="official_url" hint="one URL: the organiser's or venue's own page">
-        <input value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
-      </Field>
-      <Field
-        label="social_urls"
-        hint="the place's or organiser's own accounts (X, Instagram, Facebook, YouTube, LINE, TikTok), one per line"
-      >
-        <textarea
-          rows={2}
-          value={f.socialUrls}
-          onChange={(e) => set({ socialUrls: e.target.value })}
-        />
-      </Field>
-      <h3>First edition</h3>
-      <Field label="from">
-        <input
-          type="date"
-          value={f.from}
-          onChange={(e) =>
-            set({
-              from: e.target.value,
-              ...(e.target.value ? { year: e.target.value.slice(0, 4) } : {}),
-            })
-          }
-        />
-      </Field>
-      <Field label="to">
-        <input type="date" value={f.to} onChange={(e) => set({ to: e.target.value })} />
-      </Field>
-      <Field label="year" hint={`edition id: ${f.id.trim() || '<id>'}-${f.year}`}>
-        <input
-          type="number"
-          value={f.year}
-          disabled={Boolean(f.from)}
-          onChange={(e) => set({ year: e.target.value })}
-        />
-      </Field>
-      <Field label="dates_announced" hint={hasDates ? undefined : 'needs from and to'}>
-        <input
-          type="checkbox"
-          disabled={!hasDates}
-          checked={hasDates && f.dates_announced}
-          onChange={(e) => set({ dates_announced: e.target.checked })}
-        />
-      </Field>
-      <button disabled={busy} onClick={() => void submit()}>
-        {busy ? 'Checking…' : 'Create festival file'}
-      </button>
-      <Result res={res} />
-    </section>
+    </div>
+  );
+}
+
+function PlaceChecklist(props: {
+  f?: FormField;
+  label?: string;
+  hint?: string;
+  options: NewOptionsResponse;
+  chosen: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const [filter, setFilter] = useState('');
+  const shown = props.options.places.filter(
+    (p) => props.chosen.includes(p.id) || `${p.id} ${p.name_ja}`.includes(filter.trim()),
+  );
+  const f: FormField = props.f ?? {
+    key: props.label ?? '',
+    path: '',
+    hint: props.hint ?? '',
+    required: false,
+    type: 'text',
+  };
+  return (
+    <>
+      <input
+        className="checklist-filter"
+        placeholder={`filter ${f.key}…`}
+        value={filter}
+        onChange={(e) => setFilter(e.target.value)}
+      />
+      <Checklist
+        f={f}
+        items={shown.map((p) => ({
+          id: p.id,
+          label: (
+            <>
+              {p.name_ja} · {p.id}
+              {!p.enabled && <span className="muted"> (disabled)</span>}
+            </>
+          ),
+        }))}
+        chosen={props.chosen}
+        onChange={props.onChange}
+      />
+    </>
   );
 }

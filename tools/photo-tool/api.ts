@@ -89,8 +89,6 @@ export const DATA_REBUILT_EVENT = 'flora:data-rebuilt';
 
 // ---------- the New tab (new-files.ts)
 
-export type { NewFestival, NewPlace, NewSource } from './new-files.ts';
-
 /** What the New tab's forms choose from. */
 export interface NewOptionsResponse {
   /** Every municipality already in data/places/, with its folder slug. */
@@ -106,6 +104,10 @@ export interface NewOptionsResponse {
   }[];
   /** Every festival, for a source's festival_ids. */
   festivals: { id: string; name_ja: string }[];
+  /** Every bloom/foliage species, for a planting's `species`. */
+  species: { id: string; name_ja: string }[];
+  /** The text of data/samples/sample-<kind>.yaml ('' if missing): the forms' hints. */
+  samples: Record<'place' | 'festival' | 'source', string>;
 }
 
 /** A new file is kept only if the data check passes with it; otherwise it's removed again. */

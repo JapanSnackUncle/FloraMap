@@ -1,8 +1,8 @@
 schema_version: 1
 id: kairakuen-momiji-lightup
 name_ja: "もみじ谷　ライトアップ"
-place_ids: [kairakuen]
-planting_ids: [kairakuen-momiji]
+place_ids: [kairakuen-momijidani]
+planting_ids: [kairakuen-momijidani-momiji]
 editor_notes: "Moved from illumination kairakuen-illumination (6.15: a light-up that ends with its plants is a festival). Official news 2026-09-27; 約170本のモミジ・カエデ; dates marked （予定）."
 editions:
   - id: kairakuen-momiji-lightup-2026
@@ -10,6 +10,7 @@ editions:
     to: "2026-11-29"
     dates_announced: true
     official_url: "https://ibaraki-kairakuen.jp/news/detail?id=5899"
-    night_events_ja: "ライトアップ 日没〜21:00（期間は色づき状況により変更の場合あり）"
+    night_events_ja: "ライトアップ 日没〜21:00"
+    night_events_en: "Light-up: sunset - 21:00"
   - id: kairakuen-momiji-lightup-2027
     dates_announced: false

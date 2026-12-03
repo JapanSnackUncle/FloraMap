@@ -13,6 +13,10 @@
 # level holds only what is true every year, written without dates; the build fails on a year
 # (2026年, 2026:, 2026-04-14) in the festival-level hours/fee/parking/night_events fields.
 # English fields (*_en) hold R's translations: never machine-translate them.
+# The photo tool's New tab shows each field's comments here as its hint: the comment lines
+# directly above it (no blank line between) and any comment at the end of its line. A
+# commented-out field (`# key: value`) gets its hint the same way. The form's fields and their
+# order come from the schema, not from this file.
 
 # [required] Must be 1. [private]
 schema_version: 1
@@ -97,8 +101,10 @@ editions:
     parking_ja: "1回800円"
     parking_en: "¥800 per entry"
     parking_url: "https://example.jp/sample-park/ume-matsuri/2027/parking-map.pdf"
-    night_events_ja: "夜間ライトアップ 2027年2月20日〜3月6日 日没〜21:00"
-    night_events_en: "Evening light-up, Feb 20 – Mar 6, 2027, sunset–21:00"
+    # One entry each: what it is, its dates if they differ from the festival's, the hours, then
+    # any note in brackets; entries separated by 、.
+    night_events_ja: "夜間ライトアップ 2/20〜3/6 日没〜21:00"
+    night_events_en: "Evening light-up 2/20 – 3/6, sunset–21:00"
     # cancelled: true                  # [optional] only ever `true`. It never runs: no festival dot, no
                                        # borrowed dates; any dates are ignored. The place page's イベント section shows
                                        # a 中止 tag and 「2027年は中止」. A postponement is just new from/to dates.

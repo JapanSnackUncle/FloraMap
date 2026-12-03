@@ -10,7 +10,7 @@ export const SCHEMA_VERSION = 1;
 
 // ---------- primitives
 
-const slug = z
+export const slug = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be a lowercase slug like "kairakuen-ume"');
 

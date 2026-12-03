@@ -460,6 +460,44 @@ button.link {
   min-width: 0;
   justify-self: start;
 }
+.new-form .hint {
+  white-space: pre-line;
+}
+.schema-box {
+  margin-top: 12px;
+  border: 1px solid #ddd;
+  padding: 4px 10px 10px;
+}
+.schema-box > legend {
+  font-weight: 600;
+}
+.schema-box > button {
+  margin-top: 8px;
+}
+.schema-item {
+  border-left: 3px solid #e7e5e4;
+  padding-left: 8px;
+  margin-top: 8px;
+}
+.schema-item > button {
+  margin-top: 6px;
+}
+.inline-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.checklist-field {
+  margin-top: 10px;
+}
+.checklist-field > .field-label {
+  display: block;
+}
+.checklist-filter {
+  margin-top: 10px;
+  font: inherit;
+  padding: 4px;
+}
 
 /* Source Check tab (SourceCheckTool.tsx) */
 .sources {

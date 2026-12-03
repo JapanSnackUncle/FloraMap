@@ -306,12 +306,12 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 **B. Place page details**
 
 - [ ] B1. **Confirmed vs estimate on the place page**, with the freshness label ("公式 · 2日前" / "例年") and the source link. The map no longer shows it (one ring width since 26 Nov), so this is the only place a visitor can tell. ("No recent info" was dropped 2026-12-01, A8-11: a stale status is an estimate with its 最終確認 date, so this is the only case left.) Test with made-up rows in debug mode.
-- [ ] B2. **Links spec**: which links appear for plantings, illuminations, 公式サイト and 開催中のイベント. Includes the シーズン外 rows: each repeats the place's official link (ひたち海浜公園: ten identical `hitachikaihin.jp ↗`), the loudest thing in that section and a duplicate of the one under 施設情報. Decide which rows get a link at all. (From 6.10's second pass, 28 Nov.)
-- [ ] B3. **Practical info layout (施設情報)**: long values such as ひたち海浜公園's 休業日 run to four dense lines. Decide how hours, closed days and fees are written and laid out. (From 6.10's second pass, 28 Nov.) Do after C1 if new fields are added, so the layout is done once.
-- [ ] B4. **Directions button** (opens the phone's maps app at the place's point; check what Google/Apple Maps links allow).
+- [x] B2. **Links spec**: which links appear for plantings, illuminations, 公式サイト and 開催中のイベント. Includes the シーズン外 rows: each repeats the place's official link (ひたち海浜公園: ten identical `hitachikaihin.jp ↗`), the loudest thing in that section and a duplicate of the one under 施設情報. Decide which rows get a link at all. (From 6.10's second pass, 28 Nov.)
+- [x] B3. **Practical info layout (施設情報)**: long values such as ひたち海浜公園's 休業日 run to four dense lines. Decide how hours, closed days and fees are written and laid out. (From 6.10's second pass, 28 Nov.) Do after C1 if new fields are added, so the layout is done once.
+- [x] B4. **Directions button** (opens the phone's maps app at the place's point; check what Google/Apple Maps links allow).
 - [x] B5. **Timeline**: tabled 2026-11-30, moved to Parked.
 - [ ] B6. **Instagram embeds** on the place page (official embeds only, per CLAUDE.md). Last: depends on which accounts and posts, and on the Instagram questions under Sources and platforms.
-- [ ] B7. **Amount of info**: Basic info immediately visible (e.g. 可 for pets. Clickable arrow that drops down details (additional cost, terms and conditions, etc)). The watcher checks every N months if details have been updated.
+- [x] B7. **Amount of info**: Basic info immediately visible (e.g. 可 for pets. Clickable arrow that drops down details (additional cost, terms and conditions, etc)). The watcher checks every N months if details have been updated. 12/3 decided not to do this. Reason: more info is more upkeep. Put basic info, then link to details on website.
 
 
 **C. Data**
@@ -319,10 +319,10 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [x] C1. **New fields: pets, disabled parking.** Schema, build checks and the two 施設情報 rows built 2026-11-29; the 施設情報 label column now fits its longest label up to 7.5em (障害者用駐車場 broke mid-word at 5.5em). Values still to look up. Decided 2026-11-29 (rule in CLAUDE.md, "Pets and disabled parking"): `pets` (`allowed` / `not_allowed`, plus `pets_note_ja`/`_en`) and `accessible_parking` (`true` / `false`), empty = not shown.
   - Why: first drafted as "yes or empty", dropped because some places explicitly forbid pets and that's worth saying. Pets, not dogs: official pages say ペット. A note field because 可 for a park that bans pets during its まつり would mislead; festival-only rules go in the place's note rather than a festival field until a real case needs more. 「（補助犬は可）」 is added by the app to every 不可, since assistance dogs can't legally be refused and a bare 不可 would suggest they are. "Parking for disabled visitors" over "Accessible parking", which reads as "easy-to-reach parking" outside the US; 障害者用駐車場 over the formal 車いす使用者用駐車施設 (narrower and long).
   - To do: schema + build check, the two 施設情報 rows (do with B3's layout), then look the values up per place on official pages (empty where a page doesn't say).
-- [ ] C2. **English translations** of all `*_ja` text. Per CLAUDE.md, R translates and nothing is machine-translated, so "the pipeline handles JA → EN" would break that rule. Options: keep it fully manual; or let the pipeline flag `*_ja` text that changed so R knows which `*_en` to update; or change the rule (R's call). The second seems the useful part.
-- [ ] Remove the year from illuminations? It looks weird in the シーズン外 section especially if it's closer to the next one
+- [x] C2. **English translations** of all `*_ja` text. Per CLAUDE.md, R translates and nothing is machine-translated, so "the pipeline handles JA → EN" would break that rule. Options: keep it fully manual; or let the pipeline flag `*_ja` text that changed so R knows which `*_en` to update; or change the rule (R's call). The second seems the useful part.
 - [ ] C3. **コキア（緑） needs its own stage labels** (R, 2026-12-01). It's `kind: bloom`, so it shows 開花前 / 咲き始め / 見頃, but green kochia doesn't flower: what changes is the plants filling out. Only one planting uses it (`hitachi-kaihin-kochia-green`). Options: the leaf labels (青葉 … wrong word for green kochia too), its own label set, or a per-species label override. Decide before summer; a schema change, so R's call.
   - Decided 2026-12-01 alongside: **flower level 0 is 開花前 / Pre-Bloom**, no longer まもなく / Soon (rule in CLAUDE.md, Bloom scale). Why: まもなく read as "見頃 soon", but 咲き始め comes next and 見頃 can be 3–5 weeks away (plum); 開花前 is a state, like 青葉, and fits every flowering species (つぼみ didn't: ネモフィラ, ヒマワリ are 生育中 before buds show). Kept in the default filter so early-season places stay on the map. まもなく stays for illuminations, where "soon" is true.
+- [ ] C4. **Social media sources** Places often give planting updates on their social media accounts instead of their websites. Have the watcher also 
 
 ### Phase 3 – Polish and field test 
 
@@ -350,6 +350,7 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [ ] Privacy-friendly analytics (e.g. Plausible or Cloudflare Web Analytics).
 - [ ] PWA implementation
 - [ ] 現在地 button (use an icon)
+- [ ] Make English text more readable (size, weight)
 
 ### Phase 4 – Soft launch for plum season (late January / February)
 
@@ -370,9 +371,10 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 
 - [ ] Sairenji 西蓮寺: ginkgo, sakura, red spider lily
 - [ ] Kasama Inari Shrine: chrysanthemum, wisteria
-- [ ] Kasumigaura park: tulips https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/ohana-joho/tulip-kaika-jokyo/
-- [ ] 偕楽園 has 桜 listed, but it's not in the park proper. It's outside of the park, across the train tracks, in a place called 偕楽園 桜山. 
+- [x] Kasumigaura park: tulips https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/ohana-joho/tulip-kaika-jokyo/
+- [x] 偕楽園 has 桜 listed, but it's not in the park proper. It's outside of the park, across the train tracks, in a place called 偕楽園 桜山. Also the 紅葉 listed there is outside the park proper at もみじ谷.
 - [ ] Tsukuba Science Expo Memorial Park: ginkgo, sakura
+
 ## Ideas parked for later
 
 Not v1 unless a real place needs it.
@@ -383,13 +385,12 @@ Not v1 unless a real place needs it.
 - **Look-ahead**: similar to the debug mode, users can select a date in the future, up to a reasonable limit (couple weeks to a month), to see what's happening on that date. UI will indicate that blooms are predictions.
 - **Platforms:** Android and iOS apps
 - **In-app search function:** As more places get added, it would be handy for users. Search for places, species, event names
-- **Sakura split:** split sakura into different species that have vastly different flowering periods. the main upshot I can think of now is that kawazu, which is a much brigher pink, gets its own icon
 - **Agentic place finder/analyzer** Finds places, or if given a place, finds the relevant info so a yaml file of that place and its plantings can be fully written
 
 ## Success metrics and risk
 
-- **Freshness:** at least 90% of in-season official places updated within 48 hours.
+- **Freshness:** at least 90% of in-season official places updated within 24 hours of them posting.
 - **Usage:** weekly users at peak, taps through to directions, return visits.
-- **Workload:** in-season upkeep stays under about 15 minutes a day. If it doesn't, automation moves up in v2.
+- **Workload:** in-season upkeep stays under about 30 minutes a day. If it doesn't, automation moves up in v2.
 
-**Biggest risk:** 9 weeks is tight alongside a day job. If it slips, drop the plum launch and aim for **nemophila in early April**, the date that matters most, since April is Hitachi Seaside's peak month.
+**Biggest risk:** 9 weeks is tight alongside a day job. If it slips, drop the plum launch and aim for **cherry blossoms in late March**.

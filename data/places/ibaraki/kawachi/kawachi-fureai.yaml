@@ -21,6 +21,7 @@ illuminations:
     kind: illumination
     name_ja: "かわちイルミネーション"
     name_en: "Kawachi Illumination"
+    official_url: "https://kawachi-illumination.lanitech.jp/"
     editions:
       - season: "2026-27"
         from: "2026-11-03"

@@ -1,9 +1,9 @@
 schema_version: 1
 id: kairakuen
 enabled: true
-name_ja: "偕楽園"
-name_en: "Kairakuen"
-name_kana: "かいらくえん"
+name_ja: "偕楽園（本園）"
+name_en: "Kairakuen (Main Garden)"
+name_kana: "かいらくえん（ほんえん）"
 prefecture: ibaraki
 municipality: "水戸市"
 municipality_slug: mito
@@ -19,7 +19,10 @@ fee_en: "Adults ¥320, children/seniors ¥160 (higher during plum festival)"
 parking_ja: "あり（有料）"
 parking_en: "Yes (paid)"
 accessible_parking: true
-pets: not_allowed
+pets: allowed
+pets_note_ja: 条件あり
+pets_note_en: "terms apply"
+pets_url: https://ibaraki-kairakuen.jp/news/detail?id=6206
 official_url: "https://ibaraki-kairakuen.jp/"
 social_urls: ["https://www.instagram.com/kairakuen_ibrk/"]
 editor_notes: "hours and normal fees match official guide (checked 2026-11-25). 梅まつり期間以外は県民無料・開門〜9時は全員無料\npets from official guide 禁止事項; accessible_parking from access page (障害者専用: 表門前5台, 好文亭表門11台, 桜山・桜川にも) (checked 2026-11-29)."
@@ -50,17 +53,10 @@ plantings:
       - start: "09-1"
         end: "09-3"
     editor_notes: "window 09-1–09-3 is a whole-month placeholder"
-  - id: kairakuen-momiji
-    kind: foliage
-    species: momiji
-    windows:
-      - start: "11-2"
-        end: "11-3"
-    editor_notes: "もみじ谷"
   - id: kairakuen-ume
     kind: bloom
     species: ume
     windows:
       - start: "02-3"
         end: "03-1"
-    official_url: "https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260205.html"
+    official_url: "https://ibaraki-kairakuen.jp/zukan/"

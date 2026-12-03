@@ -1,0 +1,28 @@
+schema_version: 1
+id: suwa-plum-grove
+enabled: true
+name_ja: "諏訪梅林"
+name_en: "Suwa Plum Grove"
+name_kana: "すわばいりん"
+prefecture: ibaraki
+municipality: "日立市"
+municipality_slug: hitachi
+address_ja: "諏訪町 字山田"
+maps_url: "https://maps.app.goo.gl/Y1DPuEjhQ5ifwfyf6"
+lat: 36.575317
+lng: 140.617643
+geocode_precision: manual
+point_note: "parking lot"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "https://www.city.hitachi.lg.jp/shisetsu/kanko_bunka/1007556/1003161/index.html"
+plantings:
+  - id: suwa-plum-grove-ume
+    kind: bloom
+    species: ume
+    windows:
+      - start: "02-3"
+        end: "02-3"
+    tree_total: 280

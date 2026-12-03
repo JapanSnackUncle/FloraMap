@@ -1,0 +1,33 @@
+schema_version: 1
+id: kairakuen-sakurayama
+enabled: true
+name_ja: "偕楽園（桜山）"
+name_en: "Kairakuen (Sakurayama)"
+name_kana: "かいらくえん（さくらやま）"
+prefecture: ibaraki
+municipality: "水戸市"
+municipality_slug: mito
+address_ja: "見川１"
+maps_url: "https://maps.app.goo.gl/E71DUMtELroBMSc1A"
+lat: 36.375901
+lng: 140.447471
+geocode_precision: manual
+point_note: "middle of area"
+parking_ja: "あり（無料、有料）"
+parking_en: "Yes (free, paid)"
+accessible_parking: true
+pets: allowed
+official_url: "https://mitokoumon.com/facility/park/sakurayama/"
+social_urls: ["https://www.instagram.com/kairakuen_ibrk/"]
+photos:
+  - file: "69330b8d0bbecb607fc39ab6328b3102.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 60
+plantings:
+  - id: kairakuen-sakurayama-sakura
+    kind: bloom
+    species: sakura
+    windows:
+      - start: "03-3"
+        end: "04-1"

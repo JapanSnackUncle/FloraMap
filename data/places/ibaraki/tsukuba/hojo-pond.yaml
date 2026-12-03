@@ -1,0 +1,32 @@
+schema_version: 1
+id: hojo-pond
+enabled: true
+name_ja: "北条大池"
+name_en: "Hojo Pond"
+name_kana: "ほうじょうおおいけ"
+prefecture: ibaraki
+municipality: "つくば市"
+municipality_slug: tsukuba
+address_ja: "北条1477"
+maps_url: "https://maps.app.goo.gl/baNMuKrgMZWWjdAN8"
+lat: 36.17492
+lng: 140.103107
+geocode_precision: manual
+point_note: "parking lot"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "https://www.ibarakiguide.jp/spot.php?mode=detail&code=850"
+photos:
+  - file: "BIk7ifBmHCXSQJ0.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 47
+plantings:
+  - id: hojo-pond-sakura
+    kind: bloom
+    species: sakura
+    windows:
+      - start: "04-1"
+        end: "04-1"

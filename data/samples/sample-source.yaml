@@ -3,7 +3,7 @@
 # file data/sources.yaml, under a top-level `sources:` list. This sample shows the wrapper plus
 # one fully-populated entry. (Schema: `sourcesFile` / `source` in src/lib/schema.ts.)
 #
-# The watcher checks ONLY what is listed here. `official_url(s)`, `social_urls` and the detail
+# The watcher checks ONLY what is listed here. `official_url`, `social_urls` and the detail
 # links (`hours_url`, `fee_url`, `parking_url`, `pets_url`, closures' `source_url`) on places, plantings,
 # illuminations and festivals are visitor links and are never fetched. (An X or
 # Instagram account that becomes a status source is listed here, under the X/Instagram rules.)
@@ -12,12 +12,17 @@
 #          [private]  kept in the YAML for R / the build; never written to public places.json
 #          [public]   published in places.json
 # Objects are strict: an unknown or misspelt field fails `npm run check-data`.
+# The photo tool's New tab shows each field's comments here as its hint: the comment lines
+# directly above it (no blank line between) and any comment at the end of its line. A
+# commented-out field (`# key: value`) gets its hint the same way. The form's fields and their
+# order come from the schema, not from this file.
 
 # [required] Must be 1. Every YAML file keeps its schema_version. [private]
 schema_version: 1
 
 sources:
   # ---- one source entry --------------------------------------------------------------------
+
   # [required] Permanent slug, lowercase a-z 0-9 and hyphens. Naming rule: <subject>-<kind>
   #   subject = the place ID when everything it covers is at one place, else the festival ID
   #   kind    = `status` if it covers a planting, else `event`
