@@ -12,6 +12,7 @@
 //   POST /__photo-tool/new-place            a new place file (new-files.ts); kept only if the
 //   POST /__photo-tool/new-festival         data check passes with it, else removed again
 //   POST /__photo-tool/new-source           an entry appended to sources.yaml; put back the same way
+//   GET  /__photo-tool/source-check         every planting, event and illumination with its sources
 // Existing files: only the `photos` block of a place YAML, or one species' `pin_photo` block, is ever written
 // (see photo-data.ts).
 
@@ -45,6 +46,7 @@ import type {
   NewOptionsResponse,
   NewPlace,
   NewSource,
+  SourceCheckResponse,
 } from './api.ts';
 import {
   collectCreditPairs,
@@ -55,6 +57,7 @@ import {
   speciesPhotoProblems,
 } from './photo-data.ts';
 import { festivalYaml, placeYaml, schemaProblems, sourceYaml } from './new-files.ts';
+import { checkSources } from './source-check.ts';
 
 const ROOT = process.cwd();
 const DATA_DIR = join(ROOT, 'data');
@@ -372,6 +375,24 @@ async function newFestival(req: Connect.IncomingMessage): Promise<NewFileRespons
   return createFile(file, 'festival', festivalYaml(f));
 }
 
+function sourceCheck(): SourceCheckResponse {
+  const read = (file: string) => (existsSync(file) ? readYaml(file) : null);
+  const list = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
+  return {
+    items: checkSources({
+      places: yamlFilesIn(PLACES_DIR).flatMap((file) => {
+        const doc = readYaml(file);
+        return doc ? [{ path: placePath(file), doc }] : [];
+      }),
+      festivals: yamlFilesIn(FESTIVALS_DIR)
+        .map(readYaml)
+        .filter((d) => d !== null),
+      sources: list(read(SOURCES_FILE)?.sources),
+      species: list(read(SPECIES_FILE)?.species),
+    }),
+  };
+}
+
 function sendJson(res: Parameters<Connect.NextHandleFunction>[1], value: unknown, status = 200) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -409,6 +430,7 @@ const handler: Connect.NextHandleFunction = (req, res, next) => {
   if (req.method === 'POST' && url === '/save') return sendSave(res, save(req));
   if (req.method === 'POST' && url === '/save-species') return sendSave(res, saveSpecies(req));
   if (req.method === 'GET' && url === '/new-options') return sendJson(res, newOptions());
+  if (req.method === 'GET' && url === '/source-check') return sendJson(res, sourceCheck());
   if (
     req.method === 'POST' &&
     (url === '/new-place' || url === '/new-festival' || url === '/new-source')

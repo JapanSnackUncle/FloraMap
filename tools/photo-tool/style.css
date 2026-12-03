@@ -460,3 +460,31 @@ button.link {
   min-width: 0;
   justify-self: start;
 }
+
+/* Source Check tab (SourceCheckTool.tsx) */
+.sources {
+  padding: 0 20px 40px;
+}
+.sources h2 {
+  margin-top: 20px;
+}
+.sources table {
+  border-collapse: collapse;
+  background: #fff;
+}
+.sources th,
+.sources td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 8px;
+  border: 1px solid #e7e5e4;
+}
+.sources .source + .source {
+  margin-top: 6px;
+}
+.sources a {
+  color: #b0245c;
+}
+.sources .url {
+  overflow-wrap: anywhere;
+}

@@ -29,7 +29,7 @@ export interface NewPlace {
   closed_ja: string;
   fee_ja: string;
   parking_ja: string;
-  official_urls: string[];
+  official_url: string;
   social_urls: string[];
 }
 
@@ -83,7 +83,7 @@ export function placeYaml(p: NewPlace): string {
         ['fee_ja', p.fee_ja],
         ['parking_ja', p.parking_ja],
       ]),
-      ...(p.official_urls.length ? [`official_urls: ${list(p.official_urls, true)}`] : []),
+      ...optional([['official_url', p.official_url]]),
       ...(p.social_urls.length ? [`social_urls: ${list(p.social_urls, true)}`] : []),
     ].join('\n') + '\n'
   );

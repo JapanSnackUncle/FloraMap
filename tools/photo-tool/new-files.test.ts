@@ -20,7 +20,7 @@ const place = {
   closed_ja: '',
   fee_ja: '',
   parking_ja: '',
-  official_urls: ['https://example.com/'],
+  official_url: 'https://example.com/',
   social_urls: [],
 };
 

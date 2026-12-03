@@ -97,7 +97,7 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
       closed_ja: f.closed_ja,
       fee_ja: f.fee_ja,
       parking_ja: f.parking_ja,
-      official_urls: lines(f.urls),
+      official_url: f.urls.trim(),
       social_urls: lines(f.socialUrls),
     };
     setBusy(true);
@@ -181,8 +181,8 @@ function PlaceForm({ options, onCreated }: { options: NewOptionsResponse; onCrea
       {text('closed_ja', 'closed_ja')}
       {text('fee_ja', 'fee_ja')}
       {text('parking_ja', 'parking_ja')}
-      <Field label="official_urls" hint="one per line">
-        <textarea rows={2} value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
+      <Field label="official_url" hint="one URL: the venue's or organiser's own page">
+        <input value={f.urls} onChange={(e) => set({ urls: e.target.value })} />
       </Field>
       <Field
         label="social_urls"

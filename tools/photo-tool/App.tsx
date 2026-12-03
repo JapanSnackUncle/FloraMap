@@ -5,6 +5,7 @@
 // - Species: each species' pin close-up (SpeciesTool.tsx).
 // - Pins: pin colour and style candidates side by side on the map (PinsTool.tsx). Saves nothing.
 // - New: forms that add a new place or festival file (NewTool.tsx).
+// - Source Check: which plantings, events and illuminations have a source (SourceCheckTool.tsx).
 // Both tabs stay mounted, so switching keeps unsaved edits.
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -23,6 +24,7 @@ import {
   saveResultText,
   setDimsFor,
   PINS_HASH,
+  SOURCES_HASH,
   SPECIES_HASH,
   startingPair,
   usePairOptions,
@@ -33,24 +35,32 @@ import { CreditLicenseFields, SaveBar } from './fields.tsx';
 import { SpeciesTool } from './SpeciesTool.tsx';
 import { PinsTool } from './PinsTool.tsx';
 import { NewTool } from './NewTool.tsx';
+import { SourceCheckTool } from './SourceCheckTool.tsx';
 
-type Tab = 'places' | 'species' | 'pins' | 'new';
+type Tab = 'places' | 'species' | 'pins' | 'new' | 'sources';
 const TAB_NAMES: Record<Tab, string> = {
   places: 'Places',
   species: 'Species',
   pins: 'Pins',
   new: 'New',
+  sources: 'Source Check',
 };
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(() => {
     const head = location.hash.slice(1).split('/')[0];
-    return head === SPECIES_HASH ? 'species' : head === PINS_HASH ? 'pins' : 'places';
+    return head === SPECIES_HASH
+      ? 'species'
+      : head === PINS_HASH
+        ? 'pins'
+        : head === SOURCES_HASH
+          ? 'sources'
+          : 'places';
   });
   const tabs = (
     <nav className="tabs">
       <h1>Photo tool</h1>
-      {(['places', 'species', 'pins', 'new'] as const).map((t) => (
+      {(['places', 'species', 'pins', 'new', 'sources'] as const).map((t) => (
         <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>
           {TAB_NAMES[t]}
         </button>
@@ -69,6 +79,9 @@ export default function App() {
       {tab === 'pins' && <PinsTool tabs={tabs} />}
       <div hidden={tab !== 'new'}>
         <NewTool tabs={tabs} active={tab === 'new'} />
+      </div>
+      <div hidden={tab !== 'sources'}>
+        <SourceCheckTool tabs={tabs} active={tab === 'sources'} />
       </div>
     </>
   );
@@ -95,7 +108,7 @@ function PlacesTool({ tabs, active }: { tabs: ReactNode; active: boolean }) {
   const [path, setPath] = useState(() => {
     const hash = decodeURIComponent(location.hash.slice(1));
     const head = hash.split('/')[0];
-    return head === SPECIES_HASH || head === PINS_HASH ? '' : hash;
+    return [SPECIES_HASH, PINS_HASH, SOURCES_HASH].includes(head!) ? '' : hash;
   });
   const [drafts, setDrafts] = useState<Record<string, PhotoEntry[]>>({});
   const [selected, setSelected] = useState<string | null>(null);

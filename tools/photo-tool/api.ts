@@ -111,3 +111,32 @@ export interface NewOptionsResponse {
 /** A new file is kept only if the data check passes with it; otherwise it's removed again. */
 export type NewFileResponse =
   { ok: true; file: string; check: string } | { ok: false; error: string };
+
+// ---------- the Source Check tab (source-check.ts)
+
+export interface CheckedSource {
+  id: string;
+  name_ja: string;
+  url: string;
+  vetted: string;
+  index: boolean;
+  /** `fetch: browser`. */
+  browser: boolean;
+}
+
+export interface CheckedItem {
+  type: 'planting' | 'event' | 'illumination';
+  id: string;
+  /** Japanese name(s) of the place(s). */
+  place: string;
+  /** Species (with variety), or the event's or illumination's name. */
+  name: string;
+  /** false: its place is disabled (for an event: all of its places). */
+  enabled: boolean;
+  /** The sources.yaml entries that name this ID; empty = none. */
+  sources: CheckedSource[];
+}
+
+export interface SourceCheckResponse {
+  items: CheckedItem[];
+}

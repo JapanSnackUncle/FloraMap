@@ -13,7 +13,7 @@ import {
 const PLACE = `schema_version: 1
 id: test-park
 name_ja: "テスト公園" # a comment that must survive
-official_urls: ["https://example.jp/"]
+official_url: "https://example.jp/"
 closures:
   weekly: [mon]
 plantings:

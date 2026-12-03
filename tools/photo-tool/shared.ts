@@ -15,6 +15,8 @@ export type Dims = { w: number; h: number };
 export const SPECIES_HASH = 'species';
 /** The Pins tab's address. */
 export const PINS_HASH = 'pins';
+/** The Source Check tab's address. */
+export const SOURCES_HASH = 'sources';
 
 /** The credit/license pair last chosen in either tab (new photos start with it). */
 export function readLastPair(): { credit: string; license: string } | null {

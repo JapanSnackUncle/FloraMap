@@ -133,7 +133,7 @@ const ROWS: { title: string; cells: Cell[] }[] = [
     ],
   },
   {
-    title: 'Festival on',
+    title: 'Event On',
     cells: [
       { label: '花 見頃', spec: { type: 'planting', kind: 'bloom', level: 2 }, festival: true },
       { label: '葉 見頃', spec: { type: 'planting', kind: 'foliage', level: 2 }, festival: true },
@@ -164,7 +164,9 @@ function lookFor(cell: Cell, L: Look, photos: Photos): PinLook {
   if (spec.type === 'illumination') {
     photo = photos.illumination;
     if (spec.state === 'lit') color = L.lit;
-    else filter = spec.state === 'soon' && L.soon === 'colour' ? 'none' : 'grey';
+    else if (spec.state === 'off') color = RING_COLORS.off;
+    if (spec.state !== 'lit')
+      filter = spec.state === 'soon' && L.soon === 'colour' ? 'none' : 'grey';
   } else {
     photo = photos[spec.kind];
     const ramp =
@@ -172,8 +174,10 @@ function lookFor(cell: Cell, L: Look, photos: Photos): PinLook {
         ? { 1: L.starting, 2: RING_COLORS.bloom[2], 3: RING_COLORS.bloom[3] }
         : { 1: RING_COLORS.foliage[1], 2: RING_COLORS.foliage[2], 3: L.leafPast };
     if (spec.level === 0) filter = L.soon === 'colour' ? 'none' : 'grey';
-    else if (spec.level === 4) filter = 'grey';
-    else {
+    else if (spec.level === 4) {
+      color = RING_COLORS.off;
+      filter = 'grey';
+    } else {
       color = ramp[spec.level];
       if (spec.level === 1) pct = spec.pct ?? 50;
       if (spec.level === 3) filter = 'faded';

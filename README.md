@@ -92,6 +92,8 @@ npm run photo-tool   #
 
 **New tab:** forms that create a new place file (required fields plus the common text fields; starts `enabled: false`), a new festival file (places, the plantings it celebrates, and a first edition) or a new source (appended to `data/sources.yaml`; pick places to list their plantings and illuminations, plus festivals). It is written only if the schema accepts it and kept only if the data check then passes; otherwise the file is removed (or sources.yaml put back) and the errors shown. It never edits existing files: plantings, illuminations, closures and further editions are added to the YAML by hand.
 
+**Source Check tab:** every planting, event (festival) and illumination with the `data/sources.yaml` entries that name its ID: those with no source first, then those with sources (name, link, `vetted`, index, browser). An event counts only a source that lists it in `festival_ids`, not one for its plantings. Disabled places are included and tagged; a checkbox hides them. Saves nothing.
+
 **ID naming rules** (for new IDs; a copy of CLAUDE.md's, which wins if they differ). IDs are permanent once live; place IDs are public (`?place=<id>` in every shared link).
 
 - **Spelling:** Hepburn without macrons, long vowels written once (`kodokan`, `kanko`, `ryujin`); hyphens between words, a proper name as one word (`kairakuen`, `tsukubasan`, `senbako`); の, brackets, 第N回 and years dropped; katakana loanwords in English (`flower-park`, `illumination`, `lightup`).
