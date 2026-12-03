@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { t, type Lang } from '../i18n';
-import { accessibleParkingText, featureName, fullAddress, petsText, placeName } from '../labels';
+import { featureName, fullAddress, parkingText, petsText, placeName } from '../labels';
 import type { PublicSource, Species } from '../lib/schema';
-import { OUT_OF_SEASON, type FeatureState, type PlaceStatus } from '../lib/status';
+import { OUT_OF_SEASON, RING_COLORS, type FeatureState, type PlaceStatus } from '../lib/status';
 import { hoursText, periodText, rowText, usualWindowText } from '../listText';
 import StageTag from './StageTag';
 import StatusLine from './StatusLine';
 import { DEBUG } from '../debugDate';
 import { HEADER_ASPECT } from '../lib/photos';
+import { seasonLabel } from '../lib/dates';
 import { socialPlatform } from '../lib/social';
 import { featurePhoto } from '../pins';
 import { PhotoStrip } from './PhotoStrip';
@@ -36,6 +37,30 @@ const isOff = (s: FeatureState) =>
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 /**
+ * Every link on the page goes to another site and opens in a new tab. No ↗ or icon (CLAUDE.md,
+ * "Place page": every link here leaves, so a mark would tell nothing apart); screen readers hear
+ * that it opens a new tab instead.
+ */
+function ExternalLink({
+  url,
+  label,
+  lang,
+  className,
+}: {
+  url: string;
+  label: string;
+  lang: Lang;
+  className?: string;
+}) {
+  return (
+    <a className={className} href={url} target="_blank" rel="noreferrer">
+      {label}
+      <span className="visually-hidden">{t('opensNewTab', lang)}</span>
+    </a>
+  );
+}
+
+/**
  * Links on one row: official pages by `label` (else their site's name), then social media
  * accounts by their platform's (CLAUDE.md, "Social media").
  */
@@ -43,10 +68,12 @@ function Links({
   urls = [],
   social = [],
   label,
+  lang,
 }: {
   urls?: string[];
   social?: string[];
   label?: string;
+  lang: Lang;
 }) {
   const links = [
     ...urls.map((u) => ({ url: u, label: label ?? host(u) })),
@@ -56,37 +83,39 @@ function Links({
   return (
     <span className="page-links">
       {links.map((l) => (
-        <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-          {l.label} ↗
-        </a>
+        <ExternalLink key={l.url} url={l.url} label={l.label} lang={lang} />
       ))}
     </span>
   );
 }
 
-/** A feature's links on one row: 最新情報 (its source), then 紹介ページ (its official_url). */
+/** A feature's links on one row: 最新情報 (a planting's source), then 紹介ページ (a planting's
+ *  official_url; an illumination's active edition's, else the illumination's). A source that is
+ *  also the official URL is shown once, as 紹介ページ. Then an illumination's social media, by
+ *  platform. */
 function FeatureLinks({
   sourceUrl,
   officialUrl,
+  social = [],
   lang,
 }: {
   sourceUrl?: string;
   officialUrl?: string;
+  social?: string[];
   lang: Lang;
 }) {
   const links = [
-    ...(sourceUrl ? [{ url: sourceUrl, label: t('latestInfo', lang) }] : []),
-    ...(officialUrl && officialUrl !== sourceUrl
-      ? [{ url: officialUrl, label: t('aboutPage', lang) }]
+    ...(sourceUrl && sourceUrl !== officialUrl
+      ? [{ url: sourceUrl, label: t('latestInfo', lang) }]
       : []),
+    ...(officialUrl ? [{ url: officialUrl, label: t('aboutPage', lang) }] : []),
+    ...social.map((u) => ({ url: u, label: socialPlatform(u) ?? host(u) })),
   ];
   if (!links.length) return null;
   return (
     <span className="page-links">
       {links.map((l) => (
-        <a key={l.url} href={l.url} target="_blank" rel="noreferrer">
-          {l.label} ↗
-        </a>
+        <ExternalLink key={l.url} url={l.url} label={l.label} lang={lang} />
       ))}
     </span>
   );
@@ -99,7 +128,7 @@ const EVENT_TAG = {
 } as const;
 
 /**
- * A row's text, then a link: 詳細 ↗ to the page with the full terms (CLAUDE.md, "Detail links"),
+ * A row's text, then a link: 詳細 to the page with the full terms (CLAUDE.md, "Detail links"),
  * or `label` (地図 on the address row). The link alone when there's no text; null when neither,
  * so `Info` drops the row. A function, not a component: an element is never empty, so `Info`
  * would keep a blank row.
@@ -114,16 +143,10 @@ function withDetails(
   return (
     <>
       {text}
-      {url && (
-        <a
-          className={`detail-link${text ? ' after-text' : ''}`}
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {label} ↗
-        </a>
-      )}
+      {/* A plain space, not a margin: dropped where the link wraps to a new line, so it starts
+          flush with the text above. */}
+      {text && url ? ' ' : null}
+      {url && <ExternalLink className="detail-link" url={url} label={label} lang={lang} />}
     </>
   );
 }
@@ -149,17 +172,22 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
       : '';
   const edition =
     s.type === 'illumination' ? il?.editions.find((e) => e.from && e.from === s.from) : undefined;
-  // 最新情報 goes with the status line it backs: a planting's report or forecast row, or an
-  // illumination's announced or cancelled edition (never last season's borrowed dates, which
-  // match no edition here).
+  // 最新情報 goes with the status line it backs: a planting's report or forecast row.
+  // Illuminations have no 最新情報, only 紹介ページ (below).
   const source =
-    s.type === 'planting'
-      ? s.report?.source_id
-        ? sources.find((x) => x.id === s.report!.source_id)
-        : undefined
-      : s.cancelled || edition?.dates_announced
-        ? sources.find((x) => x.illumination_ids?.includes(s.id))
+    s.type === 'planting' && s.report?.source_id
+      ? sources.find((x) => x.id === s.report!.source_id)
+      : undefined;
+  // An illumination's 紹介ページ: the active edition's official_url (this season's cancelled
+  // edition, or the announced one shown; never last season's borrowed dates, which match no
+  // edition here), else the illumination's own. Never its source.
+  const activeEdition =
+    s.type === 'illumination' && s.cancelled
+      ? il?.editions.find((e) => e.cancelled && e.season === seasonLabel(today))
+      : edition?.dates_announced
+        ? edition
         : undefined;
+  const aboutUrl = il ? (activeEdition?.official_url ?? il.official_url) : planting?.official_url;
   const fee = pick(lang, edition?.fee_ja, edition?.fee_en);
   const hasFee = Boolean(fee || edition?.fee_url);
   // An announced illumination shows its dates and hours as rows, the same from the lead-up to the
@@ -200,10 +228,11 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
             )}
           </>
         )}
-        {/* An official URL that is also the source is shown once, as 最新情報. */}
+        {/* An official URL that is also the source is shown once, as 紹介ページ. */}
         <FeatureLinks
           sourceUrl={source?.url}
-          officialUrl={planting?.official_url ?? edition?.official_url ?? il?.official_url}
+          officialUrl={aboutUrl}
+          social={il?.social_urls}
           lang={lang}
         />
       </span>
@@ -294,6 +323,12 @@ export default function PlacePage(props: Props) {
                     <strong>{pick(lang, f.name_ja, f.name_en)}</strong>
                     <span
                       className={`stage-tag ${status === 'upcoming' ? 'muted' : `event-${status}`}`}
+                      // 開催予定 looks like 開花前: the empty ring's grey, as StageTag's muted pill
+                      style={
+                        status === 'upcoming'
+                          ? ({ '--stage': RING_COLORS.track } as CSSProperties)
+                          : undefined
+                      }
                     >
                       {t(EVENT_TAG[status], lang)}
                     </span>
@@ -307,6 +342,9 @@ export default function PlacePage(props: Props) {
                       <dl className="page-info">
                         <Info label={t('period', lang)}>
                           {from && to ? periodText(from, to, lang) : null}
+                        </Info>
+                        <Info label={t('eventHours', lang)}>
+                          {pick(lang, e.hours_ja, e.hours_en)}
                         </Info>
                         <Info label={t('fees', lang)}>
                           {withDetails(pick(lang, e.fee_ja, e.fee_en), e.fee_url, lang)}
@@ -324,6 +362,7 @@ export default function PlacePage(props: Props) {
                     urls={url ? [url] : []}
                     social={f.social_urls}
                     label={t('eventInfo', lang)}
+                    lang={lang}
                   />
                 </li>
               );
@@ -344,24 +383,30 @@ export default function PlacePage(props: Props) {
           <Info label={t('fees', lang)}>
             {withDetails(pick(lang, p.fee_ja, p.fee_en), p.fee_url, lang)}
           </Info>
-          <Info label={t('parking', lang)}>
-            {withDetails(pick(lang, p.parking_ja, p.parking_en), p.parking_url, lang)}
-          </Info>
-          <Info label={t('accessibleParking', lang)}>{accessibleParkingText(p, lang)}</Info>
-          <Info label={t('pets', lang)}>
-            {p.pets ? withDetails(petsText(p, lang), p.pets_url, lang) : null}
-          </Info>
-          {/* name_kana stays in places.json for search, but isn't shown. */}
+          {/* Getting there: the address with its 地図 link, then parking. name_kana stays in
+              places.json for search, but isn't shown. */}
           <Info label={t('address', lang)}>
             {withDetails(fullAddress(p), p.maps_url, lang, t('mapLink', lang))}
           </Info>
-          <Info label={t('officialSite', lang)}>
-            {p.official_urls?.length ? <Links urls={p.official_urls} /> : null}
+          <Info label={t('parking', lang)}>
+            {withDetails(parkingText(p, lang), p.parking_url, lang)}
           </Info>
-          <Info label={t('socialMedia', lang)}>
-            {p.social_urls?.length ? <Links social={p.social_urls} /> : null}
+          <Info label={t('pets', lang)}>
+            {p.pets ? withDetails(petsText(p, lang), p.pets_url, lang) : null}
           </Info>
         </dl>
+        {/* The place's links on one line, like a festival's 開催情報 row: 公式サイト, then its
+            social media by platform. */}
+        {(p.official_url || p.social_urls?.length) && (
+          <div className="info-links">
+            <Links
+              urls={p.official_url ? [p.official_url] : []}
+              social={p.social_urls}
+              label={t('officialSite', lang)}
+              lang={lang}
+            />
+          </div>
+        )}
       </section>
 
       {off.length > 0 && (

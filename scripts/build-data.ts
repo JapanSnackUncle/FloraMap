@@ -394,6 +394,8 @@ export function buildData(
     if (doc.pets_url && !doc.pets) err(file, 'pets_url needs pets (allowed or not_allowed)');
 
     for (const p of doc.plantings ?? []) {
+      if (p.species_variety_en !== undefined && !p.species_variety)
+        err(file, `planting ${p.id}: species_variety_en needs species_variety`);
       if (speciesDoc && !speciesIds.has(p.species))
         err(file, `planting ${p.id}: unknown species "${p.species}"`);
       if (p.species === ILLUMINATION_SPECIES)
@@ -690,6 +692,8 @@ const RANGE_DASH = /[–—~～]/;
 const YEAR = /(?<!\d)20\d\d(?=年|[-/:.])/;
 /** Festival-level text that must hold every year. */
 const FESTIVAL_YEARLESS = [
+  'hours_ja',
+  'hours_en',
   'fee_ja',
   'fee_en',
   'parking_ja',

@@ -82,7 +82,10 @@ export const ILLUMINATION_LABELS = {
 } as const;
 
 export const RING_COLORS = {
-  track: '#E7E5E4',
+  /** Level 0 (開花前, 青葉), まもなく, and the unfilled part of a 咲き始め ring: "not yet". */
+  track: '#F0EEEC',
+  /** シーズン外: darker than the track, so "over" doesn't look like "not yet". */
+  off: '#B8B2AD',
   bloom: { 1: '#E0457B', 2: '#B0245C', 3: '#9E7F89' },
   foliage: { 1: '#E9A23B', 2: '#C2410C', 3: '#A88E7C' },
   lit: '#E6B333',
@@ -634,9 +637,11 @@ export interface FestivalEvent {
   year?: number;
   /** Official link: the shown edition's `official_url` if it has one, else the festival's. */
   url?: string;
-  /** Fees, parking and evening events, set by set (`_ja`, `_en`, `_url`): the shown edition's if
+  /** Hours, fees, parking and evening events, set by set (`_ja`, `_en`, `_url`): the shown edition's if
    *  it has any of them, else the festival's (so an old English text or link never sits beside a
    *  new Japanese one). */
+  hours_ja?: string;
+  hours_en?: string;
   fee_ja?: string;
   fee_en?: string;
   fee_url?: string;
@@ -650,6 +655,7 @@ export interface FestivalEvent {
 type EventDetails = Omit<FestivalEvent, 'festival' | 'status' | 'from' | 'to' | 'year'>;
 
 const DETAIL_SETS = [
+  ['hours_ja', 'hours_en'],
   ['fee_ja', 'fee_en', 'fee_url'],
   ['parking_ja', 'parking_en', 'parking_url'],
   ['night_events_ja', 'night_events_en'],

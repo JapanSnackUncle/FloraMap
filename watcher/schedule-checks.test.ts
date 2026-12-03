@@ -38,12 +38,31 @@ describe('festivals and illuminations, on real dates', () => {
     expect(due('2026-12-01').has('mito-ume-matsuri-status')).toBe(true); // never checked
   });
 
-  it('a festival with no dated edition expects its plantings’ season (春バラ: rose season start)', () => {
-    const r = due('2027-03-01')
-      .get('ibaraki-flower-park-event')!
+  it('an unannounced festival expects last year’s dates one year on (あじさい祭り: 2026-06-13)', () => {
+    const r = due('2027-04-01')
+      .get('kitaibaraki-ajisai-status')!
       .reasons.map((x) => x.text);
     expect(r).toContain(
-      'ibaraki-flower-park-bara-matsuri ibaraki-flower-park-bara-matsuri-2027 not announced, expected 2027-04-20 (50 days): weekly',
+      'kitaibaraki-ajisai-matsuri kitaibaraki-ajisai-matsuri-2027 not announced, expected 2027-06-13 (73 days): weekly',
+    );
+  });
+
+  it('a festival with no dated edition expects its plantings’ season (あじさい祭り without its 2026 dates: hydrangea season start)', () => {
+    // No real festival lacks a dated edition now, so drop あじさい祭り's dated ones from a copy.
+    const undated = {
+      ...docs,
+      festivals: docs.festivals.map((f) =>
+        f.id === 'kitaibaraki-ajisai-matsuri'
+          ? { ...f, editions: f.editions.filter((e) => !e.from) }
+          : f,
+      ),
+    };
+    // Window 6/11 − starting_days 7 − LEAD 14 = 5/21.
+    const r = scheduleChecks(undated, EMPTY_STATE, '2027-04-01')
+      .find((d) => d.source.id === 'kitaibaraki-ajisai-status')!
+      .reasons.map((x) => x.text);
+    expect(r).toContain(
+      'kitaibaraki-ajisai-matsuri kitaibaraki-ajisai-matsuri-2027 not announced, expected 2027-05-21 (50 days): weekly',
     );
   });
 });

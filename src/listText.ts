@@ -97,7 +97,7 @@ function hoursWithNote(h: HoursRow, lang: Lang): string {
 }
 
 /**
- * 点灯時間 / Lighting hours, the same whatever today is (CLAUDE.md, "Illumination states"):
+ * 点灯時間 / Hours, the same whatever today is (CLAUDE.md, "Illumination states"):
  * rows in date order (a longer row first where two start together); a row covering the whole run
  * shows its hours alone, any other row its dates first. Empty with no rows.
  */

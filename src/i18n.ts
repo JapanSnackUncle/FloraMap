@@ -52,7 +52,7 @@ export const strings = {
   closedToday: { ja: '本日休園', en: 'Closed today' },
   // The place page's イベント section (CLAUDE.md, "イベント / Events section").
   events: { ja: 'イベント', en: 'Events' },
-  eventOn: { ja: '開催中', en: 'On now' },
+  eventOn: { ja: '開催中', en: 'Ongoing' },
   eventUpcoming: { ja: '開催予定', en: 'Upcoming' },
   eventCancelled: { ja: '中止', en: 'Cancelled' },
   cancelledYear: { ja: '{y}年は中止', en: 'Cancelled in {y}' },
@@ -76,17 +76,17 @@ export const strings = {
   eventInfo: { ja: '開催情報', en: 'Event info' },
   /** An illumination's or festival edition's dates; an illumination's lighting hours. */
   period: { ja: '期間', en: 'Dates' },
-  lightingHours: { ja: '点灯時間', en: 'Lighting hours' },
+  lightingHours: { ja: '点灯時間', en: 'Hours' },
   visitorInfo: { ja: '施設情報', en: 'Visitor info' },
   hours: { ja: '営業時間', en: 'Hours' },
   closedDays: { ja: '休業日', en: 'Closed' },
   fees: { ja: '料金', en: 'Fees' },
   parking: { ja: '駐車場', en: 'Parking' },
   /** CLAUDE.md, "Pets and disabled parking". */
-  accessibleParking: { ja: '障害者用駐車場', en: 'Parking for disabled visitors' },
-  accessibleParkingYes: { ja: 'あり', en: 'Available' },
-  accessibleParkingNo: { ja: 'なし', en: 'None' },
-  pets: { ja: 'ペット同伴', en: 'Pets' },
+  /** Added to the 駐車場 row from accessible_parking (labels.ts parkingText). */
+  accessibleParkingYes: { ja: '障害者用あり', en: 'spaces for disabled visitors' },
+  accessibleParkingNo: { ja: '障害者用なし', en: 'no spaces for disabled visitors' },
+  pets: { ja: 'ペット', en: 'Pets' },
   petsAllowed: { ja: '可', en: 'Allowed' },
   petsNotAllowed: { ja: '不可', en: 'Not allowed' },
   /** Added to every 不可: facilities open to the public can't refuse assistance dogs (身体障害者補助犬法). */
@@ -94,15 +94,18 @@ export const strings = {
   address: { ja: '住所', en: 'Address' },
   /** The address row's link to the place on Google Maps (maps_url). */
   mapLink: { ja: '地図', en: 'Map' },
+  /** Read out after every link on the place page (they all open another site in a new tab). */
+  opensNewTab: { ja: '（新しいタブで開く）', en: ' (opens in a new tab)' },
   /** A row's detail link (hours_url, fee_url, parking_url, pets_url, closures.source_url). */
   details: { ja: '詳細', en: 'Details' },
   officialSite: { ja: '公式サイト', en: 'Official site' },
-  socialMedia: { ja: 'SNS', en: 'Social media' },
+  /** A festival's hours (CLAUDE.md, "イベント / Events section"). */
+  eventHours: { ja: '開催時間', en: 'Hours' },
   nightEvents: { ja: '夜の催し', en: 'Evening events' },
   outOfSeason: { ja: 'シーズン外', en: 'Out of season' },
   /** The map legend (CLAUDE.md, "Legend"): its button, and its festival dot label. */
   legend: { ja: 'アイコン説明', en: 'Legend' },
-  legendFestival: { ja: 'イベント開催中', en: 'Festival on' },
+  legendFestival: { ja: 'イベント開催中', en: 'Event On' },
   /** Hover text on a group pin: the best place's name and how many more. */
   groupMore: { ja: '{name} +{n}', en: '{name} +{n}' },
   loadError: {

@@ -11,7 +11,7 @@
 # Dates are ISO (2027-02-22), Japan time. Ranges in public *_ja text use 〜 (U+301C).
 # YEAR-SPECIFIC details (dates, prices, counts) go on the EDITION, not the festival. The festival
 # level holds only what is true every year, written without dates; the build fails on a year
-# (2026年, 2026:, 2026-04-14) in the festival-level fee/parking/night_events fields.
+# (2026年, 2026:, 2026-04-14) in the festival-level hours/fee/parking/night_events fields.
 # English fields (*_en) hold R's translations: never machine-translate them.
 
 # [required] Must be 1. [private]
@@ -41,9 +41,13 @@ planting_ids: [sample-park-ume]
 # [public]. Each set (`_ja`, `_en` and, for fee and parking, `_url`: a detail link shown as 詳細)
 # is replaced as a whole by the shown edition's if the edition has any field of it. (The place's own fee/parking live on the place file; these are what
 # applies DURING the festival.)
+# The festival's own hours, shown as 開催時間 / "Hours" under 期間. Free text, one period per line
+# where they change (like the place's hours_ja).
+hours_ja: "9:00〜16:00"
+hours_en: "9:00–16:00"
 fee_ja: "梅まつり期間中は入園料が変わります"
 fee_en: "Admission differs during the festival"
-# [optional] Detail link: ONE page with the full fees, shown as 詳細 / "Details ↗" at the end of
+# [optional] Detail link: ONE page with the full fees, shown as 詳細 / "Details" at the end of
 # the row. Here, only a page the organiser keeps up every year. Never fetched. [public]
 fee_url: "https://example.jp/sample-park/ume-matsuri/fees/"
 parking_ja: "期間中は有料"
@@ -85,7 +89,7 @@ editions:
     # Shown instead of the festival's `official_url` while this edition is the one shown. A page
     # the organiser keeps updating each year belongs on the festival instead. [public]
     official_url: "https://example.jp/sample-park/ume-matsuri/2027/"
-    # [optional] THIS year's details; same eight fields as the festival. Each set (_ja, _en,
+    # [optional] THIS year's details; same ten fields as the festival. Each set (_ja, _en,
     # _url) replaces the festival's while this edition is shown. [public]
     fee_ja: "大人500円（通常300円）、小中学生250円"
     fee_en: "Adults ¥500 (normally ¥300), children ¥250"

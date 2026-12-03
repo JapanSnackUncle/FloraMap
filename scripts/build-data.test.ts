@@ -365,20 +365,32 @@ describe('the build fails on', () => {
     );
   });
 
-  it('a list for official_url (one link below place level), but not a single URL', () => {
+  it('a list for official_url (one link everywhere, places included), but not a single URL', () => {
     const withUrl = (field: string) =>
       PLACE.replace(
         '        dates_announced: true\n        hours:',
         `        dates_announced: true\n        ${field}\n        hours:`,
       );
+    const onPlace = (field: string) => ({
+      'places/ibaraki/mito/test-park.yaml': PLACE.replace(
+        'geocode_precision: lot\n',
+        `$&${field}\n`,
+      ),
+    });
     fails(
       {
         'places/ibaraki/mito/test-park.yaml': withUrl(
           'official_url: ["https://example.com/a", "https://example.com/b"]',
         ),
       },
-      'official_url',
+      'official_url: must be one URL, not a list',
     );
+    fails(
+      onPlace('official_url: ["https://example.com/a", "https://example.com/b"]'),
+      'official_url: must be one URL, not a list',
+    );
+    fails(onPlace('official_urls: ["https://example.com/a"]'), 'official_urls');
+    expect(errorsFor(onPlace('official_url: "https://example.com/"'))).toEqual([]);
     fails(
       {
         'places/ibaraki/mito/test-park.yaml': withUrl('official_urls: ["https://example.com/a"]'),
@@ -392,7 +404,16 @@ describe('the build fails on', () => {
     ).toEqual([]);
   });
 
-  it('a year in festival-level fee, parking or evening-event text, but not on an edition', () => {
+  it('a year in festival-level hours, fee, parking or evening-event text, but not on an edition', () => {
+    fails(
+      {
+        'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
+          'editions:',
+          'hours_ja: "2026年は9:00〜16:00"\neditions:',
+        ),
+      },
+      'hours_ja: names a year',
+    );
     fails(
       {
         'festivals/ibaraki/test-ume-matsuri.yaml': FESTIVAL.replace(
@@ -451,6 +472,23 @@ describe('the build fails on', () => {
         ),
       }),
     ).toEqual([]);
+  });
+
+  it('species_variety_en without species_variety; a translation or false is fine', () => {
+    const at = (s: string) => ({
+      'places/ibaraki/mito/test-park.yaml': PLACE.replace('    species: ume\n', `$&${s}`),
+    });
+    fails(at('    species_variety_en: "Double"\n'), 'species_variety_en needs species_variety');
+    fails(at('    species_variety_en: false\n'), 'species_variety_en needs species_variety');
+    for (const ok of ['"Shirokaga"', 'false'])
+      expect(
+        errorsFor(at(`    species_variety: "白加賀"\n    species_variety_en: ${ok}\n`)),
+        ok,
+      ).toEqual([]);
+    fails(
+      at('    species_variety: "白加賀"\n    species_variety_en: true\n'),
+      'species_variety_en',
+    );
   });
 
   it('a maps_url that is not a Google Maps link', () => {

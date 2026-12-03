@@ -31,7 +31,11 @@ const monthDay = z
   .string()
   .regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'must be MM-DD like "12-31"');
 
-const url = z.url();
+/** One link. A list where one URL belongs (`official_url`, the detail links, `maps_url`) fails
+ *  with a message that says so, rather than zod's "expected string, received array". */
+const url = z.url({
+  error: (iss) => (Array.isArray(iss.input) ? 'must be one URL, not a list' : undefined),
+});
 /** The place's or organiser's own social media accounts (CLAUDE.md, "Social media"): profile URLs
  *  on a known platform only. Visitor links, never fetched. */
 const socialUrls = z.array(
@@ -151,6 +155,9 @@ export const planting = z.strictObject({
   kind: z.enum(['bloom', 'foliage']),
   species: slug,
   species_variety: text.optional(),
+  /** English mode (CLAUDE.md, \"bloom/foliage\"): R's translation; `false` = show no variety in
+   *  English; left out = the Japanese variety, like every other `*_en`. */
+  species_variety_en: z.union([text, z.literal(false)]).optional(),
   featured: z.boolean().optional(),
   windows: z.array(usualWindow).optional(),
   official_url: url.optional(),
@@ -187,8 +194,8 @@ export const illuminationEdition = z.strictObject({
   fee_en: text.optional(),
   /** A page with the full fees, linked as 詳細 after them (CLAUDE.md, "Detail links"). */
   fee_url: url.optional(),
-  /** A page for this season only. The place page shows it instead of the illumination's
-   *  `official_url` while this edition is the one shown (CLAUDE.md, "Place page"). */
+  /** A page for this season. The place page's 紹介ページ while this edition is the active one,
+   *  instead of the illumination's `official_url` (CLAUDE.md, "Place page"). */
   official_url: url.optional(),
   editor_notes: text.optional(),
 });
@@ -198,7 +205,11 @@ export const illumination = z.strictObject({
   kind: z.literal('illumination'),
   name_ja: text,
   name_en: text.optional(),
+  /** A general page about the illumination: 紹介ページ when the active edition has none. */
   official_url: url.optional(),
+  /** The illumination's own social media accounts, after 紹介ページ on its row
+   *  (CLAUDE.md, "Social media"). Visitor links, never fetched. */
+  social_urls: socialUrls.optional(),
   /** On-location photos, for the place page. Not the pin image: see
    *  ILLUMINATION_SPECIES (photos.ts). */
   photos: z.array(photo).optional(),
@@ -260,7 +271,9 @@ export const placeFile = z.strictObject({
   pets_note_ja: text.optional(),
   pets_note_en: text.optional(),
   pets_url: url.optional(),
-  official_urls: z.array(url).optional(),
+  /** The venue's or organiser's own page, shown as 公式サイト in the link line at the end of
+   *  施設情報 (CLAUDE.md, "Official links"). One URL, like every other official_url. */
+  official_url: url.optional(),
   social_urls: socialUrls.optional(),
   /**
    * On-location photos of the place, files in photos/places/<prefecture>/<municipality>/<place-id>/. The place page shows them in
@@ -286,8 +299,10 @@ export const festivalEdition = z.strictObject({
   /** Pages for this year only. The place page shows these instead of the festival's
    *  `official_url` while this edition is the one shown (CLAUDE.md, "イベント / Events section"). */
   official_url: url.optional(),
-  /** This year's fees, parking and evening events. Each set (`_ja`, `_en`, `_url`) replaces the
-   *  festival's while this edition is shown; the festival keeps only what holds every year. */
+  /** This year's hours, fees, parking and evening events. Each set (`_ja`, `_en`, `_url`) replaces
+   *  the festival's while this edition is shown; the festival keeps only what holds every year. */
+  hours_ja: text.optional(),
+  hours_en: text.optional(),
   fee_ja: text.optional(),
   fee_en: text.optional(),
   fee_url: url.optional(),
@@ -305,6 +320,8 @@ export const festivalFile = z.strictObject({
   name_en: text.optional(),
   place_ids: z.array(slug).min(1),
   planting_ids: z.array(slug).min(1),
+  hours_ja: text.optional(),
+  hours_en: text.optional(),
   fee_ja: text.optional(),
   fee_en: text.optional(),
   fee_url: url.optional(),

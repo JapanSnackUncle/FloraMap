@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { accessibleParkingText, breakName, petsText } from './labels';
-import type { PlaceStatus } from './lib/status';
+import { breakName, featureName, parkingText, petsText } from './labels';
+import type { Species } from './lib/schema';
+import type { FeatureState, PlaceStatus } from './lib/status';
 
 type Place = PlaceStatus['place'];
 const place = (fields: Partial<Place>) => fields as Place;
@@ -39,11 +40,51 @@ describe('petsText', () => {
   });
 });
 
-describe('accessibleParkingText', () => {
-  it('says あり / なし, and nothing when empty', () => {
-    expect(accessibleParkingText(place({ accessible_parking: true }), 'ja')).toBe('あり');
-    expect(accessibleParkingText(place({ accessible_parking: false }), 'en')).toBe('None');
-    expect(accessibleParkingText(place({}), 'ja')).toBe('');
+// CLAUDE.md, "bloom/foliage": the variety in brackets; English uses species_variety_en, hides it
+// when that is false, and falls back to the Japanese when it's left out.
+describe('featureName with a variety', () => {
+  const species = [{ id: 'ume', name_ja: '梅', name_en: 'Plum' }] as Species[];
+  const s = { type: 'planting', id: 'p-ume' } as FeatureState;
+  const withVariety = (extra: object) =>
+    ({
+      place: { plantings: [{ id: 'p-ume', species: 'ume', species_variety: '白加賀', ...extra }] },
+    }) as unknown as PlaceStatus;
+
+  it('shows the Japanese variety in Japanese mode', () => {
+    expect(featureName(s, withVariety({}), species, 'ja')).toBe('梅（白加賀）');
+    expect(featureName(s, withVariety({ species_variety_en: false }), species, 'ja')).toBe(
+      '梅（白加賀）',
+    );
+  });
+
+  it('uses the translation, hides the variety for false, else falls back to the Japanese', () => {
+    expect(featureName(s, withVariety({ species_variety_en: 'Shirokaga' }), species, 'en')).toBe(
+      'Plum (Shirokaga)',
+    );
+    expect(featureName(s, withVariety({ species_variety_en: false }), species, 'en')).toBe('Plum');
+    expect(featureName(s, withVariety({}), species, 'en')).toBe('Plum (白加賀)');
+  });
+});
+
+describe('parkingText', () => {
+  it('adds disabled parking after the parking text', () => {
+    const p = place({ parking_ja: 'あり（600円）', parking_en: 'Available (¥600)' });
+    expect(parkingText({ ...p, accessible_parking: true }, 'ja')).toBe(
+      'あり（600円）、障害者用あり',
+    );
+    expect(parkingText({ ...p, accessible_parking: false }, 'en')).toBe(
+      'Available (¥600); no spaces for disabled visitors',
+    );
+    expect(parkingText(p, 'ja')).toBe('あり（600円）');
+  });
+
+  it('shows either part alone, and nothing when both are empty', () => {
+    expect(parkingText(place({ accessible_parking: true }), 'en')).toBe(
+      'spaces for disabled visitors',
+    );
+    // English falls back to the Japanese parking text.
+    expect(parkingText(place({ parking_ja: 'なし' }), 'en')).toBe('なし');
+    expect(parkingText(place({}), 'ja')).toBe('');
   });
 });
 

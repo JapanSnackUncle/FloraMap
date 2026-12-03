@@ -44,7 +44,7 @@ municipality_slug: mito
 address_ja: "常磐町1-1-1"
 # [optional for now] The place on Google Maps: the share link from the Maps app
 # (maps.app.goo.gl/…) opens its own listing, not a search. Only maps.app.goo.gl or
-# google.com / google.co.jp /maps links pass the build. Shown as 地図 / "Map ↗" after the
+# google.com / google.co.jp /maps links pass the build. Shown as 地図 / "Map" after the
 # address, for directions. Never fetched. [public]
 maps_url: "https://maps.app.goo.gl/SampleParkLink"
 
@@ -60,7 +60,7 @@ point_note: "main gate"
 
 # Practical info: Japanese, plus R's English translation where there is one. English mode
 # falls back to the Japanese text while *_en is empty. All [optional], [public].
-hours_ja: "9:00〜17:00（11月〜2月は16:30まで）"
+hours_ja: "9:00〜17:00（11月〜2月は16:30まで）" # use |- to split lines
 hours_en: "9:00–17:00 (until 16:30 from November to February)"
 # [optional] Detail link: the venue's hours page, shown as 詳細 on the 営業時間 row. [public]
 hours_url: "https://example.jp/sample-park/guide/hours/"
@@ -69,14 +69,14 @@ closed_en: "Mondays (next day if a holiday), Dec 29–31"
 fee_ja: "大人300円、小中学生150円"
 fee_en: "Adults ¥300, children ¥150"
 # [optional] Detail links (hours_url, fee_url, parking_url, pets_url; closures' source_url too): ONE page
-# with the full terms, shown as 詳細 / "Details ↗" at the end of the row. Keep the text short
+# with the full terms, shown as 詳細 / "Details" at the end of the row. Keep the text short
 # (about 2 lines) and let the page hold the rest. Never fetched by the watcher. [public]
 fee_url: "https://example.jp/sample-park/fees/"
-parking_ja: "約200台、無料"
-parking_en: "About 200 spaces, free"
+parking_ja: "「あり（無料）」 / 「あり（600円）」 / 「あり（無料・有料）」"
+parking_en: " Yes (free)   Yes (¥)   Yes (free and paid) "
 # parking_url: "https://example.jp/sample-park/access/#parking"
 
-# [optional] true / false. Shown as 障害者用駐車場：あり / なし. Leave out if unknown. [public]
+# [optional] true / false. Added to the 駐車場 row: 「…、障害者用あり」 / 「…、障害者用なし」. Leave out if unknown. [public]
 accessible_parking: true
 # [optional] `allowed` or `not_allowed`. The app appends 「（補助犬は可）」 to every
 # not_allowed itself (assistance dogs can't be refused). Leave out if unknown. [public]
@@ -89,14 +89,14 @@ pets_note_en: "on a leash"
 # sort out before leaving home (e.g. vaccination). [public]
 pets_url: "https://example.jp/sample-park/faq/pets/"
 
-# [optional] Visitor-facing links, a LIST here (unlike plantings, illuminations and festivals,
-# which take a single `official_url`). Shown by site name under 公式サイト. Never fetched by the
-# watcher: it only reads data/sources.yaml. [public]
-official_urls: ["https://example.jp/sample-park/"]
+# [optional] ONE page: the venue's or organiser's own site (a list fails the build, as for
+# every official_url). Shown as 公式サイト in the link line at the end of 施設情報. Never
+# fetched by the watcher: it only reads data/sources.yaml. [public]
+official_url: "https://example.jp/sample-park/"
 # [optional] Profile URLs of accounts run by the PLACE ITSELF (not a general tourism account
 # covering many places). The platform is read from the domain: x.com / twitter.com, instagram.com,
 # facebook.com, youtube.com, line.me / lin.ee, tiktok.com; any other domain fails the build.
-# Shown as text links named after the platform ("Instagram ↗") in practical info. Visitor links
+# Shown as text links named after the platform ("Instagram") after 公式サイト. Visitor links
 # only, never fetched. [public]
 social_urls: ["https://www.instagram.com/sample_park/", "https://x.com/sample_park"]
 
@@ -148,6 +148,10 @@ plantings:
     # [optional] Free-text variety. A variety whose window doesn't overlap its species' is a
     # different outing and should become a species of its own (e.g. sakura-kawazu).
     species_variety: "白加賀"
+    # [optional] English mode: R's translation ("Plum (Shirokaga)"), or `false` to show no
+    # variety in English. Left out = the Japanese variety, like every other *_en. Needs
+    # species_variety. [public]
+    species_variety_en: false
     # [optional] true marks the place's flagship flora; only breaks ties within a pin rank.
     featured: true
     # [optional] Usual 見頃 (例年の見頃) as a LIST of month + third: 1 = 上旬, 2 = 中旬,
@@ -196,8 +200,11 @@ illuminations:
     # [optional] English name. [public]
     name_en: "Sample Park Illumination"
     # [optional] ONE general page about the illumination (a single URL; a list fails the build).
-    # Shown as 紹介ページ / "About". [public]
+    # Shown as 紹介ページ / "About" when the active edition has no `official_url`. [public]
     official_url: "https://example.jp/sample-park/illumination/"
+    # [optional] The illumination's own social media accounts (not one per edition). Shown after
+    # 紹介ページ, named after the platform. Same rules as the place's `social_urls`. [public]
+    # social_urls: ["https://www.instagram.com/sample_illumination/"]
     # [optional] On-location shots for the place page (NOT its pin: all illuminations share the
     # `illumination` entry's pin_photo in species.yaml). Same fields as the place `photos`.
     photos:
@@ -230,8 +237,9 @@ illuminations:
         fee_ja: "入園料のみ"             # [optional] fee for this edition
         fee_en: "Admission only"       # [optional]
         # fee_url: "https://example.jp/sample-park/illumination/fees/"   # [optional] detail link
-        # [optional] ONE page for this season only (a single URL). The place page shows it instead
-        # of the illumination's `official_url` while this edition is the one shown. [public]
+        # [optional] ONE page for this season (a single URL). Shown as 紹介ページ / "About" while
+        # this edition is the active one (announced and shown, or cancelled this season), instead
+        # of the illumination's `official_url`. [public]
         official_url: "https://example.jp/sample-park/illumination/2026/"
         editor_notes: "dates from the official announcement (2026-09-27)"   # [optional] [private]
       - season: "2027-28"              # an unannounced follow-on edition (no dates yet)

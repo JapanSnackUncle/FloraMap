@@ -822,9 +822,11 @@ describe('festivals and filters', () => {
       expect(url('2028-02-11')).toBe('https://example.com/matsuri/'); // 2028: none of its own
     });
 
-    it("shows the edition's fee, parking and evening text pair by pair, else the festival's", () => {
+    it("shows the edition's hours, fee, parking and evening text pair by pair, else the festival's", () => {
       const f = {
         ...fest,
+        hours_ja: '9:00〜16:00',
+        hours_en: '9:00–16:00',
         parking_ja: '専用なし',
         parking_en: 'No parking',
         fee_ja: '無料',
@@ -842,6 +844,7 @@ describe('festivals and filters', () => {
       // The edition's pair replaces the festival's: no stale English beside the new Japanese.
       expect([e.parking_ja, e.parking_en]).toEqual(['専用なし。メイン日のみ臨時無料', undefined]);
       expect(e.fee_ja).toBe('無料');
+      expect([e.hours_ja, e.hours_en]).toEqual(['9:00〜16:00', '9:00–16:00']);
     });
 
     it("takes a detail link with its text: the edition's set, else the festival's", () => {

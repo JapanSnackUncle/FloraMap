@@ -17,8 +17,14 @@ export function stageLabel(s: FeatureState, lang: Lang): string {
 
 /** Ring colour for a feature's stage (CLAUDE.md, Map UI). */
 export function stageColor(s: FeatureState): string {
-  if (s.type === 'illumination') return s.state === 'lit' ? RING_COLORS.lit : RING_COLORS.track;
-  if (s.level === 0 || s.level === 4) return RING_COLORS.track;
+  if (s.type === 'illumination')
+    return s.state === 'lit'
+      ? RING_COLORS.lit
+      : s.state === 'off'
+        ? RING_COLORS.off
+        : RING_COLORS.track;
+  if (s.level === 0) return RING_COLORS.track;
+  if (s.level === 4) return RING_COLORS.off;
   return RING_COLORS[s.kind][s.level];
 }
 
@@ -36,7 +42,11 @@ export function featureName(
   const pl = ps.place.plantings.find((x) => x.id === s.id);
   const sp = species.find((x) => x.id === pl?.species);
   const name = sp ? sp[lang === 'en' ? 'name_en' : 'name_ja'] : (pl?.species ?? s.id);
-  return pl?.species_variety ? `${name}（${pl.species_variety}）` : name;
+  if (!pl?.species_variety) return name;
+  if (lang === 'ja') return `${name}（${pl.species_variety}）`;
+  // English: R's translation, else the Japanese variety as is; `false` hides it.
+  const variety = pl.species_variety_en ?? pl.species_variety;
+  return variety === false ? name : `${name} (${variety})`;
 }
 
 /** Prefecture folder slugs (CLAUDE.md, "Folders") and their Japanese names. */
@@ -68,10 +78,18 @@ export function petsText(place: PlaceStatus['place'], lang: Lang): string {
   return lang === 'ja' ? `${value}（${parts.join('、')}）` : `${value} (${parts.join('; ')})`;
 }
 
-/** The 施設情報 disabled parking line: あり / なし. Empty when the field is. */
-export function accessibleParkingText(place: PlaceStatus['place'], lang: Lang): string {
-  if (place.accessible_parking === undefined) return '';
-  return t(place.accessible_parking ? 'accessibleParkingYes' : 'accessibleParkingNo', lang);
+/**
+ * The 駐車場 row (CLAUDE.md, "Pets and disabled parking"): the parking text (English when R has
+ * translated it), then whether there are spaces for disabled visitors: 「あり（600円）、障害者用あり」 /
+ * "Available (¥600); spaces for disabled visitors". Either part alone when the other is empty.
+ */
+export function parkingText(place: PlaceStatus['place'], lang: Lang): string {
+  const text = (lang === 'en' && place.parking_en) || place.parking_ja;
+  const accessible =
+    place.accessible_parking === undefined
+      ? undefined
+      : t(place.accessible_parking ? 'accessibleParkingYes' : 'accessibleParkingNo', lang);
+  return [text, accessible].filter(Boolean).join(lang === 'ja' ? '、' : '; ');
 }
 
 /** The place's display name in the current language. */

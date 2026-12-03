@@ -645,8 +645,10 @@ body,
   color: color-mix(in srgb, var(--stage) 60%, #000);
 }
 
+/* The greys (開花前, 青葉, まもなく): the ring colour itself, since a tint of a pale grey would be
+   white; muted text. */
 .stage-tag.muted {
-  background: var(--line);
+  background: var(--stage);
   color: var(--mute);
 }
 
@@ -679,7 +681,8 @@ body,
   font-size: 14px;
 }
 
-/* イベント tags: 開催中 in the festival dot's blue, 中止 in the 本日休園 red, 開催予定 muted. */
+/* イベント tags: 開催中 in the festival dot's blue, 中止 in the 本日休園 red, 開催予定 muted like
+   開花前 (its --stage is set in PlacePage). */
 .stage-tag.event-on {
   --stage: var(--festival);
 }
@@ -709,6 +712,14 @@ body,
 /* ---------- place page (CLAUDE.md, "Place page") */
 
 .place-page {
+  /* 施設情報's side padding, shared with the line and links under its rows (.info-links), and
+     the space each side of that line. */
+  --info-pad-x: 16px;
+  --info-rule-gap: 10px;
+  /* One label column for every label/value block on the page (feature rows, イベント, 施設情報),
+     so values line up from section to section: the longest Japanese label is 4 characters
+     (営業時間, 点灯時間, 夜の催し). */
+  --info-label-w: 4em;
   width: var(--panel-w);
   max-width: var(--panel-max);
   overflow-y: auto;
@@ -950,19 +961,34 @@ body,
   min-width: 0;
 }
 
+/* English labels are longer: "Evening events" wraps onto two lines. */
+.place-page:lang(en) {
+  --info-label-w: 5.5em;
+}
+
 .page-info {
   display: grid;
-  /* Labels as wide as the longest needs, up to 7.5em: 障害者用駐車場 (7 characters) on one line.
-     Longer English labels wrap inside it. */
-  grid-template-columns: fit-content(7.5em) minmax(0, 1fr);
+  grid-template-columns: var(--info-label-w) minmax(0, 1fr);
   gap: 6px 10px;
   margin: 0;
-  padding: 12px 16px 16px;
+  padding: 12px var(--info-pad-x) 16px;
   font-size: 14px;
 }
 
+/* The rows end one rule-gap above the line under them. */
+.page-info:has(+ .info-links) {
+  padding-bottom: var(--info-rule-gap);
+}
+
+/* 施設情報's last line: 公式サイト and social media, under a hairline as wide as the rows'
+   content (the section's own 8 px band separates sections; this marks the end of the rows). */
+.info-links {
+  margin: 0 var(--info-pad-x);
+  padding: var(--info-rule-gap) 0 16px;
+  border-top: 1px solid var(--line);
+}
+
 .page-feature .page-info {
-  grid-template-columns: 5.5em minmax(0, 1fr);
   padding: 4px 0 0;
   font-size: 14px;
 }
@@ -976,14 +1002,14 @@ body,
   white-space: pre-line;
 }
 
-/* 詳細 ↗ after a row's text (CLAUDE.md, "Detail links"); kept whole when the row wraps. */
+/* 詳細 after a row's text (CLAUDE.md, "Detail links"); kept whole when the row wraps. */
+/* Inline 詳細 and 地図 links: the accent colour, with a lighter, thinner underline than the
+   place's main links (公式サイト, SNS), so the facts they follow stay the first thing read. */
 .detail-link {
   white-space: nowrap;
-}
-
-/* Set off from the text before it (none when the link stands alone). */
-.detail-link.after-text {
-  margin-left: 0.5em;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
 }
 
 .page-links {
