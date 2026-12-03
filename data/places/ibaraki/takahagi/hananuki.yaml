@@ -12,10 +12,10 @@ lat: 36.733146
 lng: 140.6177
 geocode_precision: manual
 point_note: middle
-hours_ja: "散策自由"
-fee_ja: "無料"
-parking_ja: "150台（花貫110・大能40）、紅葉まつり期間は普通車1,000円"
-official_urls: ["https://www.city.takahagi.ibaraki.jp/kankou/spot/sizen/page000012.html"]
+parking_ja: "あり（無料、紅葉まつりの時期有料）"
+parking_en: "Yes (free, paid during fall festival)"
+pets: allowed
+official_url: "https://www.ibarakiguide.jp/spot.php?mode=detail&code=236"
 photos:
   - file: "0023d86202b95d63e622847ddca3b99b.jpg"
     credit: "いばらき観光キャンペーン推進協議会"

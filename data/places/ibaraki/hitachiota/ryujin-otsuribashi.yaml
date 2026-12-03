@@ -16,10 +16,13 @@ point_note: "parking lot"
 hours_ja: "8:30〜17:00（土曜は〜20:00）"
 hours_en: "8:30 - 17:00（Saturdays until 20:00）"
 fee_ja: "渡橋料 大人320円、小中学生210円"
-fee_en: "To cross the bridge: Adults ¥320、Children ¥210"
+fee_en: "To cross the bridge: Adults ¥320, Children ¥210"
 parking_ja: "無料"
 parking_en: "Free"
-official_urls: ["https://www.city.hitachiota.ibaraki.jp/miryoku/miru/facility/page000237.html"]
+accessible_parking: true
+pets: allowed
+official_url: "https://www.city.hitachiota.ibaraki.jp/miryoku/miru/facility/page000237.html"
+social_urls: ["https://www.instagram.com/ryujinohtsuribashi/"]
 photos:
   - file: "10-001-04Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"

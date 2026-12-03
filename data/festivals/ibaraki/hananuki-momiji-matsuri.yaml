@@ -1,9 +1,11 @@
 schema_version: 1
 id: hananuki-momiji-matsuri
 name_ja: "花貫渓谷紅葉まつり"
+name_en: "Hananuki Gorge Fall Festival"
 place_ids: [hananuki]
 planting_ids: [hananuki-momiji]
-parking_ja: "花貫駐車場 普通車1,000円（110台）、大能駐車場 普通車1,000円（40台）"
+parking_ja: "あり（1,000円）"
+parking_en: "Yes (¥1,000)"
 official_url: "https://www.city.takahagi.ibaraki.jp/iju/event/page008432.html"
 editions:
   - id: hananuki-momiji-matsuri-2026
@@ -11,5 +13,6 @@ editions:
     to: "2026-11-30"
     dates_announced: true
     night_events_ja: "紅葉ライトアップ 11/7〜11/23 日没〜19:00"
+    night_events_en: "Maple light-up 11/7 - 11/23, sunset - 19:00"
   - id: hananuki-momiji-matsuri-2027
     dates_announced: false

@@ -8,13 +8,18 @@ prefecture: ibaraki
 municipality: "桜川市"
 municipality_slug: sakuragawa
 address_ja: "本木1"
+maps_url: "https://maps.app.goo.gl/nJrLS87pqyjsYtkq8"
 lat: 36.331989
 lng: 140.123596
 geocode_precision: lot
-hours_ja: "8:30〜17:00（あじさい祭のライトアップ期間は延長）"
-fee_ja: "あじさい祭期間は入山料500円"
-parking_ja: "普通車500台、大型10台"
-official_urls: ["http://www.amabiki.or.jp/", "https://www.city.sakuragawa.lg.jp/tourism_guide/learn/page000450.html"]
+hours_ja: "8:30〜17:00"
+hours_en: "8:30 - 17:00"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "http://www.amabiki.or.jp/"
+social_urls: ["https://www.instagram.com/amabiki_kannon/"]
 photos:
   - file: "27-001-01Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"

@@ -8,13 +8,14 @@ prefecture: ibaraki
 municipality: "桜川市"
 municipality_slug: sakuragawa
 address_ja: "磯部740-2"
+maps_url: "https://maps.app.goo.gl/T93cGG431yb2cD8DA"
 lat: 36.365219
 lng: 140.13739
 geocode_precision: lot
-hours_ja: "制限なし"
-fee_ja: "無料"
-parking_ja: "40台、無料"
-official_urls: ["https://www.city.sakuragawa.lg.jp/tourism_guide/look/page003402.html"]
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+pets: allowed
+official_url: "https://www.ibarakiguide.jp/spot.php?mode=detail&code=681"
 photos:
   - file: "XHFQppNu2xKHWKG.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -28,7 +29,6 @@ plantings:
   - id: isobe-sakuragawa-sakura
     kind: bloom
     species: sakura
-    species_variety: "ヤマザクラ"
     windows:
       - start: "04-1"
         end: "04-2"

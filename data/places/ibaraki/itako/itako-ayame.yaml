@@ -8,13 +8,14 @@ prefecture: ibaraki
 municipality: "潮来市"
 municipality_slug: itako
 address_ja: "あやめ1-5"
+maps_url: "https://maps.app.goo.gl/V5XYr5qD7txkByuw5"
 lat: 35.937698
 lng: 140.547806
 geocode_precision: block
-hours_ja: "終日入園自由"
-fee_ja: "無料"
-parking_ja: "専用駐車場なし（周辺の民間有料駐車場）"
-official_urls: ["https://www.city.itako.lg.jp/kankou/kankou-itakokankou/kankou-spot/kankou-mainspot/kankou-spot03/page001385.html"]
+parking_ja: "専用駐車場なし（民間有料）"
+parking_en: "Yes, nearby paid lots"
+pets: allowed
+official_url: "https://www.city.itako.lg.jp/kankou/kankou-itakokankou/kankou-spot/kankou-mainspot/kankou-spot03/page001385.html"
 photos:
   - file: "79e467b35f3affb4a360cd944dc907c4.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
@@ -25,6 +26,7 @@ plantings:
     kind: bloom
     species: iris
     species_variety: "花菖蒲"
+    species_variety_en:  false
     windows:
       - start: "05-3"
         end: "06-3"

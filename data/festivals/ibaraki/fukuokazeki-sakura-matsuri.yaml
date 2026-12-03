@@ -1,10 +1,11 @@
 schema_version: 1
 id: fukuokazeki-sakura-matsuri
 name_ja: "福岡堰さくらまつり"
+name_en: "Fukuokazeki Sakura Festival"
 place_ids: [fukuokazeki]
 planting_ids: [fukuokazeki-sakura]
-fee_ja: "無料"
-parking_ja: "約590台、まつり期間中の土日は有料"
+parking_ja: "あり（有料）"
+parking_en: "Yes (paid)"
 official_url: "https://www.city.tsukubamirai.lg.jp/jyumin/seikatsu-machidukuri/page007471.html"
 editor_notes: "2026: 駐車場は4/4・4/5のみ有料（8:00–16:00、1,000円）、みらい平駅から無料シャトルバス 4/3–4/7"
 editions:
@@ -12,5 +13,6 @@ editions:
     from: "2026-04-03"
     to: "2026-04-07"
     dates_announced: true
+    official_url: "https://mirai-kankou.com/news/2026/02/05/3413"
   - id: fukuokazeki-sakura-matsuri-2027
     dates_announced: false

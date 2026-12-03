@@ -1,6 +1,7 @@
 schema_version: 1
 id: sakuragawa-sakura-matsuri
 name_ja: "桜川の桜まつり"
+name_en: "Sakuragawa Sakura Festival"
 place_ids: [isobe-sakuragawa, amabiki-kannon]
 planting_ids: [isobe-sakuragawa-sakura, amabiki-kannon-sakura, amabiki-kannon-sakura-kawazu]
 official_url: "https://www.kankou-sakuragawa.jp/page/page000523.html"

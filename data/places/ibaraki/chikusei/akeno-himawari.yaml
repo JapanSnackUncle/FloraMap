@@ -14,7 +14,7 @@ lng: 140.034277
 geocode_precision: lot
 parking_ja: "あり"
 parking_en: "Available"
-#official_urls: ["https://www.chikuseikanko.jp/sightseeing/events-festivals/himawari/"]
+pets: allowed # dog featured on photo contest photo by official site
 photos:
   - file: "iUOo6TvNAaNItCP.jpg"
     credit: "いばらき観光キャンペーン推進協議会"

@@ -8,23 +8,21 @@ prefecture: ibaraki
 municipality: "つくばみらい市"
 municipality_slug: tsukubamirai
 address_ja: "神生530"
+maps_url: "https://maps.app.goo.gl/ss9NPXmHMhWjPHbJ9"
 lat: 35.964127
 lng: 140.087631
 geocode_precision: lot
-fee_ja: "無料"
-parking_ja: "300台、無料"
-official_urls: ["https://mirai-kankou.com/activity/34"]
-editor_notes: "closed days moved from kirakuyama-fureai-illumination (2026-11-25): closures belong to the place. R: Monday closure is the whole park. Whether it applies outside the illumination season is unconfirmed; 雨天休み stays a note. Source: つくばみらい市観光協会 page 「休日 月曜日（祝日の場合その翌日）」 (checked 2026-11-25); holiday shifts written out to 2027-03-31 (5/3→5/4 is itself a holiday, so May is left to re-check)."
-closures:
-  source_url: "https://mirai-kankou.com/activity/34"
-  valid_until: "2027-03-31"
-  weekly: [mon]
-  dates_closed: ["2026-11-24", "2027-01-12", "2027-03-23"]
-  dates_open: ["2026-11-23", "2027-01-11", "2027-03-22"]
+closed_ja: "月曜"
+closed_en: "Mondays"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+pets: allowed
+official_url: "https://www2.tm-shakyo.jp/utilization/"
 illuminations:
   - id: kirakuyama-fureai-illumination
     kind: illumination
     name_ja: "きらくやまイルミネーション"
+    name_en: "Kirakuyama Illumination"
     editions:
       - season: "2025-26"
         from: "2025-11-28"
@@ -38,9 +36,12 @@ illuminations:
         from: "2026-12-01"
         to: "2026-12-25"
         dates_announced: true
+        official_url: "https://www2.tm-shakyo.jp/2026/10/2026-2.html"
         hours:
           - from: "2026-12-01"
             to: "2026-12-25"
             hours_ja: "16:30〜20:30"
-            note_ja: "雨天休み"
+            hours_en: "16:30 - 20:30"
+            note_ja: "月曜、雨天休み"
+            note_en: "Closed on Mondays and during rain"
         editor_notes: "雨天休み。約10万球。Dates and hours from https://www2.tm-shakyo.jp/2026/10/2026-2.html"

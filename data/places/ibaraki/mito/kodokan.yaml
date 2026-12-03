@@ -8,14 +8,18 @@ prefecture: ibaraki
 municipality: "水戸市"
 municipality_slug: mito
 address_ja: "三の丸1-6-29"
+maps_url: "https://maps.app.goo.gl/e37fWhDrzDMXj4au5"
 lat: 36.375072
 lng: 140.477859
 geocode_precision: lot
-hours_ja: "9:00〜17:00（10/1〜2/19は〜16:30）"
-closed_ja: "12/29〜12/31休"
+hours_ja: "2/20〜9/30 9:00〜17:00\n10/1〜2/19 9:00〜16:30"
+hours_en: "Feb 20 - Sep 30: 9:00 - 17:00\n Oct 1 - Feb 19: 9:00 - 16:30"
 fee_ja: "大人420円、小中学生・70歳以上210円"
-parking_ja: "18台（普通車13・バス5）"
-official_urls: ["https://kodokan-ibaraki.jp/"]
+fee_en: "Adults ¥420, children/seniors ¥210"
+parking_ja: "あり（無料、有料）"
+parking_en: "Yes (free and paid)"
+official_url: "https://kodokan-ibaraki.jp/"
+social_urls: ["https://www.instagram.com/kodokan.ibaraki/"]
 editor_notes: "hours, closed days and fee from the official site (checked 2026-11-25); hours were 10/1–2/10, corrected to 2/19"
 photos:
   - file: "kodokan.jpg"
@@ -25,10 +29,6 @@ photos:
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
     focus_y: 50
-closures:
-  source_url: "https://kodokan-ibaraki.jp/"
-  valid_until: "2027-06-30"
-  fixed_dates: ["12-29", "12-30", "12-31"]
 plantings:
   - id: kodokan-ume
     kind: bloom

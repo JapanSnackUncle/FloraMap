@@ -8,17 +8,27 @@ prefecture: ibaraki
 municipality: "石岡市"
 municipality_slug: ishioka
 address_ja: "下青柳200"
+maps_url: "https://maps.app.goo.gl/KEv3aFGNfVVp1eth7"
 lat: 36.212288
 lng: 140.170242
 geocode_precision: lot
-hours_ja: "9:00〜17:00（季節により変動）"
-closed_ja: "火曜休"
-fee_ja: "季節・開花で変動：春は大人1,200〜1,800円・小人400〜600円（バラ見頃が最高額）"
-parking_ja: "1,200台、無料"
+hours_ja: "季節により変動"
+hours_en: "Changes depending on season"
+hours_url: "https://www.flowerpark.or.jp/time-price/#time"
+closed_ja: "火曜"
+closed_en: "Tuesdays"
+fee_ja: "大人900〜1800円（季節により変動）"
+fee_en: "Adults ¥900 - ¥1,800 (depends on season)"
+fee_url: "https://www.flowerpark.or.jp/time-price/#few"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
 accessible_parking: true
 pets: allowed
-pets_note_ja: "+200円、入口で誓約書に記入、リード着用。建物・温室の中は不可"
-official_urls: ["https://www.flowerpark.or.jp"]
+pets_note_ja: "条件あり"
+pets_note_en: "terms apply"
+pets_url: "https://www.flowerpark.or.jp/faq/"
+official_url: "https://www.flowerpark.or.jp"
+social_urls: ["https://www.instagram.com/ibarakiflowerpark/"]
 editor_notes: "closed days from the official 営業日カレンダー, Nov 2026–Mar 2027 (checked 2026-11-25). April–June 2027 show no closed days yet; re-check before valid_until.\npets from official FAQ; accessible_parking from access page 「第1駐車場 290台（優先駐車場…あり）」 (checked 2026-11-29)."
 photos:
   - file: "28018560_s.jpg"
@@ -30,7 +40,7 @@ photos:
     license: "photo-ac"
     focus_y: 59
 closures:
-  source_url: "https://www.flowerpark.or.jp/time-price/"
+  source_url: "https://www.flowerpark.or.jp/time-price/#time"
   valid_until: "2027-03-31"
   weekly: [tue]
   dates_closed: ["2026-11-04", "2026-11-25", "2026-11-26", "2026-11-27", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-25", "2027-01-27", "2027-01-28", "2027-01-29", "2027-02-24"]
@@ -62,7 +72,7 @@ plantings:
 illuminations:
   - id: ibaraki-flower-park-illumination
     kind: illumination
-    name_ja: "Moonlight Rose Garden 2026"
+    name_ja: "Moonlight Rose Garden"
     editions:
       - season: "2026-27"
         from: "2026-10-10"
@@ -72,6 +82,6 @@ illuminations:
           - from: "2026-10-10"
             to: "2027-01-24"
             hours_ja: "17:00〜20:30"
-        fee_ja: "入園料必要"
+            hours_en: "17:00 - 20:30"
         official_url: "https://www.flowerpark.or.jp/Illumination/"
         editor_notes: "第1部 10/10–11/23、第2部 11/28–1/24. Park closed 11/24 (Tue) and 11/25–27 between the parts (checked on the park's site): covered by closures, not hours. One illumination for both parts (6.15: the run outlasts the roses)."

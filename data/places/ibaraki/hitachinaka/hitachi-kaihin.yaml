@@ -13,20 +13,22 @@ lat: 36.401894
 lng: 140.591509
 geocode_precision: manual
 point_note: entrance
-hours_ja: "9:30〜17:00（7/21〜8/31は〜18:00、11/1〜2月末は〜16:30）"
-hours_en: "9:30 - 17:00 (7/21 - 8/31 until 18:00; 11/1 - 2/28 until 16:30)"
-closed_ja: "火曜休"
+hours_ja: "9:30〜17:00 \n 7/21〜8/31 〜18:00 \n 11/1〜2月末 〜16:30"
+hours_en: "9:30 - 17:00 \n 7/21 - 8/31 closes at 18:00 \n 11/1 - 2/28 closes at 16:30"
+closed_ja: "火曜"
 closed_en: "Tuesdays"
 fee_ja: "大人450円、65歳以上210円、中学生以下無料（季節により異なる）"
 fee_en: "Adults ¥450, Seniors (65+) ¥210, Middle school and under free. +¥350 during peak seasons."
 fee_url: "https://www.hitachikaihin.jp/guide/ticket.html"
-parking_ja: "600円"
-parking_en: "¥600"
+parking_ja: "あり（600円）"
+parking_en: "Yes (¥600)"
+accessible_parking: true
 pets: allowed
 pets_note_ja: "条件あり"
 pets_note_en: "terms apply"
 pets_url: "https://www.hitachikaihin.jp/faq.php?c=1&code=22&lc=0&mode=detail"
-official_urls: ["https://hitachikaihin.jp"]
+official_url: "https://hitachikaihin.jp"
+social_urls: ["https://www.instagram.com/hitachikaihin/"]
 editor_notes: "closed days updated from official schedule page (checked 2026-11-25); ネモフィラ・コキア見頃期は季節料金 +350円（2025年度）\nclosures written out from official schedule page (checked 2026-11-25, 内閣府 holiday list). 2/23(火・祝)→2/24休, 11/3→11/4休; 5/4→5/6 falls inside the spring open period.\npets from official 園内でのお願い page (checked 2026-11-29). accessible_parking left empty: barrier-free, access, FAQ pages and barrier-free map show no dedicated spaces (only free parking for 手帳 holders)."
 photos:
   - file: "300cb7c3a9c475a3076310c309733c99.png"

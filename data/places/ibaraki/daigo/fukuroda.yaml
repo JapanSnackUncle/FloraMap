@@ -13,13 +13,18 @@ lat: 36.765022
 lng: 140.391998
 geocode_precision: manual
 point_note: entrance
-hours_ja: "8:00〜18:00（5〜10月）、8:00〜17:00（11月）、9:00〜17:00（12〜4月）"
-hours_en: "8:00 - 18:00 (May - Oct), 8:00 - 17:00 (Nov), 9:00 - 17:00 (Dec - Apr)"
+hours_ja: "5〜10月 8:00〜18:00\n11月 8:00〜17:00\n12〜4月 9:00〜17:00"
+hours_en: "May - Oct: 8:00 - 18:00\nNov: 8:00 - 17:00\nDec - Apr: 9:00 - 17:00"
 fee_ja: "大人500円、小中学生300円"
 fee_en: "Adults ¥500, Children ¥300"
-parking_ja: "無料、有料あり"
-parking_en: "Free and paid parking available"
-official_urls: ["https://www.daigo-kanko.jp/fukuroda-falls.html"]
+parking_ja: "あり（無料・有料）"
+parking_en: "Yes (free and paid)"
+accessible_parking: true
+pets: allowed
+pets_note_ja: "条件あり"
+pets_note_en: "terms apply"
+pets_url: "https://www.town.daigo.ibaraki.jp/faq.php?mode=detail&lc=0&c=7&code=66"
+official_url: "https://www.daigo-kanko.jp/fukuroda-falls.html"
 photos:
   - file: "22224774_s.jpg"
     credit: "写真AC"
@@ -40,6 +45,7 @@ illuminations:
   - id: fukuroda-illumination
     kind: illumination
     name_ja: "大子来人〜ダイゴライト〜"
+    official_url: "https://www.daigo-kanko.jp/fukuroda-falls/daigolight.html"
     editions:
       - season: "2025-26"
         from: "2025-11-01"

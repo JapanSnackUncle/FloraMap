@@ -1,5 +1,18 @@
 schema_version: 1
 sources:
+  - id: kasumigaura-park-tulip-status
+    name_ja: "風車前チューリップ開花状況"
+    publisher: "土浦市"
+    url: "https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/ohana-joho/tulip-kaika-jokyo/"
+    format: "index page of yearly tulip plantings, with photos, each year is updated in-place"
+    vetted: "yes"
+    planting_ids: ["kasumigaura-park-tulip"]
+  - id: kasumigaura-park-lotus-status
+    name_ja: "水生植物園＆花蓮園の開花状況"
+    url: "https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/ohana-joho/shokubutsuen-kaika-jokyo/"
+    format: "index page of yearly lotus plantings, with photos, each year is updated in-place"
+    vetted: yes
+    planting_ids: ["kasumigaura-park-lotus"]
   - id: hitachi-kaihin-status
     name_ja: "国営ひたち海浜公園 現在の花情報"
     publisher: "ひたち公園管理センター"
@@ -15,7 +28,7 @@ sources:
     url: "https://mitokoumon.com/ume/index.html#kaika"
     format: "HTML section on the festival page"
     vetted: "yes"
-    planting_ids: [kairakuen-ume, kodokan-ume]
+    planting_ids: [kairakuen-ume]
     festival_ids: [mito-ume-matsuri]
     editor_notes: "梅 only, one status for the whole festival (checked 2026-11-25). Says status updates start late January. Also confirms 2027 festival 2/11–3/22."
   - id: kodokan-status
@@ -44,8 +57,17 @@ sources:
     index: true
     format: "HTML article list (title, date, 開花状況 tag)"
     vetted: "yes"
-    planting_ids: [ibaraki-flower-park-hydrangea, ibaraki-flower-park-sakura-kawazu, ibaraki-flower-park-rose]
+    planting_ids: [ibaraki-flower-park-hydrangea, ibaraki-flower-park-sakura-kawazu]
     editor_notes: "Active: latest 「秋バラの開花状況2026」 (2026.11.23). Good scraper target. Rose 開花状況 posts confirmed (Oct–Nov 2026); アジサイ, ヒマワリ, 河津桜 not seen in the Oct–Nov pages, check in their seasons."
+  - id: ibaraki-flower-park-rose
+    name_ja: "いばらきフラワーパーク"
+    publisher: "いばらきフラワーパーク"
+    url: "https://www.flowerpark.or.jp/news-column/akibara2026/"
+    index: true
+    format: "in-place update page of rose status. two per year, spring and fall"
+    vetted: "yes"
+    planting_ids: [ibaraki-flower-park-rose]
+    editor_notes: "Must check for 2027's page. 2026 spring page: https://www.flowerpark.or.jp/news-column/springrose2026/"
   - id: kasama-tsutsuji-status
     name_ja: "笠間つつじまつり"
     publisher: "笠間観光協会"
@@ -113,7 +135,6 @@ sources:
     format: "Illumination page"
     vetted: partly
     illumination_ids: [ibaraki-flower-park-illumination]
-    festival_ids: [ibaraki-flower-park-bara-matsuri]
     editor_notes: "Approved by R 2026-12-01. Seen: Moonlight Rose Garden 2026 第2部 posts (11/18, 11/29). Spring rose festival post not seen in this category yet (its 2026 page is news-column/springrose2026/)."
   - id: kasumigaura-park-event
     name_ja: "水郷桜イルミネーション"
@@ -195,6 +216,14 @@ sources:
     vetted: "yes"
     festival_ids: [fukuokazeki-sakura-matsuri]
     editor_notes: "Approved by R 2026-12-01. Seen: 令和8年「福岡堰さくらまつり」を開催します (2026-02-05)."
+  - id: akeno-himawari-status
+    name_ja: "あけのひまわり"
+    publisher: "筑西市観光協会"
+    url: https://www.chikuseikanko.jp/sightseeing/events-festivals/himawari/flowering/
+    index: true
+    format: "index page with each year's planting on its own page, updated in place"
+    vetted: "yes"
+    planting_ids: ["akeno-himawari-sunflower"]
   - id: akeno-himawari-event
     name_ja: "あけのひまわりフェスティバル"
     publisher: "筑西市観光協会"

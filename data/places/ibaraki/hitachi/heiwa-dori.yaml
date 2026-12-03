@@ -14,8 +14,8 @@ lng: 140.660694
 geocode_precision: manual
 point_note: "beginning of street by hitachi station"
 parking_ja: "専用駐車場なし（民間有料）"
-parking_en: "Nearby paid lots"
-official_urls: ["https://www.city.hitachi.lg.jp/citypromotion/hitachi_donnamachi/1007306/1004679/1004681.html"]
+parking_en: "Yes, nearby paid lots"
+official_url: "https://www.city.hitachi.lg.jp/citypromotion/hitachi_donnamachi/1007306/1004679/1004681.html"
 photos:
   - file: "02-003-01Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"

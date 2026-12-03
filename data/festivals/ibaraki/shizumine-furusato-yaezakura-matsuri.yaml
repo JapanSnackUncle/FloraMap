@@ -1,10 +1,11 @@
 schema_version: 1
 id: shizumine-furusato-yaezakura-matsuri
 name_ja: "八重桜まつり"
+name_en: "Yaezakura Festival"
 place_ids: [shizumine-furusato]
 planting_ids: [shizumine-furusato-sakura]
-fee_ja: "無料"
-parking_ja: "普通車500円（通常は無料）"
+parking_ja: "あり（有料）"
+parking_en: "Yes (paid)"
 official_url: "https://www.city.naka.lg.jp/event-kankou/event-info/page006243.html"
 editions:
   - id: shizumine-furusato-yaezakura-matsuri-2026
@@ -12,5 +13,6 @@ editions:
     to: "2026-04-22"
     dates_announced: true
     night_events_ja: "ライトアップ 4/14〜4/21 18:00〜20:00"
+    night_events_en: "Evening light-up 4/14 - 4/21, 18:00 - 20:00"
   - id: shizumine-furusato-yaezakura-matsuri-2027
     dates_announced: false

@@ -1,9 +1,14 @@
 schema_version: 1
 id: kitaibaraki-ajisai-matsuri
-name_ja: "あじさい祭り（北茨城あじさいの森）"
+name_ja: "あじさい祭り"
+name_en: "Hydrangea Festival"
 place_ids: [kitaibaraki-ajisai]
 planting_ids: [kitaibaraki-ajisai-hydrangea]
 official_url: "http://www.ajisainomori.com/"
 editions:
   - id: kitaibaraki-ajisai-matsuri-2027
     dates_announced: false
+  - id: kitaibaraki-ajisai-matsuri-2026
+    dates_announced: true
+    from: "2026-06-13"
+    to: "2026-07-06"

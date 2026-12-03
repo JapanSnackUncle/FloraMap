@@ -1,10 +1,13 @@
 schema_version: 1
 id: kasama-tsutsuji-matsuri
 name_ja: "笠間つつじまつり"
+name_en: "Kasama Azalea Festival"
 place_ids: [kasama-tsutsuji]
 planting_ids: [kasama-tsutsuji-azalea]
-fee_ja: "500円（3分咲き・見頃過ぎは300円）、中学生以下無料"
-parking_ja: "420台、無料"
+hours_ja: "8:00〜18:00"
+hours_en: "8:00 - 18:00"
+fee_ja: "500円（3分咲き・見頃過ぎは300円）"
+fee_en: "¥500 during peak, ¥300 before and after peak"
 official_url: "https://www.kasama-kankou.jp/page/dir000126.html"
 editions:
   - id: kasama-tsutsuji-matsuri-2026

@@ -1,11 +1,11 @@
 schema_version: 1
 id: tsukubasan-ume-matsuri
 name_ja: "筑波山梅まつり"
+name_en: "Mt. Tsukuba Plum Festival"
 place_ids: [tsukubasan-bairin]
 planting_ids: [tsukubasan-bairin-ume]
-fee_ja: "入園無料"
-parking_ja: "市営445台、普通車500円"
 official_url: "https://umematsuri.jp/"
+social_urls: ["https://www.instagram.com/mt_tsukuba_ume/"]
 editions:
   - id: tsukubasan-ume-matsuri-2026
     from: "2026-02-07"

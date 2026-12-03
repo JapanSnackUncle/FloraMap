@@ -8,13 +8,15 @@ prefecture: ibaraki
 municipality: "水戸市"
 municipality_slug: mito
 address_ja: "千波町3081"
+maps_url: "https://maps.app.goo.gl/JjrVBg3BJQNC4kpx6"
 lat: 36.369890
 lng: 140.460092
 geocode_precision: lot
-hours_ja: "散策自由"
-fee_ja: "無料"
-parking_ja: "411台無料＋土日祝178台（500円）"
-official_urls: ["https://mitokoumon.com/facility/park/senbako/"]
+parking_ja: "あり（無料、有料）"
+parking_en: "Yes (free, paid)"
+accessible_parking: true
+pets: allowed
+official_url: "https://mitokoumon.com/facility/park/senbako/"
 photos:
   - file: "01-004-01Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"

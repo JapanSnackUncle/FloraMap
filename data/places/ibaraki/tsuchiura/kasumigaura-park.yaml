@@ -8,26 +8,53 @@ prefecture: ibaraki
 municipality: "土浦市"
 municipality_slug: tsuchiura
 address_ja: "大岩田145"
+maps_url: "https://maps.app.goo.gl/WZVPa3tReMD4RUqi9"
 lat: 36.063432
 lng: 140.220667
 geocode_precision: manual
-fee_ja: "無料"
-parking_ja: "170台、無料"
-official_urls: ["https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sangyobunkajigyodan/event-info/suigosakura-illumination/"]
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/"
 photos:
   - file: "03-002-01Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
     focus_y: 42
+  - file: "26260832_m.jpg"
+    credit: "写真AC"
+    license: "photo-ac"
+    focus_y: 45
+  - file: "25121355_m.jpg"
+    credit: "写真AC"
+    license: "photo-ac"
+    focus_y: 58
+plantings:
+  - id: kasumigaura-park-tulip
+    kind: bloom
+    species: tulip
+    windows:
+      - start: 04-1
+        end: 04-1
+  - id: kasumigaura-park-lotus
+    kind: bloom
+    species: lotus
+    windows:
+      - start: 07-1
+        end: 07-3
 illuminations:
   - id: kasumigaura-park-illumination
     kind: illumination
-    name_ja: "第15回 光がつくる“Art”水郷桜イルミネーション"
+    name_ja: "光がつくる“Art”水郷桜イルミネーション"
+    name_en: "Art Created By Light Illumination"
+    social_urls: ["https://www.instagram.com/suigo_sakura2023/"]
     editions:
       - season: "2026-27"
         from: "2026-11-21"
         to: "2027-01-11"
         dates_announced: true
+        official_url: "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sangyobunkajigyodan/event-info/suigosakura-illumination/page021941.html"
         hours:
           - from: "2026-11-21"
             to: "2027-01-11"
@@ -35,5 +62,7 @@ illuminations:
           - from: "2026-12-31"
             to: "2026-12-31"
             hours_ja: "17:00〜翌6:30頃"
+            hours_en: "17:00 - 6:30"
             note_ja: "大晦日オールナイト点灯"
+            note_en: "New Year's Eve: illuminated all night"
         editor_notes: "LED約19万球。大晦日 元旦6時30頃まで (official, checked 2026-11-25)"

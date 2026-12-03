@@ -1,11 +1,11 @@
 schema_version: 1
 id: itako-ayame-matsuri
 name_ja: "水郷潮来あやめまつり"
+name_en: "Suigo Itako Iris Festival"
 place_ids: [itako-ayame]
 planting_ids: [itako-ayame-hanashobu]
-fee_ja: "入園無料（ろ舟遊覧は別料金）"
-parking_ja: "専用なし（周辺の民間有料）"
 night_events_ja: "毎日ライトアップ"
+night_events_en: "Evening light-up"
 editions:
   - id: itako-ayame-matsuri-2026
     from: "2026-05-22"

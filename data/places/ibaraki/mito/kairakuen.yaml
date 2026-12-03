@@ -8,16 +8,20 @@ prefecture: ibaraki
 municipality: "水戸市"
 municipality_slug: mito
 address_ja: "常磐町1-3-3"
+maps_url: "https://maps.app.goo.gl/gafgbM34QqCTYFFQA"
 lat: 36.374914
 lng: 140.453811
 geocode_precision: manual
-hours_ja: "6:00〜19:00（10月〜2月中旬は7:00〜18:00）"
-closed_ja: "無休"
-fee_ja: "大人320円、小中学生・70歳以上160円（好文亭は別途）"
-parking_ja: "約1,000台、有料・無料あり（梅まつり期間は有料）"
+hours_ja: "2月中旬〜9月 6:00〜19:00\n10月〜2月中旬 7:00〜18:00"
+hours_en: "Mid-Feb - Sep 6:00 - 19:00\nOct - Mid-Feb 7:00 - 18:00"
+fee_ja: "大人320円、小中学生・70歳以上160円（梅まつり期間中は値上がり）"
+fee_en: "Adults ¥320, children/seniors ¥160 (higher during plum festival)"
+parking_ja: "あり（有料）"
+parking_en: "Yes (paid)"
 accessible_parking: true
 pets: not_allowed
-official_urls: ["https://ibaraki-kairakuen.jp/guide/"]
+official_url: "https://ibaraki-kairakuen.jp/"
+social_urls: ["https://www.instagram.com/kairakuen_ibrk/"]
 editor_notes: "hours and normal fees match official guide (checked 2026-11-25). 梅まつり期間以外は県民無料・開門〜9時は全員無料\npets from official guide 禁止事項; accessible_parking from access page (障害者専用: 表門前5台, 好文亭表門11台, 桜山・桜川にも) (checked 2026-11-29)."
 photos:
   - file: "Al1zI4uPoUr22jM.jpg"
@@ -53,12 +57,6 @@ plantings:
       - start: "11-2"
         end: "11-3"
     editor_notes: "もみじ谷"
-  - id: kairakuen-sakura
-    kind: bloom
-    species: sakura
-    windows:
-      - start: "03-3"
-        end: "04-1"
   - id: kairakuen-ume
     kind: bloom
     species: ume
