@@ -17,14 +17,22 @@ parking_en: "Yes (free, paid during fall festival)"
 pets: allowed
 official_url: "https://www.ibarakiguide.jp/spot.php?mode=detail&code=236"
 photos:
+  - file: "1679388263_8.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 30
   - file: "0023d86202b95d63e622847ddca3b99b.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
     focus_y: 53
+  - file: "1679388276_8.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 34
   - file: "FcbAVXm2zcgq3uW.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
-    focus_y: 57
+    focus_y: 38
 plantings:
   - id: hananuki-momiji
     kind: foliage

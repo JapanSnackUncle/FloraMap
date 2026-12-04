@@ -312,6 +312,7 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [x] B5. **Timeline**: tabled 2026-11-30, moved to Parked.
 - [ ] B6. **Instagram embeds** on the place page (official embeds only, per CLAUDE.md). Last: depends on which accounts and posts, and on the Instagram questions under Sources and platforms.
 - [x] B7. **Amount of info**: Basic info immediately visible (e.g. 可 for pets. Clickable arrow that drops down details (additional cost, terms and conditions, etc)). The watcher checks every N months if details have been updated. 12/3 decided not to do this. Reason: more info is more upkeep. Put basic info, then link to details on website.
+- [ ] B8. **Credit links**: some photos require a link to the article that originally posted the photo as part of usage terms, e.g. https://go2senkyo.com/seijika/183206/posts/1599057
 
 
 **C. Data**
@@ -323,6 +324,7 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [ ] C3. **コキア（緑） needs its own stage labels** (R, 2026-12-01). It's `kind: bloom`, so it shows 開花前 / 咲き始め / 見頃, but green kochia doesn't flower: what changes is the plants filling out. Only one planting uses it (`hitachi-kaihin-kochia-green`). Options: the leaf labels (青葉 … wrong word for green kochia too), its own label set, or a per-species label override. Decide before summer; a schema change, so R's call.
   - Decided 2026-12-01 alongside: **flower level 0 is 開花前 / Pre-Bloom**, no longer まもなく / Soon (rule in CLAUDE.md, Bloom scale). Why: まもなく read as "見頃 soon", but 咲き始め comes next and 見頃 can be 3–5 weeks away (plum); 開花前 is a state, like 青葉, and fits every flowering species (つぼみ didn't: ネモフィラ, ヒマワリ are 生育中 before buds show). Kept in the default filter so early-season places stay on the map. まもなく stays for illuminations, where "soon" is true.
 - [ ] C4. **Social media sources** Places often give planting updates on their social media accounts instead of their websites. Have the watcher also 
+- [ ] C5. **Weird behavior on data checker** build fails if /photos/ has a folder already created of a new place
 
 ### Phase 3 – Polish and field test 
 

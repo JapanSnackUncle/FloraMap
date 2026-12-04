@@ -22,6 +22,14 @@ photos:
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
     focus_y: 53
+  - file: "1744265131_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 46
+  - file: "1679655472_9.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 52
 plantings:
   - id: kasama-tsutsuji-azalea
     kind: bloom

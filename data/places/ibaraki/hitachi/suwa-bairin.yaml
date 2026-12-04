@@ -1,5 +1,5 @@
 schema_version: 1
-id: suwa-plum-grove
+id: suwa-bairin
 enabled: true
 name_ja: "諏訪梅林"
 name_en: "Suwa Plum Grove"
@@ -18,8 +18,13 @@ parking_en: "Yes (free)"
 accessible_parking: true
 pets: allowed
 official_url: "https://www.city.hitachi.lg.jp/shisetsu/kanko_bunka/1007556/1003161/index.html"
+photos:
+  - file: "1679465742_9.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 52
 plantings:
-  - id: suwa-plum-grove-ume
+  - id: suwa-bairin-ume
     kind: bloom
     species: ume
     windows:

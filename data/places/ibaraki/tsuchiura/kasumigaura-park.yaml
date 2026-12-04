@@ -30,6 +30,10 @@ photos:
     credit: "写真AC"
     license: "photo-ac"
     focus_y: 58
+  - file: "suigo_tunnel.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
+    focus_y: 47
 plantings:
   - id: kasumigaura-park-tulip
     kind: bloom

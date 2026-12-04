@@ -24,10 +24,18 @@ pets: allowed
 official_url: "https://www.city.hitachiota.ibaraki.jp/miryoku/miru/facility/page000237.html"
 social_urls: ["https://www.instagram.com/ryujinohtsuribashi/"]
 photos:
+  - file: "1679449219_7.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 54
   - file: "10-001-04Z.jpg"
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
     focus_y: 80
+  - file: "1679449184_7.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 44
 plantings:
   - id: ryujin-otsuribashi-momiji
     kind: foliage

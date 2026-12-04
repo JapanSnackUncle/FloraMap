@@ -16,6 +16,23 @@ parking_ja: "あり（イルミネーション中有料）"
 parking_en: "Yes (paid during illumination)"
 pets: allowed
 official_url: "https://www.town.ibaraki-kawachi.lg.jp/page/page000342.html"
+photos:
+  - file: "kawachi_mirror.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
+    focus_y: 51
+  - file: "kawachi_tunnel.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
+    focus_y: 49
+  - file: "kawachi_kasa.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
+    focus_y: 62
+  - file: "kawachi_ajisai.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
+    focus_y: 61
 illuminations:
   - id: kawachi-fureai-illumination
     kind: illumination

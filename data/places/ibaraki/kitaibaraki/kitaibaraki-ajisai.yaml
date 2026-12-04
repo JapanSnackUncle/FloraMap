@@ -21,6 +21,23 @@ parking_ja: "あり（無料）"
 parking_en: "Yes (free)"
 pets: allowed
 official_url: "http://www.ajisainomori.com/"
+photos:
+  - file: "1748344864_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 53
+  - file: "1749174062_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 23
+  - file: "1748344364_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 46
+  - file: "1748344853_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 61
 plantings:
   - id: kitaibaraki-ajisai-hydrangea
     kind: bloom

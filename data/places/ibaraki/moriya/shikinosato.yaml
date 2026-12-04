@@ -1,0 +1,37 @@
+schema_version: 1
+id: shikinosato
+enabled: true
+name_ja: "四季の里公園"
+name_en: "Shikinosato Park"
+name_kana: "しきのさと公園"
+prefecture: ibaraki
+municipality: "守谷"
+municipality_slug: moriya
+address_ja: "緑２"
+maps_url: "https://maps.app.goo.gl/SP5pH9PiZtvLXq188"
+lat: 35.960279
+lng: 139.957892
+geocode_precision: manual
+point_note: "parking lot"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "https://www.ibarakiguide.jp/spot.php?mode=detail&code=1356"
+photos:
+  - file: "1680063556_13.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 58
+  - file: "XSEfD9Dm7DG0kxC.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 56
+plantings:
+  - id: shikinosato-iris
+    kind: bloom
+    species: iris
+    species_variety: "アヤメ、ハナショウブ"
+    windows:
+      - start: "05-2"
+        end: "05-3"

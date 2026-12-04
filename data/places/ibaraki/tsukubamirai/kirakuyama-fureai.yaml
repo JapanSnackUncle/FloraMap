@@ -18,6 +18,14 @@ parking_ja: "あり（無料）"
 parking_en: "Yes (free)"
 pets: allowed
 official_url: "https://www2.tm-shakyo.jp/utilization/"
+photos:
+  - file: "kirakuyama_arch.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
+    focus_y: 49
+  - file: "kirakuyama_tree.jpg"
+    credit: "写真：水梨のぶあき"
+    license: "CC BY-NC 4.0"
 illuminations:
   - id: kirakuyama-fureai-illumination
     kind: illumination

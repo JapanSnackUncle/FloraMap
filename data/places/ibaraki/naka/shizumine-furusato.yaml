@@ -20,6 +20,23 @@ parking_ja: "あり（無料、祭りの時期は有料）"
 parking_en: "Yes (free, paid during yaezakura festival)"
 official_url: "https://www.naka-kanko.jp/page/page000015.html"
 social_urls: ["https://www.instagram.com/shizumine_f_park/"]
+photos:
+  - file: "1709104645_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 48
+  - file: "1709104625_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 49
+  - file: "1679487160_8.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 58
+  - file: "1679487170_8.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 58
 closures:
   weekly: [mon]
 plantings:
