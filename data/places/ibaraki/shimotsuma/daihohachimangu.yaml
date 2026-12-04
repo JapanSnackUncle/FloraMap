@@ -1,0 +1,30 @@
+schema_version: 1
+id: daihohachimangu
+enabled: true
+name_ja: "大宝八幡宮"
+name_en: "Daiho Hachimangu"
+name_kana: "だいほうはちまんぐう"
+prefecture: ibaraki
+municipality: "下妻市"
+municipality_slug: shimotsuma
+address_ja: "大宝667"
+maps_url: "https://maps.app.goo.gl/XJF5XRn9wNE7DWPp8"
+lat: 36.204456
+lng: 139.971609
+geocode_precision: manual
+point_note: "main building"
+hours_ja: "8:30〜17:00"
+hours_en: "8:30 - 17:00"
+parking_ja: "あり（無料）"
+parking_en: "Yes (free)"
+accessible_parking: true
+pets: allowed
+official_url: "https://www.daiho.or.jp/index.html"
+social_urls: ["https://www.instagram.com/daihouhachiman/"]
+plantings:
+  - id: daihohachimangu-hydrangea
+    kind: bloom
+    species: hydrangea
+    windows:
+      - start: "06-3"
+        end: "07-1"

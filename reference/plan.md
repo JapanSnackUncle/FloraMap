@@ -353,6 +353,7 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [ ] PWA implementation
 - [ ] 現在地 button (use an icon)
 - [ ] Make English text more readable (size, weight)
+- [ ] 一覧 list: for a location, put all of its in-season plantings.
 
 ### Phase 4 – Soft launch for plum season (late January / February)
 
@@ -369,13 +370,6 @@ Done already: stage validation (build-data), never going backwards (status.ts), 
 - [ ] Decide on v2 from the numbers.
 - [ ] Add more blooms for less crowded seasons, like chrysanthemum in the fall.
 
-## Places/plantings to add for v1 (not sure )
-
-- [ ] Sairenji 西蓮寺: ginkgo, sakura, red spider lily
-- [ ] Kasama Inari Shrine: chrysanthemum, wisteria
-- [x] Kasumigaura park: tulips https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/ohana-joho/tulip-kaika-jokyo/
-- [x] 偕楽園 has 桜 listed, but it's not in the park proper. It's outside of the park, across the train tracks, in a place called 偕楽園 桜山. Also the 紅葉 listed there is outside the park proper at もみじ谷.
-- [ ] Tsukuba Science Expo Memorial Park: ginkgo, sakura
 
 ## Ideas parked for later
 

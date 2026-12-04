@@ -1,0 +1,11 @@
+schema_version: 1
+id: daihohachimangu-hydrangea-matsuri
+name_ja: "あじさい祭"
+name_en: "Hydrangea Festival"
+place_ids: [daihohachimangu]
+planting_ids: [daihohachimangu-hydrangea]
+editions:
+  - id: daihohachimangu-hydrangea-matsuri-2026
+    from: "2026-06-20"
+    to: "2026-07-05"
+    dates_announced: true

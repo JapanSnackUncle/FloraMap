@@ -26,6 +26,10 @@ photos:
     credit: "いばらき観光キャンペーン推進協議会"
     license: "ibaraki-photo-library"
     focus_y: 24
+  - file: "1679646061_10.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 36
 plantings:
   - id: fukuokazeki-sakura
     kind: bloom

@@ -323,3 +323,12 @@ sources:
     vetted: "yes"
     index: true
     planting_ids: [kitayama-park-sakura]
+  - id: daihohachimangu-hydrangea-status
+    name_ja: "大宝八幡宮アジサイ"
+    publisher: "大宝八幡宮"
+    url: "https://www.daiho.or.jp/news/news-all-u1.html"
+    format: "news page, individual posts, other news mixed in with hydrangea bloom updates and hydrangea festival announcement"
+    vetted: "yes"
+    index: true
+    planting_ids: [daihohachimangu-hydrangea]
+    festival_ids: [daihohachimangu-hydrangea-matsuri]

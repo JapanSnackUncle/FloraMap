@@ -11,14 +11,6 @@ Edges over existing listing sites:
 
 **Glossary:** `GLOSSARY.md` defines project terms (place, planting, edition, estimate, season…). Read it when a term is unclear, and add to it when a term gets a project-specific meaning.
 
-**Terminology:** the word is **place** everywhere (code, IDs, folders, UI, docs). `reference/plan.md` or other docs may say **spot**, read it as place.
-
-## Reference material (in `reference/`, exported from claude.ai)
-
-| File                                      | What it is                                                                                                                   | How to treat it                                                                                                                                                                                                          |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reference/plan.md`                       | "Ibaraki Flora Map — Long-term plan": goals, roadmap, reasoning behind the rules, operations, parked ideas                   | **Planning document.** Holds no rules. When a decision becomes a rule, it goes here in CLAUDE.md and plan.md keeps only the why.                                                                                         |
-If a file is missing, ask R to export it rather than guessing at its contents.
 
 ## Stack (R trusts this choice; flag anything that turns out wrong)
 
@@ -257,20 +249,9 @@ GLOSSARY.md                   # project terms
 - **Aggregators** (Weathernews, Walkerplus, Jorudan, るるぶ, いこーよ) are for checking our data only. Never scrape or republish them.
 - **Photos:** only ones R owns or has permission for, each with a license (and a credit unless it's R's own, `license: "own"`). Instagram/X posts may be shown only through official embeds.
 
-## Phase 1: first tasks
-
-1. **Done 2026-11-25.** Scaffold the repo (Vite + React + TS, ESLint/Prettier, Vitest). Cloudflare Pages settings are in `README.md`; connecting the repo in the dashboard is R's step.
-2. **Done 2026-11-25** (see `reference/staging/import-report.md`). `scripts/import-sheet.py`: turn `reference/staging/draft-list-clean.xlsx` into `data/places/ibaraki/<municipality>/*.yaml` (25 places, with closures), `festivals/ibaraki/*.yaml`, `sources.yaml`. Mark converted windows `provisional: true`. Skip sources with no URL (koga-kanko-momo, mito-kanko-sakura) until one is found. Report anything that didn't map cleanly instead of guessing.
-3. **Done 2026-11-25.** `scripts/build-data.ts` validates `data/` against the zod schema in `src/lib/schema.ts` (strict: unknown fields fail) and cross-checks IDs, references, folders and date ranges; any problem fails the build. Writes `public/data/places.json` without `PRIVATE_KEYS`. `npm run check-data` validates only; `npm run dev` rebuilds on every change in `data/`. Tests in `scripts/build-data.test.ts`.
-4. **Done 2026-11-25.** `src/lib/status.ts` (with `src/lib/dates.ts`): stage, freshness, illumination, closures, pin, filter and page-order rules as pure functions of `today`, each returning a `why` for debug mode. Tests in `src/lib/status.test.ts`, including real-date fixtures.
-5. Map screen with the places, ring pins, filters, list and place page, using placeholder images until real photos exist.
-
-Later phases (status pipeline, polish, launch) are in `reference/plan.md`.
-
 ## Keeping complexity down
 
 - Build only for cases a real place needs now. If a rule can't be explained in one sentence, it's too complex for v1: push back and ask R.
-- Prefer data over logic: expand patterns into explicit date lists at data-entry or build time; the app only checks lists.
 - Each decision (pin choice, visibility, closures) lives in one pure function with a written precedence order. No second place nudges the result.
 - Every bug found on a real date becomes a test fixture ("on 2027-04-16, hitachi-kaihin pin = ネモフィラ").
 - In debug mode, each pin and status can show why it was chosen.
