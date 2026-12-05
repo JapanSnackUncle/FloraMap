@@ -288,8 +288,12 @@ export interface CheckedFinding extends Finding {
 
 /** A share of the planting in bloom from this % up is 咲き始め… */
 export const SHARE_STARTING_PCT = 20;
-/** …and from this % up, 見頃. */
-export const SHARE_PEAK_PCT = 70;
+/**
+ * …and from this % up, 見頃. 90, not 70 (R, 2026-12-06): a share counts trees with at least one
+ * flower open, so it runs ahead of the garden. 弘道館 at 80% (2025-03-03) wrote
+ * 「全体的に咲き始まりました」 and at 3/4 (2026-02-20) 「園内全体が三分咲きの印象」; it wrote 見頃 at 98%.
+ */
+export const SHARE_PEAK_PCT = 90;
 
 export function levelForShare(pct: number): number {
   return pct >= SHARE_PEAK_PCT ? 2 : pct >= SHARE_STARTING_PCT ? 1 : 0;

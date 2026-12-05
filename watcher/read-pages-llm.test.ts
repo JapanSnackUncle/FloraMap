@@ -266,8 +266,8 @@ describe('readPage', () => {
 });
 
 describe('a share of the planting in bloom', () => {
-  it('maps under 20% to 開花前, 20–69% to 咲き始め, 70% up to 見頃', () => {
-    expect([0, 19, 20, 69, 70, 100].map(levelForShare)).toEqual([0, 0, 1, 1, 2, 2]);
+  it('maps under 20% to 開花前, 20–89% to 咲き始め, 90% up to 見頃', () => {
+    expect([0, 19, 20, 89, 90, 100].map(levelForShare)).toEqual([0, 0, 1, 1, 2, 2]);
   });
 
   it("takes the page's % first, then a count over the page's total, then over tree_total", () => {

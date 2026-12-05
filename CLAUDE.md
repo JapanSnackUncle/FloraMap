@@ -124,7 +124,7 @@ GLOSSARY.md                   # project terms
 - **Level 0 names a state, never a promise** (開花前, 青葉). Flowers used まもなく until 2026-12-01: it read as "見頃 soon", when 咲き始め comes next and 見頃 can be weeks away (3–5 for plum). まもなく stays for illuminations only, where "soon" is literally true.
 
 - Mapping rule: anything before 7分 = 咲き始め; 7分 to 満開 = 見頃; 散り始め / 見頃後半 / 色あせ = 見頃過ぎ.
-- A share of the planting in bloom instead of 分 (約30%, 約2割, or a tree count like 弘道館's 55本): under 20% = 開花前, 20–69% = 咲き始め, 70% and up = 見頃; the source's words win only when they say 見頃 or later (a count post's 「開花しています」 isn't a stage). A count is divided by the total the page gives, else the planting's private `tree_total`. The model only copies the numbers; the watcher's code does the division and the mapping.
+- A share of the planting in bloom instead of 分 (約30%, 約2割, or a tree count like 弘道館's 55本): under 20% = 開花前, 20–89% = 咲き始め, 90% and up = 見頃 (90, not 70, since 2026-12-06: the share counts trees with at least one flower open, so it runs ahead of the garden; 弘道館 at 75–80% still called it 三分咲き / 咲き始め, and wrote 見頃 at 98%, `reference/kodokan-ume-history.md`); the source's words win only when they say 見頃 or later (a count post's 「開花しています」 isn't a stage). A count is divided by the total the page gives, else the planting's private `tree_total`. The model only copies the numbers; the watcher's code does the division and the mapping.
 - The level is for the planting as a whole. A report of a few flowers or one early tree (一輪咲きました, 早咲きの八重寒紅が開花) is 開花前; 咲き始め needs the planting itself to have started (a 分咲き figure, or the source saying it's starting overall). Early or late parts go in `note`.
 
 **Visibility:**
