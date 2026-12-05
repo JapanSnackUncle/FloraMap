@@ -37,5 +37,5 @@ plantings:
       - start: "02-3"
         end: "03-1"
     official_url: "https://www.pref.ibaraki.jp/bugai/koho/kenmin/syun/20260205.html"
-    tree_total: 500
-    editor_notes: "tree_total 500 (R, 2026-12-01): what 弘道館's bloom counts are out of, from 2025's posts (150本 = 約30%, 444本 = 約80%, so about 500–555 trees surveyed). Not the garden's total, about 800 by a web search: with 800 their own percentages don't add up. 500 keeps 1/30 2026 (107本, 21%) as the first 咲き始め, which ume's starting_days 21 is tuned to."
+    tree_total: 550
+    editor_notes: "tree_total 550 (R, 2026-12-06; was 500 from 2026-12-01): what 弘道館's bloom counts are out of. Their own percentages imply 500–555 (150本 = 約30%, 260本 = 約50%, 444本 = 約80%, 405本 = 3/4, 494本 = 約9割), and the 2026-03-02 Instagram post (第9回) counts 528本 in bloom, so 500 was too low. Not the garden's total, about 800 by a web search: with 800 their own percentages don't add up. Changes no stage in 2025 or 2026: 1/30 2026 (107本) is 19.5%, still rounded to 20% (咲き始め), just on the line. See reference/kodokan-ume-history.md."

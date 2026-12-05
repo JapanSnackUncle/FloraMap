@@ -5,7 +5,7 @@ seasons: its list goes back to 2024-12-04, and every older post ID returns 404. 
 need archived copies (web.archive.org), which CLAUDE.md allows for eval cases only; not used here.
 
 Stage = what our rules give each post (CLAUDE.md, "Bloom scale"): the share of trees in bloom
-(the page's own %, else the count ÷ `tree_total` 500, rounded to 5%) maps under 20% → 開花前,
+(the page's own %, else the count ÷ `tree_total`, rounded to 5%) maps under 20% → 開花前,
 20–69% → 咲き始め, 70%+ → 見頃; the page's words win only at 見頃 or later. Our usual window for
 `kodokan-ume`: 2/21〜3/10 (`02-3`〜`03-1`); season from 1/17 (`starting_days` 21 + `LEAD` 14).
 
@@ -36,9 +36,14 @@ No post after 3/10 (no 見頃過ぎ). Gaps between posts: 8, 14, 6, 5, 3, 3, 7 d
 | 2/13 | 277本 (三分69, 五分23, 八分12, 満開6) | 55% | 咲き始め |
 | 2/20 | 405本 (三分100, 五分62, 八分37, 満開17);「全体の3/4が一輪以上」「園内全体が三分咲きの印象」 | 75% | 見頃 (the page's words say 三分咲き) |
 | 2/25 | 494本, 約9割 (三分133, 五分100, 八分66, 満開63); 中咲きが盛り, 遅咲き一部開花 | 90% | 見頃 |
+| 3/2 | **Instagram only** (第9回, not on the news page): 528本「大半が1輪以上開花」(三分61, 五分67, 八分111, 満開187);「公園全体が梅の花が咲いているのがわかるようになりました」「遅咲きも開花が進んでいます」 | 100% (528 ÷ 500, capped) | 見頃 |
 
-Posts weekly (7–10 days), numbered 第1回〜第8回, each announcing the next. No post after 2/25
-(published 2/27); no 見頃過ぎ. 夜・梅・祭 on 3/7.
+Posts weekly (7–10 days), numbered 第1回〜第9回, each announcing the next. 第9回 (3/2) appeared
+only on Instagram (`kodokan.ibaraki`, seen by R 2026-12-06), the last status update there; the news
+page stops at 第8回 (2/25, published 2/27). No 見頃過ぎ. 夜・梅・祭 on 3/7. 528 trees in bloom
+meant `tree_total` 500 was too low: with the page's own %s (520–555 implied), it's 550 since
+2026-12-06 (R). The shares in these tables were worked out with 500; at 550 no stage changes (2026's
+1/30 is 19.5%, still rounded to 20%; 3/2 is 96%).
 
 ## Calendar (our stage by week)
 
@@ -46,12 +51,12 @@ Posts weekly (7–10 days), numbered 第1回〜第8回, each announcing the next
              Jan                 Feb                       Mar
              1   8   15  22  29  5   12  19  26  5   12  19
 2024–25      ·   ·   ·   ○   ○   ○   ○   ◐   ◐   ●   ●   ?
-2025–26      ○   ○   ○   ◐   ◐   ◐   ◐   ●   ●   ?   ?   ?
-usual        ·   ·   ◇   ◐   ◐   ◐   ●   ●   ●   ●   ·   ·
+2025–26      ○   ○   ○   ○   ◐   ◐   ◐   ●   ●   ●   ?   ?
+usual        ·   ·   ◇   ○   ◐   ◐   ◐   ●   ●   ●   ◒   ◒
 ```
 
-○ 開花前 · ◐ 咲き始め · ● 見頃 · ? no posts · ◇ season opens (1/17) · "usual" = our estimate
-with no reports (咲き始め 1/31〜2/20, 見頃 2/21〜3/10).
+○ 開花前 · ◐ 咲き始め · ● 見頃 · ◒ 見頃過ぎ · ? no posts · ◇ season opens (1/17), 開花前 · "usual" = our estimate
+with no reports (開花前 1/17〜1/30, 咲き始め 1/31〜2/20, 見頃 2/21〜3/10, 見頃過ぎ 3/11〜3/20).
 
 ## What it shows
 
@@ -66,4 +71,9 @@ with no reports (咲き始め 1/31〜2/20, 見頃 2/21〜3/10).
 - **2026's posts break each tree down by 三分 / 五分 / 八分 / 満開**, which says more than the
   any-flower share: on 2/25, 129 of 500 trees were at 八分 or 満開.
 - **Neither year has a 見頃過ぎ post.** The gone-quiet flag fits: 2026's median gap is 7 days, so it
-  would flag 14 days after 2/25 (3/12); the report goes stale first (3/6), and the stale flag runs.
+  would flag 14 days after the last post; the report goes stale first, and the stale flag runs.
+- **The last post of 2025–26 was on Instagram only** (第9回, 3/2). The watcher reads the news page, so
+  it would have stopped at 2/25: stale on 3/6, flagged, and R would find 第9回 by hand.
+- **Calendar above, by the 90% rule (2026-12-06), stage at the end of each week:** 2025–26 is
+  開花前 to 1/29, 咲き始め 1/30〜2/24 (2/20's 75% included), 見頃 from 2/25 (2/25, 3/2, then aging).
+  2024–25: 咲き始め 2/20〜3/9 (3/3's 80% included), 見頃 from 3/10.
