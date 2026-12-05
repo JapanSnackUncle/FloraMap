@@ -179,8 +179,7 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
       ? sources.find((x) => x.id === s.report!.source_id)
       : undefined;
   // An illumination's 紹介ページ: the active edition's official_url (this season's cancelled
-  // edition, or the announced one shown; never last season's borrowed dates, which match no
-  // edition here), else the illumination's own. Never its source.
+  // edition, or the announced one shown), else the illumination's own. Never its source.
   const activeEdition =
     s.type === 'illumination' && s.cancelled
       ? il?.editions.find((e) => e.cancelled && e.season === seasonLabel(today))
@@ -191,7 +190,7 @@ function Feature({ s, ps, species, sources, today, lang }: Props & { s: FeatureS
   const fee = pick(lang, edition?.fee_ja, edition?.fee_en);
   const hasFee = Boolean(fee || edition?.fee_url);
   // An announced illumination shows its dates and hours as rows, the same from the lead-up to the
-  // last night; a placeholder or cancelled season keeps its one-line status.
+  // last night; an unannounced or cancelled season keeps its one-line status.
   const dated =
     s.type === 'illumination' && s.state !== 'off' && s.confirmed && s.from && s.to
       ? { from: s.from, to: s.to, hours: s.hours }

@@ -74,10 +74,8 @@ const REPORT_KIND = {
   user: { ja: '投稿', en: 'Visitor report' },
 } as const;
 
-const UNANNOUNCED = {
-  ja: '日程未発表（昨年の日程で表示）',
-  en: 'Dates not announced yet (shown with last year’s)',
-};
+/** An illumination with no announced run ahead (CLAUDE.md, "Dates and lighting hours"). */
+const UNANNOUNCED = { ja: '日程未発表', en: 'Dates not announced yet' };
 
 /** 期間 / Dates: 12/1〜12/25, English 12/1 – 12/25; one day alone when from = to. */
 export function periodText(from: string, to: string, lang: Lang): string {
@@ -127,11 +125,11 @@ export function rowText(s: FeatureState, today: string, lang: Lang): RowText {
   if (s.type === 'illumination') {
     // The same from the lead-up to the last night: 期間, then the hours (CLAUDE.md, "Illumination
     // states"). A closed night needs nothing here: the place's 本日休園 says it.
-    if (s.state === 'lit' || s.state === 'soon') {
-      if (!s.confirmed || !s.from || !s.to) return line(UNANNOUNCED[lang]);
+    // Only announced dates reach here as lit or soon (A8-14c).
+    if ((s.state === 'lit' || s.state === 'soon') && s.from && s.to)
       return line(periodText(s.from, s.to, lang), mainHours(s.hours, lang));
-    }
     if (s.cancelled) return line(ja ? '今シーズンは中止' : 'Cancelled this season');
+    if (s.unannounced) return line(UNANNOUNCED[lang]);
     return line('');
   }
 

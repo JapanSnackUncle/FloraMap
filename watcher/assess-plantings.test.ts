@@ -102,7 +102,7 @@ describe('the unannounced-edition flag', () => {
     expect(editionFlag('mito-sakura-matsuri', '2027-02-28')).toMatchObject({
       kind: 'no-status',
       since: '2027-02-28',
-      text: '水戸の桜まつり mito-sakura-matsuri-2027: dates not announced; expected 3/28 (last season one year on); https://mitokoumon.com/festival/sakura.html',
+      text: '水戸の桜まつり mito-sakura-matsuri-2027: dates not announced; expected 3/28 (last season one year on); the map shows nothing; https://mitokoumon.com/festival/sakura.html',
     });
   });
 
@@ -124,7 +124,7 @@ describe('the unannounced-edition flag', () => {
     expect(editionFlag('kawachi-fureai-illumination', '2027-10-19')).toBeUndefined();
     expect(editionFlag('kawachi-fureai-illumination', '2027-10-20')).toMatchObject({
       since: '2027-10-20',
-      text: 'かわちイルミネーション 2027-28: dates not announced; expected 11/3 (last season one year on); https://kawachi-illumination.lanitech.jp/',
+      text: 'かわちイルミネーション 2027-28: dates not announced; expected 11/3 (last season one year on); the map shows nothing; https://kawachi-illumination.lanitech.jp/',
     });
   });
 

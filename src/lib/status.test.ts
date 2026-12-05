@@ -458,7 +458,7 @@ describe('illuminations', () => {
     expect(illuminationState(announced, '2027-02-01').state).toBe('off');
   });
 
-  it("uses last season's dates one year on when this season's aren't announced, as an estimate", () => {
+  it("never borrows last season's dates: unannounced = シーズン外, 日程未発表 (A8-14c)", () => {
     const placeholder = illumination([
       {
         season: '2025-26',
@@ -469,17 +469,28 @@ describe('illuminations', () => {
       },
       { season: '2026-27', dates_announced: false },
     ]);
-    expect(illuminationState(placeholder, '2026-11-20')).toMatchObject({
-      state: 'soon',
-      confirmed: false,
-      peakSoon: false,
-      from: '2026-11-28',
-    });
-    expect(illuminationState(placeholder, '2026-12-01')).toMatchObject({
-      state: 'lit',
-      confirmed: false,
-      hours: [{ from: '2026-11-28', to: '2026-12-25', hours_ja: '16:30〜20:30' }],
-    });
+    // Where last season's dates one year on would have given まもなく and 点灯中.
+    for (const d of ['2026-11-20', '2026-12-01']) {
+      const s = illuminationState(placeholder, d);
+      expect(s).toMatchObject({ state: 'off', confirmed: false, unannounced: true });
+      expect(s.from).toBeUndefined(); // no borrowed dates to show
+    }
+  });
+
+  it('dates entered but not announced count as unannounced', () => {
+    const il = illumination([
+      { season: '2026-27', from: '2026-11-28', to: '2026-12-25', dates_announced: false },
+    ]);
+    expect(illuminationState(il, '2026-12-01')).toMatchObject({ state: 'off', unannounced: true });
+  });
+
+  it('a far-off announced run is シーズン外 without 日程未発表', () => {
+    const il = illumination([
+      { season: '2026-27', from: '2026-11-28', to: '2026-12-25', dates_announced: true },
+    ]);
+    const s = illuminationState(il, '2026-10-01');
+    expect(s).toMatchObject({ state: 'off', from: '2026-11-28' });
+    expect(s.unannounced).toBeUndefined();
   });
 
   describe('cancelled', () => {
@@ -512,7 +523,7 @@ describe('illuminations', () => {
       expect(illuminationState(il, '2026-12-01')).toMatchObject({ state: 'off', cancelled: true });
     });
 
-    it("lends its real dates to next season's placeholder", () => {
+    it('lends nothing to next season: unannounced, 日程未発表 (A8-14c)', () => {
       const il = illumination([
         {
           season: '2026-27',
@@ -524,9 +535,8 @@ describe('illuminations', () => {
         { season: '2027-28', dates_announced: false },
       ]);
       expect(illuminationState(il, '2027-11-20')).toMatchObject({
-        state: 'lit',
-        confirmed: false,
-        from: '2027-11-07',
+        state: 'off',
+        unannounced: true,
       });
     });
   });
@@ -661,14 +671,15 @@ describe('pin choice', () => {
     expect(pin([ps({ id: 'b', level: 2 }), report({ id: 'a', level: 1 })]).id).toBe('b');
   });
 
-  it('on 2026-11-28 at 偕楽園: announced lights beat the estimated momiji, unannounced ones don’t', () => {
+  it('on 2026-11-28 at 偕楽園: announced lights beat the estimated momiji; unannounced ones are シーズン外', () => {
     const momiji = ps({
       id: 'kairakuen-momiji',
       window: { start: '2026-11-11', end: '2026-11-30' },
     });
     expect(pin([momiji, litLights(true)]).id).toBe('p-lights');
-    // Both estimates: no featured on either, so the id decides.
-    expect(pin([ps({ id: 'a-momiji' }), litLights(false)]).id).toBe('a-momiji');
+    // Unannounced lights are シーズン外 (A8-14c), so the momiji's tier wins whatever the IDs.
+    expect(litLights(false).state).toBe('off');
+    expect(pin([ps({ id: 'z-momiji' }), litLights(false)]).id).toBe('z-momiji');
   });
 
   it('puts fresh before aging; announced dates count as fresh', () => {
@@ -706,10 +717,10 @@ describe('pin choice', () => {
     expect(pin([a, b]).id).toBe('b');
   });
 
-  it('compares plantings and illuminations by start among まもなく', () => {
+  it('an announced illumination at まもなく beats an estimated 開花前', () => {
     const lights = illuminationState(
       illumination([
-        { season: '2026-27', from: '2027-04-03', to: '2027-04-30', dates_announced: false },
+        { season: '2026-27', from: '2027-04-03', to: '2027-04-30', dates_announced: true },
       ]),
       '2027-03-25',
     );

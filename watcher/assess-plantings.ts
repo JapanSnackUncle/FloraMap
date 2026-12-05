@@ -119,7 +119,7 @@ export function editionFlags(docs: DataDocs, today: string): Flag[] {
       kind: 'no-status',
       source_id: sources[0]?.id ?? '',
       subject: id,
-      text: `${name} ${active.label}: dates not announced; expected ${md(from)} (${basis}); ${sources.length ? sources.map((s) => s.url).join(' ') : NO_SOURCE}`,
+      text: `${name} ${active.label}: dates not announced; expected ${md(from)} (${basis}); the map shows nothing; ${sources.length ? sources.map((s) => s.url).join(' ') : NO_SOURCE}`,
       since: showFrom,
     });
   };

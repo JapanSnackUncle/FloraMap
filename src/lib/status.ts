@@ -12,15 +12,7 @@
 // Every state carries `why`, a short English explanation for debug mode.
 
 import type { PublicFestival, PublicPlace, PublicPlanting, PublicStatus } from './schema';
-import {
-  addDays,
-  addYears,
-  daysBetween,
-  seasonLabel,
-  thirdEnd,
-  thirdStart,
-  weekdayOf,
-} from './dates.ts'; // with the extension: build-data.ts (plain Node) imports this file too
+import { addDays, daysBetween, seasonLabel, thirdEnd, thirdStart, weekdayOf } from './dates.ts'; // with the extension: build-data.ts (plain Node) imports this file too
 
 // ---------- constants (CLAUDE.md)
 
@@ -383,7 +375,7 @@ export interface IlluminationState {
   type: 'illumination';
   id: string;
   state: 'lit' | 'soon' | 'off';
-  /** Full ring when this season's dates are announced; thin for last season's dates as a placeholder. */
+  /** True while lit or まもなく: only announced dates are ever shown (A8-14c). */
   confirmed: boolean;
   from?: string;
   /** The run's lighting hours rows (lit, soon), shown as 点灯時間 whatever today is. */
@@ -393,6 +385,8 @@ export interface IlluminationState {
   daysToStart?: number;
   /** This season's edition is cancelled: シーズン外, 「今シーズンは中止」. */
   cancelled?: boolean;
+  /** No announced run today or ahead: シーズン外, 「日程未発表」. */
+  unannounced?: boolean;
   peakSoon: boolean;
   featured: false;
   why: string;
@@ -410,51 +404,27 @@ interface DatedEdition {
 }
 
 /**
- * Editions that run, with dates; this season's unannounced edition borrows last season's dates,
- * one year on. A cancelled edition never runs and never borrows (its own dates, if any, can still
- * be the next season's placeholder: they were real dates).
+ * The editions that run: announced dates only, cancelled ones never. Nothing is borrowed from an
+ * earlier season (R, 2026-12-05, A8-14c: last year's dates shown as this year's mislead; the
+ * watcher flags a late announcement instead).
  */
-export function datedEditions(il: PublicIllumination, today: string): DatedEdition[] {
-  const bySeason = new Map(il.editions.map((e) => [e.season, e]));
-  const out: DatedEdition[] = [];
-  const shift = (e: PublicEdition, season: string): DatedEdition => ({
-    from: addYears(e.from!, 1),
-    to: addYears(e.to!, 1),
-    announced: false,
-    hours: (e.hours ?? []).map((h) => ({ ...h, from: addYears(h.from, 1), to: addYears(h.to, 1) })),
-    season,
-  });
-  for (const e of il.editions) {
-    if (e.from && e.to && !e.cancelled) {
-      out.push({
-        from: e.from,
-        to: e.to,
-        announced: e.dates_announced,
-        hours: e.hours ?? [],
-        season: e.season,
-      });
-    }
-  }
-  // This season and next: fill in a placeholder where the edition has no dates yet (or is missing).
-  const current = seasonLabel(today);
-  const nextLabel = `${+current.slice(0, 4) + 1}-${String(+current.slice(0, 4) + 2).slice(2)}`;
-  const prevLabel = `${+current.slice(0, 4) - 1}-${current.slice(2, 4)}`;
-  for (const [label, prev] of [
-    [current, prevLabel],
-    [nextLabel, current],
-  ] as const) {
-    const ed = bySeason.get(label);
-    const before = bySeason.get(prev);
-    if (ed && !ed.cancelled && !(ed.from && ed.to) && before?.from && before.to)
-      out.push(shift(before, label));
-  }
-  return out.sort((a, b) => a.from.localeCompare(b.from));
+export function datedEditions(il: PublicIllumination): DatedEdition[] {
+  return il.editions
+    .filter((e) => e.from && e.to && e.dates_announced && !e.cancelled)
+    .map((e) => ({
+      from: e.from!,
+      to: e.to!,
+      announced: true,
+      hours: e.hours ?? [],
+      season: e.season,
+    }))
+    .sort((a, b) => a.from.localeCompare(b.from));
 }
 
 /**
  * Precedence: this season's edition cancelled -> out of season (「今シーズンは中止」) >
- * lit (today within an edition's dates) > soon (within LEAD days of the start) > out of season.
- * Placeholder dates (not announced) give the same states, as estimates.
+ * lit (today within announced dates) > soon (within LEAD days of an announced start) >
+ * out of season: before a far-off announced run, else 「日程未発表」 (no announced run ahead).
  */
 export function illuminationState(il: PublicIllumination, today: string): IlluminationState {
   const base = { type: 'illumination' as const, id: il.id, featured: false as const };
@@ -469,18 +439,18 @@ export function illuminationState(il: PublicIllumination, today: string): Illumi
       why: `${season} edition cancelled`,
     };
   }
-  const eds = datedEditions(il, today);
+  const eds = datedEditions(il);
   const lit = eds.find((e) => e.from <= today && today <= e.to);
   if (lit) {
     return {
       ...base,
       state: 'lit',
-      confirmed: lit.announced,
+      confirmed: true,
       from: lit.from,
       to: lit.to,
       hours: lit.hours,
       peakSoon: false,
-      why: `lit ${lit.from} to ${lit.to}${lit.announced ? '' : ' (last season’s dates)'}`,
+      why: `lit ${lit.from} to ${lit.to}`,
     };
   }
   const upcoming = eds.find((e) => e.from > today);
@@ -490,13 +460,13 @@ export function illuminationState(il: PublicIllumination, today: string): Illumi
       return {
         ...base,
         state: 'soon',
-        confirmed: upcoming.announced,
+        confirmed: true,
         from: upcoming.from,
         to: upcoming.to,
         hours: upcoming.hours,
         daysToStart: n,
-        peakSoon: upcoming.announced && n <= PEAK_SOON_DAYS,
-        why: `starts ${upcoming.from} in ${n} days${upcoming.announced ? '' : ' (last season’s dates)'}`,
+        peakSoon: n <= PEAK_SOON_DAYS,
+        why: `starts ${upcoming.from} in ${n} days`,
       };
     }
     return {
@@ -507,10 +477,17 @@ export function illuminationState(il: PublicIllumination, today: string): Illumi
       to: upcoming.to,
       daysToStart: n,
       peakSoon: false,
-      why: `next run starts ${upcoming.from}${upcoming.announced ? '' : ' (last season’s dates)'}`,
+      why: `next run starts ${upcoming.from}`,
     };
   }
-  return { ...base, state: 'off', confirmed: false, peakSoon: false, why: 'no upcoming dates' };
+  return {
+    ...base,
+    state: 'off',
+    confirmed: false,
+    unannounced: true,
+    peakSoon: false,
+    why: 'no announced run ahead: 日程未発表',
+  };
 }
 
 // ---------- closures

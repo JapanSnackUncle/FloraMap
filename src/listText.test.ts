@@ -124,13 +124,21 @@ describe('rowText', () => {
     });
   });
 
-  it('placeholder dates: 日程未発表 instead', () => {
-    expect(rowText(lights({ state: 'soon', confirmed: false }), today, 'ja').main).toBe(
-      '日程未発表（昨年の日程で表示）',
-    );
-    expect(rowText(lights({ confirmed: false }), today, 'ja').main).toBe(
-      '日程未発表（昨年の日程で表示）',
-    );
+  it('no announced run ahead: 日程未発表, no dates (A8-14c)', () => {
+    const none = lights({
+      state: 'off',
+      confirmed: false,
+      unannounced: true,
+      from: undefined,
+      to: undefined,
+    });
+    expect(rowText(none, today, 'ja').main).toBe('日程未発表');
+    expect(rowText(none, today, 'en').main).toBe('Dates not announced yet');
+  });
+
+  it('cancelled wins over unannounced', () => {
+    const both = lights({ state: 'off', confirmed: false, cancelled: true, unannounced: true });
+    expect(rowText(both, today, 'ja').main).toBe('今シーズンは中止');
   });
 });
 
