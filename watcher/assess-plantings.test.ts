@@ -114,6 +114,62 @@ describe('the planting flag', () => {
   });
 });
 
+describe('the gone-quiet flag (R, 2026-12-05)', () => {
+  // 見頃 every 2 days, then nothing: the last one (2/26) stays confirmed (aging) until 3/6.
+  const every2 = withRows('kodokan-ume', [
+    { date: '2027-02-22', level: 2 },
+    { date: '2027-02-24', level: 2 },
+    { date: '2027-02-26', level: 2 },
+  ]);
+
+  it('flags once silent for more than twice the usual gap (4 days), while still aging', () => {
+    expect(flagFor('kodokan-ume', '2027-03-02', every2)).toBeUndefined(); // 4 days: not yet
+    expect(flagFor('kodokan-ume', '2027-03-03', every2)).toMatchObject({
+      kind: 'no-status',
+      source_id: 'kodokan-status',
+      since: '2027-03-03',
+      text: '梅: 見頃 2/26 (official), usually every 2 days, nothing since: quiet 5 days; https://kodokan-ibaraki.jp/news/',
+    });
+  });
+
+  it('a new report ends it', () => {
+    const d = withRows('kodokan-ume', [
+      { date: '2027-02-22', level: 2 },
+      { date: '2027-02-24', level: 2 },
+      { date: '2027-02-26', level: 2 },
+      { date: '2027-03-02', level: 3 },
+    ]);
+    expect(flagFor('kodokan-ume', '2027-03-03', d)).toBeUndefined();
+  });
+
+  it('needs a rhythm: fewer than 3 reports this season give none', () => {
+    const d = withRows('kodokan-ume', [
+      { date: '2027-02-22', level: 2 },
+      { date: '2027-02-26', level: 2 },
+    ]);
+    expect(flagFor('kodokan-ume', '2027-03-03', d)).toBeUndefined();
+  });
+
+  it('a weekly poster goes stale first: the usual stale flag, not gone quiet', () => {
+    const d = withRows('kodokan-ume', [
+      { date: '2027-01-30', level: 1 },
+      { date: '2027-02-06', level: 1 },
+      { date: '2027-02-13', level: 1 },
+    ]);
+    expect(flagFor('kodokan-ume', '2027-02-19', d)).toBeUndefined(); // 6 days: aging
+    expect(flagFor('kodokan-ume', '2027-02-20', d)!.text).toContain('stale since 2/20');
+  });
+
+  it("admin rows don't make a rhythm", () => {
+    const d = withRows('kodokan-ume', [
+      { date: '2027-02-22', level: 2, kind: 'admin', source_id: '' },
+      { date: '2027-02-24', level: 2, kind: 'admin', source_id: '' },
+      { date: '2027-02-26', level: 2, kind: 'admin', source_id: '' },
+    ]);
+    expect(flagFor('kodokan-ume', '2027-03-03', d)).toBeUndefined();
+  });
+});
+
 // ---------- festivals and illuminations
 
 describe('the unannounced-edition flag', () => {

@@ -5,6 +5,9 @@
 //   咲き始め start (window start − starting_days) to the end of its usual window. Each line says
 //   what the map shows and why. One with no source is marked ソースなし. An `admin` row clears it
 //   until that row goes stale too; for a planting with no source, until it starts aging.
+//   Gone quiet: a planting whose sources have reported it regularly (QUIET_MIN_REPORTS times this
+//   season) is flagged once it's been more than QUIET_GAPS times its usual gap without a new
+//   report, even while that report is still fresh or aging (goneQuiet).
 //   A festival or illumination edition: not announced, from the day the map would show it if it
 //   were (an illumination LEAD days before its expected start, as まもなく; a festival at its
 //   plantings' season start, as 開催予定) until it's announced, cancelled or its expected run is
@@ -13,14 +16,16 @@
 // Pure: takes the validated files, the public data (plantings with their status rows) and today.
 
 import type { DataDocs } from '../scripts/build-data.ts';
-import { addDays } from '../src/lib/dates.ts';
+import { addDays, daysBetween } from '../src/lib/dates.ts';
 import type { PublicData } from '../src/lib/schema.ts';
 import {
   DEFAULT_STARTING_DAYS,
   FRESHNESS,
   LEAD,
   plantingState,
+  seasonOf,
   STAGE_LABELS,
+  windowForDate,
   windowInstances,
 } from '../src/lib/status.ts';
 import type { Flag } from './flags.ts';
@@ -57,14 +62,28 @@ export function plantingFlags(docs: DataDocs, data: PublicData, today: string): 
   for (const place of data.places) {
     for (const pl of place.plantings ?? []) {
       const days = pl.starting_days ?? DEFAULT_STARTING_DAYS;
+      const st = plantingState(pl, today);
+      const sources = sourcesOf(docs, pl.id);
+      const name = `${species.get(pl.species) ?? pl.species}${pl.species_variety ? `（${pl.species_variety}）` : ''}`;
+      // Gone quiet: any time in season (a late year can run past the window), while the map still
+      // trusts the report; once stale, the flag below takes over.
+      if (st.confirmed && sources.length) {
+        const quiet = goneQuiet(pl, today, days);
+        if (quiet)
+          out.push({
+            kind: 'no-status',
+            source_id: quiet.last.source_id ?? sources[0]!.id,
+            subject: pl.id,
+            text: `${name}: ${STAGE_LABELS[pl.kind][quiet.last.level]?.ja ?? quiet.last.level} ${md(quiet.last.date)} (official), usually every ${quiet.gap} day${quiet.gap === 1 ? '' : 's'}, nothing since: quiet ${quiet.silent} days; ${sources.map((s) => s.url).join(' ')}`,
+            since: quiet.since,
+          });
+        continue;
+      }
       // Inside the flag span: the usual 咲き始め start to the end of the usual window.
       const w = windowInstances(pl, today).find(
         (x) => addDays(x.start, -days) <= today && today <= x.end,
       );
       if (!w) continue;
-      const st = plantingState(pl, today);
-      const sources = sourcesOf(docs, pl.id);
-      const name = `${species.get(pl.species) ?? pl.species}${pl.species_variety ? `（${pl.species_variety}）` : ''}`;
       const spanStart = addDays(w.start, -days);
       const r = st.report;
       const label = (level: number) => STAGE_LABELS[pl.kind][level]?.ja ?? `level ${level}`;
@@ -113,6 +132,41 @@ export function plantingFlags(docs: DataDocs, data: PublicData, today: string): 
     }
   }
   return out;
+}
+
+/** Reports from its sources this season before a planting counts as having a rhythm. */
+export const QUIET_MIN_REPORTS = 3;
+/** Gone quiet = more than this many times its usual gap since the last report. */
+export const QUIET_GAPS = 2;
+
+/**
+ * A planting whose sources have a rhythm (QUIET_MIN_REPORTS official rows this season) and have
+ * now gone more than QUIET_GAPS times its usual gap (the median between those rows) without a new
+ * one, or undefined. Why (R, 2026-12-05): a source posting 見頃 every 2 days that stops has most
+ * likely stopped because it's over, while the stage limits would keep 見頃 confirmed for 8 days.
+ */
+export function goneQuiet(
+  pl: PublicData['places'][number]['plantings'][number],
+  today: string,
+  startingDays: number,
+) {
+  const w = windowForDate(pl, today, startingDays);
+  if (!w) return undefined;
+  const from = seasonOf(w, startingDays).from;
+  const rows = pl.statuses
+    .filter((s) => s.kind === 'official' && s.date >= from && s.date <= today)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const dates = [...new Set(rows.map((s) => s.date))];
+  if (dates.length < QUIET_MIN_REPORTS) return undefined;
+  const gaps = dates
+    .slice(1)
+    .map((d, i) => daysBetween(dates[i]!, d))
+    .sort((a, b) => a - b);
+  const gap = gaps[Math.floor((gaps.length - 1) / 2)]!; // the median (lower middle)
+  const last = rows.at(-1)!;
+  const silent = daysBetween(last.date, today);
+  if (silent <= QUIET_GAPS * gap) return undefined;
+  return { last, gap, silent, since: addDays(last.date, QUIET_GAPS * gap + 1) };
 }
 
 export function editionFlags(docs: DataDocs, today: string): Flag[] {
