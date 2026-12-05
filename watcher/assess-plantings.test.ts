@@ -89,6 +89,29 @@ describe('the planting flag', () => {
       text: '梅: shows 咲き始め (estimate: usual window); no report yet this season; ソースなし：例年の見頃で表示中',
     });
   });
+
+  it('no source: back as soon as an admin row starts aging, not when it goes stale', () => {
+    // 見頃 on 2/18: fresh to 2/22 (4 days), aging 2/23〜2/26, stale from 2/27 (its span ends 2/28).
+    const d = withRows('suwa-bairin-ume', [
+      { date: '2027-02-18', level: 2, kind: 'admin', source_id: '' },
+    ]);
+    expect(flagFor('suwa-bairin-ume', '2027-02-22', d)).toBeUndefined();
+    expect(flagFor('suwa-bairin-ume', '2027-02-23', d)).toMatchObject({
+      kind: 'no-status',
+      source_id: '',
+      since: '2027-02-23',
+      text: '梅: admin row 見頃 2/18, aging since 2/23, stale from 2/27; ソースなし',
+    });
+    // Stale: the usual estimate line again.
+    expect(flagFor('suwa-bairin-ume', '2027-02-27', d)!.text).toContain(
+      'shows 見頃 (estimate: last report); last report 見頃 2/18 (admin), stale since 2/27; ソースなし',
+    );
+  });
+
+  it('with a source, an aging report still gives no flag (弘道館)', () => {
+    const d = withRows('kodokan-ume', [{ date: '2027-02-22', level: 2 }]);
+    expect(flagFor('kodokan-ume', '2027-02-27', d)).toBeUndefined();
+  });
 });
 
 // ---------- festivals and illuminations

@@ -4,7 +4,7 @@
 //   A planting: its shown status (status.ts, the app's own logic) is an estimate, from its usual
 //   咲き始め start (window start − starting_days) to the end of its usual window. Each line says
 //   what the map shows and why. One with no source is marked ソースなし. An `admin` row clears it
-//   until that row goes stale too.
+//   until that row goes stale too; for a planting with no source, until it starts aging.
 //   A festival or illumination edition: not announced, from the day the map would show it if it
 //   were (an illumination LEAD days before its expected start, as まもなく; a festival at its
 //   plantings' season start, as 開催予定) until it's announced, cancelled or its expected run is
@@ -63,11 +63,29 @@ export function plantingFlags(docs: DataDocs, data: PublicData, today: string): 
       );
       if (!w) continue;
       const st = plantingState(pl, today);
-      if (st.confirmed) continue;
-
+      const sources = sourcesOf(docs, pl.id);
+      const name = `${species.get(pl.species) ?? pl.species}${pl.species_variety ? `（${pl.species_variety}）` : ''}`;
       const spanStart = addDays(w.start, -days);
-      const stage = STAGE_LABELS[pl.kind][st.level]?.ja ?? `level ${st.level}`;
       const r = st.report;
+      const label = (level: number) => STAGE_LABELS[pl.kind][level]?.ja ?? `level ${level}`;
+
+      // No source: flagged from the day its report starts aging, while the map still trusts it,
+      // so R re-checks before it goes stale (R, 2026-12-05: nothing else would prompt a check).
+      if (st.confirmed) {
+        if (sources.length || st.freshness !== 'aging' || !r || r.level >= 4) continue;
+        const limits = FRESHNESS[r.level as 0 | 1 | 2 | 3];
+        const agingSince = addDays(r.date, limits.fresh + 1);
+        out.push({
+          kind: 'no-status',
+          source_id: '',
+          subject: pl.id,
+          text: `${name}: ${r.kind} row ${label(r.level)} ${md(r.date)}, aging since ${md(agingSince)}, stale from ${md(addDays(r.date, limits.aging + 1))}; ${NO_SOURCE}`,
+          since: later(spanStart, agingSince),
+        });
+        continue;
+      }
+
+      const stage = label(st.level);
       // Stale since: the day after its aging limit (status.ts, FRESHNESS).
       const staleSince =
         r && r.level < 4
@@ -80,10 +98,8 @@ export function plantingFlags(docs: DataDocs, data: PublicData, today: string): 
             ? `forecast${r ? ` ${md(r.date)}` : ''}`
             : 'last report';
       const reportText = r
-        ? `last report ${STAGE_LABELS[pl.kind][r.level]?.ja ?? r.level} ${md(r.date)} (${r.kind}), stale since ${md(staleSince ?? r.date)}`
+        ? `last report ${label(r.level)} ${md(r.date)} (${r.kind}), stale since ${md(staleSince ?? r.date)}`
         : 'no report yet this season';
-      const sources = sourcesOf(docs, pl.id);
-      const name = `${species.get(pl.species) ?? pl.species}${pl.species_variety ? `（${pl.species_variety}）` : ''}`;
       const where = sources.length
         ? sources.map((s) => s.url).join(' ')
         : `${NO_SOURCE}${st.basis === 'usual-window' ? '：例年の見頃で表示中' : ''}`;
