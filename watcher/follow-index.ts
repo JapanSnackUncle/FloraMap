@@ -28,11 +28,8 @@ export const MAX_POST_FAILURES = 3;
 /** Links to files, not pages: never followed. */
 const FILE_LINK = /\.(pdf|jpe?g|png|gif|webp|svg|zip|docx?|xlsx?|pptx?|csv|mp3|mp4)$/i;
 
-/** Something for R in the digest (step 14 groups and words them). */
-export interface Flag {
-  source_id: string;
-  text: string;
-}
+import type { Flag } from './flags.ts';
+export type { Flag } from './flags.ts';
 
 export interface IndexPlan {
   sourceId: string;
@@ -140,6 +137,7 @@ export function applyFollow(
       seen.push(url);
       delete failures[url];
       flags.push({
+        kind: 'page-broken',
         source_id: id,
         text: `a new post couldn't be read in ${n} runs (${p.status}${p.detail ? `: ${p.detail}` : ''}), given up: ${url}`,
       });
@@ -156,6 +154,7 @@ export function applyFollow(
   seen.push(...plan.skipped);
   if (plan.skipped.length)
     flags.push({
+      kind: 'page-broken',
       source_id: id,
       text: `${plan.fetch.length + plan.skipped.length} new links in one run: read ${plan.fetch.length}, skipped ${plan.skipped.length} (a site redesign?)`,
     });

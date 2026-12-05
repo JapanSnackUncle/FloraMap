@@ -12,25 +12,34 @@
 //                      the source's own stage words (3分咲き, 見頃（後半）)
 //   note               differences between parts (private)
 // A festival or illumination finding drafts one edition change: `from`, `to`, `dates_announced`,
-// `cancelled`, and an illumination's nightly `hours`. Nothing else in the YAML is ever touched.
+// `cancelled`, and an illumination's nightly `hours` (the model's `lighting_hours`). Nothing else in
+// the YAML is ever touched: a festival's opening hours and night events are only compared with
+// our text (festival-text.ts), never written.
 //
 // A finding read-pages-llm flagged (image only, text/image conflict, unsure, a count with no
 // total) drafts nothing: it becomes a flag that carries the row or edition it would have drafted,
 // so R can enter it in one step if it's right (R, 2026-12-01).
 
 import type { StatusRow } from '../src/lib/schema.ts';
-import type { Flag } from './follow-index.ts';
+import type { Flag } from './flags.ts';
 import type { CheckedFinding } from './read-pages-llm.ts';
 import type { ReadResult } from './read-stage.ts';
 
 /** A statuses.csv row as written: every column a string (CSV), in STATUS_COLUMNS order. */
 export type RowValues = Record<keyof StatusRow, string>;
 
+/** Where a value came from on the page: shown beside each proposal in the digest. */
+export interface Evidence {
+  where: 'text' | 'image';
+  quote: string;
+}
+
 export interface RowDraft {
   type: 'row';
   row: RowValues;
   sourceId: string;
   url: string;
+  evidence: Evidence[];
 }
 
 export interface EditionDraft {
@@ -47,6 +56,7 @@ export interface EditionDraft {
   hours?: { from: string; to: string; hours_ja: string }[];
   sourceId: string;
   url: string;
+  evidence: Evidence[];
   /** The finding's text quotes: the 曜日 check reads only these (an image's weekday is unreliable). */
   textQuotes: string[];
 }
@@ -62,14 +72,24 @@ export function makeDrafts(
   for (const { check, page, reading } of results) {
     if (!reading.read) continue;
     for (const f of reading.findings) {
+      // A festival finding with only hours or night events changes no edition: festival-text.ts
+      // compares those with our text instead.
+      if (f.subjectRef.type === 'festival' && !f.from && !f.to && !f.cancelled) continue;
       const d = draftFor(f, check.id, page.url, fetched);
       if ('problem' in d) {
-        flags.push({ source_id: check.id, text: `${f.subjectRef.id}: ${d.problem} (${page.url})` });
+        flags.push({
+          kind: 'check-reading',
+          source_id: check.id,
+          subject: f.subjectRef.id,
+          text: `${f.subjectRef.id}: ${d.problem} (${page.url})`,
+        });
         continue;
       }
       if (f.flags.length) {
         flags.push({
+          kind: 'check-reading',
           source_id: check.id,
+          subject: f.subjectRef.id,
           text: `${f.subjectRef.id}: ${f.flags.join('; ')}. Not proposed; drafted: ${describeDraft(d)} (${page.url})`,
         });
         continue;
@@ -88,12 +108,14 @@ function draftFor(
 ): Draft | { problem: string } {
   const s = f.subjectRef;
   const textQuotes = f.evidence.filter((e) => e.where === 'text').map((e) => e.quote);
+  const evidence = f.evidence.map((e) => ({ where: e.where, quote: oneLine(e.quote) }));
   if (s.type === 'planting') {
     const dated = f.date_kind !== 'none' && f.date;
     return {
       type: 'row',
       sourceId,
       url,
+      evidence,
       row: {
         planting_id: s.id,
         date: dated ? f.date! : fetched,
@@ -107,7 +129,7 @@ function draftFor(
       },
     };
   }
-  const start = f.from ?? f.hours?.[0]?.from;
+  const start = f.from ?? f.lighting_hours?.[0]?.from;
   const year = f.year ?? (start ? +start.slice(0, 4) : undefined);
   if (s.type === 'festival' && year === undefined)
     return { problem: 'an event finding with no year or dates, so no edition to change' };
@@ -122,11 +144,13 @@ function draftFor(
     ...(f.to ? { to: f.to } : {}),
     dates_announced: f.announced === true,
     ...(f.cancelled ? { cancelled: true as const } : {}),
-    ...(f.hours?.length
-      ? { hours: f.hours.map((h) => ({ ...h, hours_ja: ranges(h.hours_ja) })) }
+    // The model's lighting_hours are the edition's `hours` rows in the YAML.
+    ...(f.lighting_hours?.length
+      ? { hours: f.lighting_hours.map((h) => ({ ...h, hours_ja: ranges(h.hours_ja) })) }
       : {}),
     sourceId,
     url,
+    evidence,
     textQuotes,
   };
 }

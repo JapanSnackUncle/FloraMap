@@ -53,7 +53,7 @@ const read = (n: number): PageReading => ({
 const unread: PageReading = {
   read: false,
   findings: [],
-  flags: [{ source_id: 'x', text: 'LLM call failed' }],
+  flags: [{ kind: 'watcher-fault', source_id: 'x', text: 'LLM call failed' }],
 };
 
 const before: WatcherState = {

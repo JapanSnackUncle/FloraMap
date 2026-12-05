@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { buildData } from '../scripts/build-data.ts';
+import type { PublicData, PublicStatus } from '../src/lib/schema.ts';
+import { assessPlantings, editionFlags, plantingFlags } from './assess-plantings.ts';
+
+const built = buildData();
+const docs = built.docs!;
+const data = built.data!;
+
+/** The public data with extra status rows on one planting (a copy). */
+function withRows(plantingId: string, rows: Partial<PublicStatus>[]): PublicData {
+  return {
+    ...data,
+    places: data.places.map((p) => ({
+      ...p,
+      plantings: p.plantings?.map((pl) =>
+        pl.id === plantingId
+          ? {
+              ...pl,
+              statuses: [
+                ...pl.statuses,
+                ...rows.map(
+                  (r) =>
+                    ({
+                      planting_id: plantingId,
+                      kind: 'official',
+                      source_id: 'kodokan-status',
+                      raw_text: '',
+                      detail: '',
+                      ...r,
+                    }) as PublicStatus,
+                ),
+              ],
+            }
+          : pl,
+      ),
+    })),
+  };
+}
+
+const flagFor = (id: string, today: string, d: PublicData = data) =>
+  plantingFlags(docs, d, today).find((f) => f.subject === id);
+
+// ---------- plantings, on real dates (弘道館 梅: window 2/21〜3/10, starting_days 21 → span 1/31〜3/10)
+
+describe('the planting flag', () => {
+  it('not before the usual 咲き始め start (1/30), flagged from 1/31 with no report', () => {
+    expect(flagFor('kodokan-ume', '2027-01-30')).toBeUndefined();
+    expect(flagFor('kodokan-ume', '2027-01-31')).toMatchObject({
+      kind: 'no-status',
+      source_id: 'kodokan-status',
+      since: '2027-01-31',
+      text: '梅: shows 咲き始め (estimate: usual window); no report yet this season; https://kodokan-ibaraki.jp/news/',
+    });
+  });
+
+  it('a fresh or aging report clears it', () => {
+    const d = withRows('kodokan-ume', [{ date: '2027-02-06', level: 1 }]);
+    expect(flagFor('kodokan-ume', '2027-02-10', d)).toBeUndefined(); // 4 days: aging (fresh 3)
+  });
+
+  it('comes back once that report is stale, dated from then', () => {
+    // 咲き始め on 2/6: aging to 6 days, stale from 2/13.
+    const d = withRows('kodokan-ume', [
+      { date: '2027-02-06', level: 1, detail: '173本開花（約35%）' },
+    ]);
+    expect(flagFor('kodokan-ume', '2027-02-12', d)).toBeUndefined();
+    expect(flagFor('kodokan-ume', '2027-02-13', d)).toMatchObject({
+      since: '2027-02-13',
+      text: '梅: shows 咲き始め (estimate: last report); last report 咲き始め 2/6 (official), stale since 2/13; https://kodokan-ibaraki.jp/news/',
+    });
+  });
+
+  it('an admin row clears it the same way', () => {
+    const d = withRows('kodokan-ume', [
+      { date: '2027-02-10', level: 0, kind: 'admin', source_id: '' },
+    ]);
+    expect(flagFor('kodokan-ume', '2027-02-12', d)).toBeUndefined();
+  });
+
+  it('ends with the usual window (3/10)', () => {
+    expect(flagFor('kodokan-ume', '2027-03-10')).toBeDefined();
+    expect(flagFor('kodokan-ume', '2027-03-11')).toBeUndefined();
+  });
+
+  it('a planting with no source is marked ソースなし (諏訪梅林)', () => {
+    expect(flagFor('suwa-bairin-ume', '2027-02-10')).toMatchObject({
+      source_id: '',
+      text: '梅: shows 咲き始め (estimate: usual window); no report yet this season; ソースなし：例年の見頃で表示中',
+    });
+  });
+});
+
+// ---------- festivals and illuminations
+
+describe('the unannounced-edition flag', () => {
+  const editionFlag = (id: string, today: string) =>
+    editionFlags(docs, today).find((f) => f.subject === id);
+
+  it("a festival from its plantings' season start (水戸の桜まつり: expected 3/28, sakura season 2/28)", () => {
+    expect(editionFlag('mito-sakura-matsuri', '2027-02-27')).toBeUndefined();
+    expect(editionFlag('mito-sakura-matsuri', '2027-02-28')).toMatchObject({
+      kind: 'no-status',
+      since: '2027-02-28',
+      text: '水戸の桜まつり mito-sakura-matsuri-2027: dates not announced; expected 3/28 (last season one year on); https://mitokoumon.com/festival/sakura.html',
+    });
+  });
+
+  it('…until its expected run is over (2026: 3/28〜4/12, so 4/12 one year on)', () => {
+    expect(editionFlag('mito-sakura-matsuri', '2027-04-12')).toBeDefined();
+    expect(editionFlag('mito-sakura-matsuri', '2027-04-13')).toBeUndefined();
+  });
+
+  it('an announced edition gives none (水戸の梅まつり 2027, announced in data)', () => {
+    const announced = docs.festivals
+      .find((f) => f.id === 'mito-ume-matsuri')!
+      .editions.find((e) => e.id === 'mito-ume-matsuri-2027')!;
+    expect(announced.dates_announced).toBe(true);
+    expect(editionFlag('mito-ume-matsuri', '2027-02-10')).toBeUndefined();
+  });
+
+  it('an illumination from LEAD (14) days before its expected start, labelled by season', () => {
+    // かわち 2026-27: 11/3〜2/14, so 2027-28 is expected 11/3 (assumed: not in the data yet).
+    expect(editionFlag('kawachi-fureai-illumination', '2027-10-19')).toBeUndefined();
+    expect(editionFlag('kawachi-fureai-illumination', '2027-10-20')).toMatchObject({
+      since: '2027-10-20',
+      text: 'かわちイルミネーション 2027-28: dates not announced; expected 11/3 (last season one year on); https://kawachi-illumination.lanitech.jp/',
+    });
+  });
+
+  it('assessPlantings gives both kinds', () => {
+    const subjects = assessPlantings(docs, data, '2027-03-20').map((f) => f.subject);
+    expect(subjects).toContain('mito-sakura-matsuri');
+    expect(subjects.some((s) => s?.endsWith('-sakura'))).toBe(true);
+  });
+});

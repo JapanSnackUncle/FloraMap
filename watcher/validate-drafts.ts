@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { buildData, parseCsv, STATUS_COLUMNS, type DataDocs } from '../scripts/build-data.ts';
 import { addYears, daysBetween } from '../src/lib/dates.ts';
 import { editionYear, windowInstances } from '../src/lib/status.ts';
-import type { Flag } from './follow-index.ts';
+import type { Flag, FlagKind } from './flags.ts';
 import { describeDraft, type Draft, type EditionDraft, type RowDraft } from './make-drafts.ts';
 import { appendRows, editionFile, writeEdition } from './write-proposals.ts';
 
@@ -41,8 +41,13 @@ export function validateDrafts(
   today: string,
 ): { proposals: Proposal[]; flags: Flag[] } {
   const flags: Flag[] = [];
-  const flag = (d: Draft, text: string) =>
-    flags.push({ source_id: d.sourceId, text: `${describeDraft(d)}: ${text} (${d.url})` });
+  const flag = (d: Draft, text: string, kind: FlagKind = 'check-reading') =>
+    flags.push({
+      kind,
+      source_id: d.sourceId,
+      subject: d.type === 'row' ? d.row.planting_id : d.featureId,
+      text: `${describeDraft(d)}: ${text} (${d.url})`,
+    });
 
   // 1–3: against what data/ already holds.
   const existing = readRows(dataDir);
@@ -86,7 +91,11 @@ export function validateDrafts(
     const base = check();
     if (base.errors.length) {
       for (const d of kept)
-        flag(d, `data/ already fails check-data (${base.errors[0]}); nothing proposed`);
+        flag(
+          d,
+          `data/ already fails check-data (${base.errors[0]}); nothing proposed`,
+          'data-problem',
+        );
       return { proposals: [], flags };
     }
     let warnings = new Set(base.warnings);
@@ -99,7 +108,7 @@ export function validateDrafts(
         if (d.type === 'row') appendRows(scratch, [d.row]);
         else writeEdition(scratch, file, d);
       } catch (e) {
-        flag(d, `couldn't be written: ${e instanceof Error ? e.message : e}`);
+        flag(d, `couldn't be written: ${e instanceof Error ? e.message : e}`, 'data-problem');
         continue;
       }
       const after = check();
@@ -119,7 +128,7 @@ export function validateDrafts(
   }
 }
 
-function readRows(dataDir: string): Record<string, string>[] {
+export function readRows(dataDir: string): Record<string, string>[] {
   const [head, ...rows] = parseCsv(readFileSync(join(dataDir, 'statuses.csv'), 'utf8'));
   const cols = head ?? STATUS_COLUMNS;
   return rows
@@ -127,7 +136,7 @@ function readRows(dataDir: string): Record<string, string>[] {
     .map((r) => Object.fromEntries(cols.map((c, i) => [c, r[i] ?? ''])));
 }
 
-type Edition = {
+export type Edition = {
   id?: string;
   season?: string;
   from?: string;
@@ -138,7 +147,7 @@ type Edition = {
 };
 
 /** Every edition of the draft's festival or illumination, as data/ holds them. */
-function editionsOf(docs: DataDocs, d: EditionDraft): Edition[] {
+export function editionsOf(docs: DataDocs, d: EditionDraft): Edition[] {
   if (d.feature === 'festival')
     return docs.festivals.find((f) => f.id === d.featureId)?.editions ?? [];
   for (const p of docs.places)
@@ -146,12 +155,12 @@ function editionsOf(docs: DataDocs, d: EditionDraft): Edition[] {
   return [];
 }
 
-const keyOf = (e: Edition) => e.id ?? e.season ?? '';
-const currentEdition = (docs: DataDocs, d: EditionDraft) =>
+export const keyOf = (e: Edition) => e.id ?? e.season ?? '';
+export const currentEdition = (docs: DataDocs, d: EditionDraft) =>
   editionsOf(docs, d).find((e) => keyOf(e) === d.key);
 
 /** The edition already holds every value the draft gives. */
-function holds(e: Edition, d: EditionDraft): boolean {
+export function holds(e: Edition, d: EditionDraft): boolean {
   return (
     (d.from === undefined || e.from === d.from) &&
     (d.to === undefined || e.to === d.to) &&

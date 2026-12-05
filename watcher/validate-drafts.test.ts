@@ -13,6 +13,7 @@ const row = (over: Partial<RowValues>): RowDraft => ({
   type: 'row',
   sourceId: 'kodokan-status',
   url: 'https://kodokan-ibaraki.jp/news/detail?id=1',
+  evidence: [{ where: 'text', quote: '107本が開花しています' }],
   row: {
     planting_id: 'kodokan-ume',
     date: '2027-01-30',
@@ -37,6 +38,7 @@ const edition = (over: Partial<EditionDraft>): EditionDraft => ({
   dates_announced: true,
   sourceId: 'tsukubasan-bairin-status',
   url: 'https://umematsuri.jp/?p=3556',
+  evidence: [{ where: 'text', quote: '令和9年2/6(土)〜3/7(日)' }],
   textQuotes: ['令和9年2/6(土)〜3/7(日)'],
   ...over,
 });

@@ -24,6 +24,7 @@ const draft = (over: Partial<EditionDraft>): EditionDraft => ({
   dates_announced: true,
   sourceId: 's',
   url: 'u',
+  evidence: [],
   textQuotes: [],
   ...over,
 });

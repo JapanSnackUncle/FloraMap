@@ -1,0 +1,155 @@
+// The "no status" flags (CLAUDE.md, "Flags"; plan A8-14b), worked out on every run from data/ and
+// the date alone, whatever was checked: the digest shows them only while they're true.
+//
+//   A planting: its shown status (status.ts, the app's own logic) is an estimate, from its usual
+//   咲き始め start (window start − starting_days) to the end of its usual window. Each line says
+//   what the map shows and why. One with no source is marked ソースなし. An `admin` row clears it
+//   until that row goes stale too.
+//   A festival or illumination edition: not announced, from the day the map would show it if it
+//   were (an illumination LEAD days before its expected start, as まもなく; a festival at its
+//   plantings' season start, as 開催予定) until it's announced, cancelled or its expected run is
+//   over. Expected dates as the cadence works them out (schedule-checks.ts, activeEdition).
+//
+// Pure: takes the validated files, the public data (plantings with their status rows) and today.
+
+import type { DataDocs } from '../scripts/build-data.ts';
+import { addDays } from '../src/lib/dates.ts';
+import type { PublicData } from '../src/lib/schema.ts';
+import {
+  DEFAULT_STARTING_DAYS,
+  FRESHNESS,
+  LEAD,
+  plantingState,
+  STAGE_LABELS,
+  windowInstances,
+} from '../src/lib/status.ts';
+import type { Flag } from './flags.ts';
+import {
+  activeEdition,
+  festivalEd,
+  illuminationEd,
+  plantingSeasonStart,
+  type ActiveEdition,
+} from './schedule-checks.ts';
+
+const md = (iso: string) => `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}`;
+const later = (a: string, b: string) => (a > b ? a : b);
+const NO_SOURCE = 'ソースなし';
+
+/** Every no-status flag on `today`: plantings first, then festival and illumination editions. */
+export function assessPlantings(docs: DataDocs, data: PublicData, today: string): Flag[] {
+  return [...plantingFlags(docs, data, today), ...editionFlags(docs, today)];
+}
+
+/** The sources covering an ID, by kind of list. */
+function sourcesOf(docs: DataDocs, id: string) {
+  return docs.sources.filter(
+    (s) =>
+      s.planting_ids?.includes(id) ||
+      s.festival_ids?.includes(id) ||
+      s.illumination_ids?.includes(id),
+  );
+}
+
+export function plantingFlags(docs: DataDocs, data: PublicData, today: string): Flag[] {
+  const species = new Map(docs.species.map((s) => [s.id, s.name_ja]));
+  const out: Flag[] = [];
+  for (const place of data.places) {
+    for (const pl of place.plantings ?? []) {
+      const days = pl.starting_days ?? DEFAULT_STARTING_DAYS;
+      // Inside the flag span: the usual 咲き始め start to the end of the usual window.
+      const w = windowInstances(pl, today).find(
+        (x) => addDays(x.start, -days) <= today && today <= x.end,
+      );
+      if (!w) continue;
+      const st = plantingState(pl, today);
+      if (st.confirmed) continue;
+
+      const spanStart = addDays(w.start, -days);
+      const stage = STAGE_LABELS[pl.kind][st.level]?.ja ?? `level ${st.level}`;
+      const r = st.report;
+      // Stale since: the day after its aging limit (status.ts, FRESHNESS).
+      const staleSince =
+        r && r.level < 4
+          ? addDays(r.date, FRESHNESS[r.level as 0 | 1 | 2 | 3].aging + 1)
+          : undefined;
+      const why =
+        st.basis === 'usual-window'
+          ? 'usual window'
+          : st.basis === 'forecast'
+            ? `forecast${r ? ` ${md(r.date)}` : ''}`
+            : 'last report';
+      const reportText = r
+        ? `last report ${STAGE_LABELS[pl.kind][r.level]?.ja ?? r.level} ${md(r.date)} (${r.kind}), stale since ${md(staleSince ?? r.date)}`
+        : 'no report yet this season';
+      const sources = sourcesOf(docs, pl.id);
+      const name = `${species.get(pl.species) ?? pl.species}${pl.species_variety ? `（${pl.species_variety}）` : ''}`;
+      const where = sources.length
+        ? sources.map((s) => s.url).join(' ')
+        : `${NO_SOURCE}${st.basis === 'usual-window' ? '：例年の見頃で表示中' : ''}`;
+      out.push({
+        kind: 'no-status',
+        source_id: sources[0]?.id ?? '',
+        subject: pl.id,
+        text: `${name}: shows ${stage} (estimate: ${why}); ${reportText}; ${where}`,
+        since: staleSince ? later(spanStart, staleSince) : spanStart,
+      });
+    }
+  }
+  return out;
+}
+
+export function editionFlags(docs: DataDocs, today: string): Flag[] {
+  const plantings = new Map(
+    docs.places.flatMap((p) => p.plantings ?? []).map((pl) => [pl.id, pl] as const),
+  );
+  const startingDays = new Map(docs.species.map((s) => [s.id, s.starting_days]));
+  const days = (pl: { species: string }) => startingDays.get(pl.species) ?? DEFAULT_STARTING_DAYS;
+  const out: Flag[] = [];
+
+  const flag = (id: string, name: string, active: ActiveEdition, showFrom: string | undefined) => {
+    const from = active.expectedFrom;
+    const to = active.expectedTo ?? from;
+    if (active.announced || active.cancelled || !from || !showFrom || !to) return;
+    if (today < showFrom || today > to) return;
+    const sources = sourcesOf(docs, id);
+    const basis =
+      active.basis === 'last-edition' ? 'last season one year on' : "its plantings' season";
+    out.push({
+      kind: 'no-status',
+      source_id: sources[0]?.id ?? '',
+      subject: id,
+      text: `${name} ${active.label}: dates not announced; expected ${md(from)} (${basis}); ${sources.length ? sources.map((s) => s.url).join(' ') : NO_SOURCE}`,
+      since: showFrom,
+    });
+  };
+
+  for (const f of docs.festivals) {
+    const seasonStart = (year: number) => plantingSeasonStart(f, plantings, days, year);
+    const active = activeEdition(f.editions.map(festivalEd), today, seasonStart);
+    // Shown (as 開催予定) from its plantings' season start; never later than its own start.
+    const year = active.expectedFrom ? +active.expectedFrom.slice(0, 4) : active.year;
+    const start = seasonStart(year);
+    const showFrom =
+      start && active.expectedFrom
+        ? start < active.expectedFrom
+          ? start
+          : active.expectedFrom
+        : active.expectedFrom;
+    flag(f.id, f.name_ja, active, showFrom);
+  }
+  for (const p of docs.places)
+    for (const il of p.illuminations ?? []) {
+      const active = activeEdition(il.editions.map(illuminationEd), today, () => undefined);
+      const showFrom = active.expectedFrom && addDays(active.expectedFrom, -LEAD);
+      // An illumination's edition is its season (2027-28), assumed or not.
+      const season = `${active.year}-${String((active.year + 1) % 100).padStart(2, '0')}`;
+      flag(
+        il.id,
+        il.name_ja ?? `${p.name_ja} イルミネーション`,
+        { ...active, label: season },
+        showFrom,
+      );
+    }
+  return out;
+}

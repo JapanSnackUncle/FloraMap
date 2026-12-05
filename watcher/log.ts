@@ -1,6 +1,6 @@
 // The watcher log (plan.md A1, A8-10): watcher/log.csv, one line per source per run, kept across
 // seasons and committed to the watcher branch. It's how R (or Claude) can see what happened on a
-// given morning: what was fetched, what changed, what failed and what was proposed.
+// given day: what was fetched, what changed, what failed and what was proposed.
 //
 // Columns:
 //   run_at     the run's start, Japan time, to the minute (2027-01-17T07:02)

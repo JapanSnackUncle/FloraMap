@@ -50,7 +50,7 @@ type Planting = NonNullable<PlaceFile['plantings']>[number];
 type Illumination = NonNullable<PlaceFile['illuminations']>[number];
 
 /** One edition, festival or illumination, in the shape the cadence needs. */
-interface Ed {
+export interface Ed {
   label: string;
   /** Festival: the ID's year. Illumination: the season's first year ("2026-27" -> 2026). */
   year: number;
@@ -113,7 +113,7 @@ export function scheduleChecks(docs: DataDocs, state: WatcherState, today: strin
   return out;
 }
 
-function festivalEd(e: FestivalFile['editions'][number]): Ed {
+export function festivalEd(e: FestivalFile['editions'][number]): Ed {
   return {
     label: e.id,
     year: editionYear(e.id)!,
@@ -124,7 +124,7 @@ function festivalEd(e: FestivalFile['editions'][number]): Ed {
   };
 }
 
-function illuminationEd(e: Illumination['editions'][number]): Ed {
+export function illuminationEd(e: Illumination['editions'][number]): Ed {
   return {
     label: e.season,
     year: +e.season.slice(0, 4),
@@ -136,7 +136,7 @@ function illuminationEd(e: Illumination['editions'][number]): Ed {
 }
 
 /** A festival with no dated edition: the earliest season start among its plantings that year. */
-function plantingSeasonStart(
+export function plantingSeasonStart(
   f: FestivalFile,
   plantings: Map<string, Planting>,
   days: (pl: Planting) => number,
@@ -152,13 +152,24 @@ function plantingSeasonStart(
   return starts.sort()[0];
 }
 
-/** Why a festival or illumination is due today, or undefined when it isn't. */
-export function editionReason(
-  id: string,
+/** The edition that matters today, with the dates it's expected on (its own when it has them). */
+export interface ActiveEdition extends Ed {
+  expectedFrom?: string;
+  expectedTo?: string;
+  /** Where the expected dates come from: its own, the last dated edition one year on per year
+   *  apart, or (festivals with no dated edition) its plantings' season start. */
+  basis: 'own' | 'last-edition' | 'plantings' | 'none';
+}
+
+/**
+ * The first edition not over (cancelled ones skipped), or, once the last in the data is over, the
+ * next one assumed (unannounced, one year on). Shared by the cadence and the no-status flag.
+ */
+export function activeEdition(
   editions: Ed[],
   today: string,
   fallbackStart: (year: number) => string | undefined,
-): Reason | undefined {
+): ActiveEdition {
   const eds = [...editions].sort((a, b) => a.year - b.year);
   const lastDated = [...eds].reverse().find((e) => e.from && e.to);
   // Expected dates for an edition without its own: the last dated one shifted by the years apart.
@@ -188,13 +199,27 @@ export function editionReason(
       cancelled: false,
     };
   }
+  const { from, to } = expected(active);
+  const basis =
+    active.from && active.to ? 'own' : lastDated ? 'last-edition' : from ? 'plantings' : 'none';
+  return { ...active, expectedFrom: from, expectedTo: to, basis };
+}
+
+/** Why a festival or illumination is due today, or undefined when it isn't. */
+export function editionReason(
+  id: string,
+  editions: Ed[],
+  today: string,
+  fallbackStart: (year: number) => string | undefined,
+): Reason | undefined {
+  const active = activeEdition(editions, today, fallbackStart);
   if (active.announced) {
     return {
       text: `${id} ${active.label} announced, runs until ${md(active.to!)}: weekly`,
       cadence: 'weekly',
     };
   }
-  const { from } = expected(active);
+  const from = active.expectedFrom;
   if (!from) return undefined; // no past dates and no plantings: nothing to expect
   const n = daysBetween(today, from);
   const what = `${id} ${active.label} not announced, expected ${from}`;

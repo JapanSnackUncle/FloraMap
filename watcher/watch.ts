@@ -1,5 +1,6 @@
-// The watcher (CLAUDE.md, "Status pipeline"). Stages 1–4 exist so far, with index sources' links
-// followed (follow-index.ts) and changed pages read by the LLM (read-stage.ts):
+// The watcher (CLAUDE.md, "Status pipeline"). Every stage but the pull request itself (step 15)
+// exists: index sources' links followed (follow-index.ts), changed pages read by the LLM
+// (read-stage.ts), proposals written into data/ and the digest (digest.ts):
 //
 //   npm run watch -- --dry-run                    sources due today, and why
 //   npm run watch -- --dry-run --date 2027-01-15  the same for another day
@@ -8,7 +9,8 @@
 //   npm run watch -- --fetch --only kodokan-status   one source
 //   npm run watch -- --read mito-ume-matsuri-status        fetch one source now and read it with the LLM
 //   npm run watch -- --read kodokan-status --url https://kodokan-ibaraki.jp/news/detail?id=2269
-//   npm run watch -- --run                        schedule, fetch, compare, read; write state and log
+//   npm run watch -- --run                        schedule, fetch, compare, read, propose; write
+//                                                 state, log and the digest
 //
 // --read writes no state or log: it prints the findings, and saves the page and the raw LLM answer
 // in watcher/out/<date>/ like a local --run (<name>.txt, .png, .llm.json). On an index source it
@@ -19,8 +21,10 @@
 // watcher/out/<date>/ (git-ignored) for R to look at, pages followed from an index source as
 // <source id>+1, +2…, and lists what each index source would do with its links; the real run
 // keeps pages in memory only.
-// --run writes its state and log to watcher/out/ (git-ignored) so local tries don't touch the
-// real ones; --run --live writes watcher/state.json and watcher/log.csv (the GitHub Actions run).
+// --run writes its state, log and digest record to watcher/out/ (git-ignored) so local tries don't
+// touch the real ones; --run --live writes watcher/state.json, log.csv and digest.json (the GitHub
+// Actions run). Both write the digest to watcher/out/<date>/digest.md (digest.ts). The digest
+// covers everything since the last merge: locally, delete watcher/out/digest.json to start again.
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -46,9 +50,22 @@ import {
   type LlmProvider,
   type PageReading,
 } from './read-pages-llm.ts';
+import { assessPlantings } from './assess-plantings.ts';
+import {
+  addToRecord,
+  loadRecord,
+  ongoingFlags,
+  pruneRecord,
+  renderDigest,
+  saveRecord,
+  updateFaults,
+  wasForEdition,
+  wasForRow,
+} from './digest.ts';
+import { festivalTextFlags } from './festival-text.ts';
 import { describeDraft, makeDrafts } from './make-drafts.ts';
 import { readChanged, settleReads } from './read-stage.ts';
-import { validateDrafts, type Proposal } from './validate-drafts.ts';
+import { readRows, validateDrafts, type Proposal } from './validate-drafts.ts';
 import { appendRows, writeEdition } from './write-proposals.ts';
 import { scheduleChecks } from './schedule-checks.ts';
 import { loadState, saveState } from './state.ts';
@@ -92,8 +109,9 @@ const today = dateArg ?? todayJst();
 const stateFile =
   (mode === 'run' || mode === 'read') && !live ? join(OUT, 'state.json') : join(HERE, 'state.json');
 const logFile = live ? join(HERE, 'log.csv') : join(OUT, 'log.csv');
+const recordFile = live ? join(HERE, 'digest.json') : join(OUT, 'digest.json');
 
-const { docs, errors } = buildData();
+const { docs, data, errors } = buildData();
 if (!docs) {
   console.error(`Data check failed (${errors.length}); fix it first:\n`);
   for (const e of errors) console.error(`  ${e}`);
@@ -114,6 +132,10 @@ if (mode === 'dry-run') {
     console.log(`${d.source.id}${tags}`);
     for (const r of d.reasons) console.log(`  - ${r.text}`);
   }
+  // The no-status flags a run would show today (assess-plantings.ts): data/ and the date only.
+  const noStatus = assessPlantings(docs, data!, today);
+  console.log(`\nNo status (${noStatus.length}):`);
+  for (const f of noStatus) console.log(`  ${f.subject}: ${f.text} (since ${f.since})`);
 } else if (mode === 'read') {
   await readOne(readId!, urlArg);
 } else {
@@ -203,13 +225,25 @@ ${countText([...pages, ...followed].map((p) => p.status))}. Pages: ${join(OUT, t
     // git diff, undo with git restore; see README).
     const drafted = makeDrafts(results, today);
     const checked = validateDrafts(drafted.drafts, DATA_DIR, docs, today);
-    flags.push(...drafted.flags, ...checked.flags);
+    flags.push(...drafted.flags, ...checked.flags, ...festivalTextFlags(results, docs));
+    // What each proposal replaces, from data/ before it's written (earlier ones in this run count).
+    const rowsBefore = readRows(DATA_DIR);
+    const withWas = checked.proposals.map(({ draft }) => {
+      const was =
+        draft.type === 'row' ? wasForRow(draft, rowsBefore, docs) : wasForEdition(draft, docs);
+      if (draft.type === 'row') rowsBefore.push(draft.row);
+      return { draft, was };
+    });
     writeProposals(checked.proposals);
     const proposed = new Map<string, number>();
     for (const p of checked.proposals)
       proposed.set(p.draft.sourceId, (proposed.get(p.draft.sourceId) ?? 0) + 1);
 
-    saveState(stateFile, settled.state);
+    const finalState = {
+      ...settled.state,
+      faults: updateFaults(settled.state.faults, flags, results, today),
+    };
+    saveState(stateFile, finalState);
     const lines = logLines(runAt, logged, proposed);
     appendLog(logFile, lines);
     for (const l of lines) console.log(l);
@@ -220,7 +254,32 @@ ${countText([...pages, ...followed].map((p) => p.status))}. Pages: ${join(OUT, t
         );
     for (const p of checked.proposals)
       console.log(`PROPOSED ${p.draft.sourceId} -> ${p.file}: ${describeDraft(p.draft)}`);
-    for (const f of flags) console.log(`FLAG ${f.source_id}: ${f.text}`);
+    for (const f of flags) console.log(`FLAG ${f.kind} ${f.source_id}: ${f.text}`);
+
+    // Stage 8's text part: the digest, everything since the last merge (digest.ts).
+    const built = buildData();
+    const docsNow = built.docs ?? docs;
+    // No-status flags on data/ as it is now, the proposals included (a report just proposed
+    // counts: if R merges it, the flag is gone).
+    const noStatus = assessPlantings(docsNow, built.data ?? data!, today);
+    const record = pruneRecord(
+      addToRecord(loadRecord(recordFile), today, withWas, flags),
+      readRows(DATA_DIR),
+      docsNow,
+    );
+    saveRecord(recordFile, record);
+    const sourcesWith = (o: string) =>
+      new Set(logged.filter((c) => c.outcome === o).map((c) => c.id));
+    const ongoing = [...ongoingFlags(finalState, docsNow), ...noStatus];
+    const digest = renderDigest(record, ongoing, docsNow, {
+      at: runAt,
+      checked: logged.filter((c) => !c.page).length,
+      changed: sourcesWith('changed').size,
+      failed: sourcesWith('failed').size,
+      proposed: checked.proposals.length,
+    });
+    const digestFile = join(OUT, today, 'digest.md');
+    writeFileSync(digestFile, digest);
     const read = results.filter((r) => r.reading.read).length;
     const findings = results.reduce((n, r) => n + r.reading.findings.length, 0);
     console.log(
@@ -229,7 +288,8 @@ ${countText(logged.map((c) => c.outcome))}; ${read} of ${toRead} read, ${finding
         `${checked.proposals.length} proposed; ${flags.length} flagged.` +
         `
 State: ${stateFile}
-Log: ${logFile}` +
+Log: ${logFile}
+Digest: ${digestFile}` +
         (checked.proposals.length ? '\nProposals written into data/: review with git diff.' : ''),
     );
   }
@@ -321,7 +381,9 @@ async function readOne(id: string, url: string | undefined) {
     const checked = validateDrafts(drafted.drafts, DATA_DIR, docs!, today);
     for (const x of checked.proposals)
       console.log(`  WOULD PROPOSE -> ${x.file}: ${describeDraft(x.draft)}`);
-    for (const f of [...drafted.flags, ...checked.flags]) console.log(`  FLAG: ${f.text}`);
+    const textFlags = festivalTextFlags([{ check, page: p, reading: r }], docs!);
+    for (const f of [...drafted.flags, ...checked.flags, ...textFlags])
+      console.log(`  FLAG: ${f.text}`);
     console.log();
   }
 }

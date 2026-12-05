@@ -16,6 +16,12 @@ export interface SourceState extends PageHashes {
   last_checked?: string;
   /** The last fetch's status (ok, not-found, blocked…). */
   last_status?: string;
+  /**
+   * While the source's page has trouble (anything but a clean ok: not-found, redirect, blocked,
+   * a certificate error…): what, and the first run day of the streak. Gone after a clean fetch.
+   * The digest shows it as a page-broken flag for as long as it's here.
+   */
+  trouble?: { since: string; what: string };
 }
 
 /** An index source (CLAUDE.md, "Index sources"). */
@@ -35,9 +41,20 @@ export interface IndexState {
   last_findings?: { url: string } & PageHashes;
 }
 
+/** A watcher fault (LLM call failed, answer in the wrong format) on one page, run after run. */
+export interface FaultState {
+  /** Runs in a row it has happened on. The digest shows it from FAULT_RUNS on. */
+  count: number;
+  since: string;
+  /** The last run's flag text. */
+  text: string;
+}
+
 export interface WatcherState {
   sources: Record<string, SourceState>;
   index: Record<string, IndexState>;
+  /** Watcher faults by `<source id> <page URL>`, until that page is read. */
+  faults?: Record<string, FaultState>;
 }
 
 export const EMPTY_STATE: WatcherState = { sources: {}, index: {} };
@@ -45,7 +62,7 @@ export const EMPTY_STATE: WatcherState = { sources: {}, index: {} };
 export function loadState(file: string): WatcherState {
   if (!existsSync(file)) return EMPTY_STATE;
   const got = JSON.parse(readFileSync(file, 'utf8')) as Partial<WatcherState>;
-  return { sources: got.sources ?? {}, index: got.index ?? {} };
+  return { sources: got.sources ?? {}, index: got.index ?? {}, faults: got.faults ?? {} };
 }
 
 const sortKeys = <T>(o: Record<string, T>) =>
@@ -53,6 +70,10 @@ const sortKeys = <T>(o: Record<string, T>) =>
 
 /** Sorted keys and one source per line, so git diffs of the state stay readable. */
 export function saveState(file: string, state: WatcherState): void {
-  const out = { sources: sortKeys(state.sources), index: sortKeys(state.index) };
+  const out = {
+    sources: sortKeys(state.sources),
+    index: sortKeys(state.index),
+    faults: sortKeys(state.faults ?? {}),
+  };
   writeFileSync(file, `${JSON.stringify(out, null, 2)}\n`);
 }

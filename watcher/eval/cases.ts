@@ -13,6 +13,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { endTime, timesIn } from '../festival-text.ts';
 import type { CheckedFinding } from '../read-pages-llm.ts';
 
 export const PAGES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'pages');
@@ -25,6 +26,24 @@ const expected = z.strictObject({
   from: z.string().optional(),
   to: z.string().optional(),
   cancelled: z.boolean().optional(),
+  /**
+   * Festivals: the times in its opening hours (["9:00", "17:00"]), compared as a set, the way
+   * festival-text.ts compares them with our data. [] = no opening hours expected.
+   */
+  opening_times: z.array(z.string()).optional(),
+  /**
+   * Festivals: each light-up of its flowers, by its dates and end time (festival-text.ts's endTime;
+   * no `end` = none expected). Its start isn't judged: it starts when it's dark.
+   */
+  night_events: z
+    .array(
+      z.strictObject({
+        from: z.string().optional(),
+        to: z.string().optional(),
+        end: z.string().optional(),
+      }),
+    )
+    .optional(),
   /** true: this finding should come with a flag (image only, conflict, unsure). */
   flagged: z.boolean().optional(),
 });
@@ -86,6 +105,22 @@ export function judge(c: EvalCase, findings: CheckedFinding[]): Judgement[] {
     for (const key of ['level', 'date', 'from', 'to', 'cancelled'] as const)
       if (e[key] !== undefined && f[key] !== e[key])
         diffs.push(`${key} ${f[key] ?? '(none)'}, expected ${e[key]}`);
+    if (e.opening_times !== undefined) {
+      const got = [...timesIn(f.opening_hours ?? '')].sort().join(', ');
+      const want = [...e.opening_times].sort().join(', ');
+      if (got !== want) diffs.push(`opening times [${got}], expected [${want}]`);
+    }
+    if (e.night_events !== undefined) {
+      const key = (x: { from?: string; to?: string; end?: string }) =>
+        `${x.from ?? '?'}〜${x.to ?? '?'} ends ${x.end ?? '-'}`;
+      const got = (f.night_events ?? [])
+        // No dates of its own = the festival's (the field asks for them only when they differ).
+        .map((n) => key({ from: n.from ?? f.from, to: n.to ?? f.to, end: endTime(n.hours) }))
+        .sort()
+        .join('; ');
+      const want = e.night_events.map(key).sort().join('; ');
+      if (got !== want) diffs.push(`night events [${got}], expected [${want}]`);
+    }
     if (e.flagged !== undefined && e.flagged !== f.flags.length > 0)
       diffs.push(e.flagged ? 'not flagged, expected a flag' : `flagged (${f.flags.join('; ')})`);
     out.push({ id: e.id, ok: !diffs.length, why: diffs.join('; ') || undefined });

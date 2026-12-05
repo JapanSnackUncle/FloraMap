@@ -162,11 +162,43 @@ describe('readPage', () => {
     expect(r.findings[0]!.date_kind).toBe('none');
   });
 
+  it("ignores a festival's lighting hours, keeping its dates (八重桜まつり, 2026-12-05)", async () => {
+    const fest = {
+      subject: FEST,
+      evidence: [{ where: 'text', quote: '水戸の梅まつりは2月11日〜3月22日' }],
+      date_kind: 'none',
+      from: '2027-02-11',
+      to: '2027-03-22',
+      announced: true,
+      lighting_hours: [{ from: '2027-02-14', to: '2027-02-21', hours_ja: '9時〜20時' }],
+    };
+    const r = await read({ findings: [fest] });
+    expect(r.flags).toEqual([]);
+    expect(r.findings[0]).toMatchObject({ from: '2027-02-11', to: '2027-03-22', flags: [] });
+    expect(r.findings[0]!.lighting_hours).toBeUndefined();
+  });
+
+  it('keeps a festival finding with only opening hours or night events', async () => {
+    const r = await read({
+      findings: [
+        {
+          subject: FEST,
+          evidence: [{ where: 'text', quote: '水戸の梅まつりは2月11日〜3月22日' }],
+          date_kind: 'none',
+          night_events: [{ what: '夜梅祭', hours: '18:00〜20:00' }],
+        },
+      ],
+    });
+    expect(r.flags).toEqual([]);
+    expect(r.findings[0]!.night_events).toEqual([{ what: '夜梅祭', hours: '18:00〜20:00' }]);
+  });
+
   it('drops findings with bad fields', async () => {
     const cases: [object, string][] = [
       [ume({ date: '2027-02-30' }), "isn't a YYYY-MM-DD date"],
       [ume({ level: undefined }), 'no level'],
       [ume({ from: '2027-02-11' }), 'event fields on a planting'],
+      [ume({ opening_hours: '9:00〜17:00' }), 'event fields on a planting'],
       [
         { subject: FEST, evidence: [{ where: 'image', quote: 'x' }], date_kind: 'none', level: 2 },
         'a level on an event',

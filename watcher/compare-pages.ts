@@ -74,6 +74,14 @@ export function compareHashes(
   return { after, firstSeen, what: firstSeen ? [] : [...what] };
 }
 
+/** What's wrong with a fetch, for the page-broken flag; undefined for a clean ok. */
+export function troubleOf(
+  p: Pick<FetchedPage, 'url' | 'status' | 'detail' | 'certificateError'>,
+): string | undefined {
+  if (p.status === 'ok' && !p.certificateError) return undefined;
+  return `${p.status}${p.detail ? ` (${p.detail})` : ''}: ${p.url}`;
+}
+
 /** @param indexIds index sources: their own page is compared but never read. */
 export function comparePages(
   pages: FetchedPage[],
@@ -85,6 +93,9 @@ export function comparePages(
   const checks = pages.map((p): PageCheck => {
     const before = sources[p.id] ?? {};
     const after = { ...before, last_checked: today, last_status: p.status };
+    delete after.trouble;
+    const trouble = troubleOf(p);
+    if (trouble) after.trouble = { since: before.trouble?.since ?? today, what: trouble };
     sources[p.id] = after;
     const base = { id: p.id, status: p.status, detail: p.detail };
     if (!READABLE.includes(p.status))

@@ -124,6 +124,7 @@ describe('an index source, run by run', () => {
     expect(r.state.seen).toEqual(links); // the skipped 3 too: never read later
     expect(r.flags).toEqual([
       {
+        kind: 'page-broken',
         source_id: 'kodokan-status',
         text: '13 new links in one run: read 10, skipped 3 (a site redesign?)',
       },

@@ -534,7 +534,7 @@ export function closedToday(
   return c.weekly?.includes(weekdayOf(today)) ?? false;
 }
 
-/** Closures data past its valid_until (flag for the morning digest; still applied). */
+/** Closures data past its valid_until (flag for the digest; still applied). */
 export function closuresExpired(place: Pick<PublicPlace, 'closures'>, today: string): boolean {
   const until = place.closures?.valid_until;
   return until !== undefined && today > until;

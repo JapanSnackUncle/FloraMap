@@ -136,7 +136,7 @@ describe('makeDrafts: edition changes', () => {
       finding(light, {
         from: '2026-11-03',
         to: '2027-02-14',
-        hours: [{ from: '2026-11-03', to: '2027-02-14', hours_ja: '17:00～21:00' }],
+        lighting_hours: [{ from: '2026-11-03', to: '2027-02-14', hours_ja: '17:00～21:00' }],
       }),
     );
     const e = d[0] as EditionDraft;
