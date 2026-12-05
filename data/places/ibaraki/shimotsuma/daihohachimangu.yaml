@@ -21,6 +21,23 @@ accessible_parking: true
 pets: allowed
 official_url: "https://www.daiho.or.jp/index.html"
 social_urls: ["https://www.instagram.com/daihouhachiman/"]
+photos:
+  - file: "1684493059_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 56
+  - file: "1684493533_6.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 53
+  - file: "8567fa1f075ea725237a52e12df3b7c7.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 47
+  - file: "45f6bbaf42b455c4092b633fc4bd32e5.jpg"
+    credit: "いばらき観光キャンペーン推進協議会"
+    license: "ibaraki-photo-library"
+    focus_y: 43
 plantings:
   - id: daihohachimangu-hydrangea
     kind: bloom
